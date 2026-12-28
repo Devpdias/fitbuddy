@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FitBuddy — Barra inferior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#446326}a:hover{color:#3E5926}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F5C65B;outline-offset:2px}
+.sc>*{flex-shrink:0}.sc::-webkit-scrollbar{display:none}
+.t{transition:transform .12s}.t:active{transform:scale(.96)}
+.b{transition:transform .1s,box-shadow .1s}.b:active{transform:translateY(4px);box-shadow:none !important}
+@keyframes enche{from{width:0}}
+@keyframes arco{from{stroke-dasharray:0 999}}
+@keyframes respira{50%{transform:scale(1.025,.98)}}
+@keyframes pula{0%{transform:translateY(24px) scale(.8)}55%{transform:translateY(-12px) scale(1.06)}100%{transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-7px)}}
+.fill{animation:enche .8s ease-out}.arc{animation:arco .9s ease-out}
+.idle{animation:respira 3s ease-in-out infinite;transform-origin:50% 100%}.pop{animation:pula .6s ease-out;transform-origin:50% 100%}.flo{animation:flutua 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<nav aria-label="Principal" style="width: 390px; height: 84px; box-sizing: border-box; display: flex; padding: 2px 12px 0; background: #FFFCF4; border-top: 1.5px solid #E9E3D5; font-family: Nunito, sans-serif"><sc-if value="{{ inicio }}" hint-placeholder-val="{{ true }}"><a href="Inicio.dc.html" class="t" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #446326; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: #DFEBC6"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#446326" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M3 11.500 12 4l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></span>Início</a></sc-if><sc-if value="{{ n_inicio }}" hint-placeholder-val="{{ false }}"><a href="Inicio.dc.html" class="t"  style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #6B5C44; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: transparent"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6B5C44" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M3 11.500 12 4l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></span>Início</a></sc-if><sc-if value="{{ alimentacao }}" hint-placeholder-val="{{ false }}"><a href="Alimentacao.dc.html" class="t" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #446326; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: #DFEBC6"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#446326" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M7 3v7a2.500 2.500 0 0 1-5 0V3M4.500 3v18M17 21v-7h-3V8c0-3 1.500-5 3-5Z" transform="translate(2 0)"/></svg></span>Alimentação</a></sc-if><sc-if value="{{ n_alimentacao }}" hint-placeholder-val="{{ true }}"><a href="Alimentacao.dc.html" class="t"  style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #6B5C44; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: transparent"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6B5C44" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M7 3v7a2.500 2.500 0 0 1-5 0V3M4.500 3v18M17 21v-7h-3V8c0-3 1.500-5 3-5Z" transform="translate(2 0)"/></svg></span>Alimentação</a></sc-if><sc-if value="{{ treinos }}" hint-placeholder-val="{{ false }}"><a href="Treinos.dc.html" class="t" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #446326; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: #DFEBC6"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#446326" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M7 12h10M6 7v10M18 7v10M3 9.500v5M21 9.500v5"/></svg></span>Treinos</a></sc-if><sc-if value="{{ n_treinos }}" hint-placeholder-val="{{ true }}"><a href="Treinos.dc.html" class="t"  style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #6B5C44; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: transparent"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6B5C44" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M7 12h10M6 7v10M18 7v10M3 9.500v5M21 9.500v5"/></svg></span>Treinos</a></sc-if><sc-if value="{{ conquistas }}" hint-placeholder-val="{{ false }}"><a href="Conquistas.dc.html" class="t" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #446326; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: #DFEBC6"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#446326" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5H4c0 3 1 5 3.500 5M17 5h3c0 3-1 5-3.500 5M12 14v4M8 21h8M9.500 18h5V21h-5Z"/></svg></span>Conquistas</a></sc-if><sc-if value="{{ n_conquistas }}" hint-placeholder-val="{{ true }}"><a href="Conquistas.dc.html" class="t"  style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #6B5C44; font-size: 12px; font-weight: 800; padding-top: 6px"><span style="display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px; background: transparent"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#6B5C44" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5H4c0 3 1 5 3.500 5M17 5h3c0 3-1 5-3.500 5M12 14v4M8 21h8M9.500 18h5V21h-5Z"/></svg></span>Conquistas</a></sc-if></nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ativo": {"editor": "enum", "options": ["inicio", "alimentacao", "treinos", "conquistas"], "default": "inicio"}, "$preview": {"width": 390, "height": 84}}'>
+class Component extends DCLogic {
+
+
+renderVals() {
+const a=this.props.ativo??'inicio';const o={};['inicio','alimentacao','treinos','conquistas'].forEach(k=>{o[k]=a===k;o['n_'+k]=a!==k});return o;
+}
+}
+</script>
+</body>
+</html>

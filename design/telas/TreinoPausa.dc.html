@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FitBuddy — Modal · pausar treino</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#446326}a:hover{color:#3E5926}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F5C65B;outline-offset:2px}
+.sc>*{flex-shrink:0}.sc::-webkit-scrollbar{display:none}
+.t{transition:transform .12s}.t:active{transform:scale(.96)}
+.b{transition:transform .1s,box-shadow .1s}.b:active{transform:translateY(4px);box-shadow:none !important}
+@keyframes enche{from{width:0}}
+@keyframes arco{from{stroke-dasharray:0 999}}
+@keyframes respira{50%{transform:scale(1.025,.98)}}
+@keyframes pula{0%{transform:translateY(24px) scale(.8)}55%{transform:translateY(-12px) scale(1.06)}100%{transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-7px)}}
+.fill{animation:enche .8s ease-out}.arc{animation:arco .9s ease-out}
+.idle{animation:respira 3s ease-in-out infinite;transform-origin:50% 100%}.pop{animation:pula .6s ease-out;transform-origin:50% 100%}.flo{animation:flutua 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF4; color: #55452F; font-family: Nunito, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.35"><div style="padding: 60px 20px"><div style="height: 12px; border-radius: 12px; background: #E9E3D5; overflow: hidden"><div class="fill" style="width: 20%; height: 100%; border-radius: 12px; background: #587A33; transition: width .5s cubic-bezier(.3,1.3,.5,1)"></div></div><div style="height: 20px"></div><div style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 29px; font-weight: 600; color: #55452F; line-height: 1.15; ">Supino reto</div></div><div style="position: absolute; inset: 0; background: rgba(62,48,30,.42); display: flex; align-items: center; padding: 0 24px"><section role="dialog" aria-label="Pausar treino" style="width: 100%; box-sizing: border-box; background: #FFFCF4; border-radius: 32px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; text-align: center"><div style="display: flex; justify-content: center; margin-top: -86px"><img src="../assets/miau-amor.png" alt="Miau segurando um coração" style="width: 130px; height: 188px; object-fit: contain; flex: none; "></div><h2 style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 25px; font-weight: 600; color: #55452F; line-height: 1.15; ">Quer parar por aqui?</h2><div style="margin: 0; font-size: 16px; font-weight: 600; color: #6B5C44; line-height: 1.35; ">O que você já fez conta e fica salvo. Seu corpo sabe a hora.</div><a href="Series.dc.html" class="b" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 54px; border-radius: 27px; padding: 0 20px; font-size: 17px; font-weight: 800; text-align: center; background: #587A33; color: #FFFFFF; box-shadow: 0 4px 0 #456128; "><span>Continuar treino</span></a><a href="Treinos.dc.html" class="b" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 54px; border-radius: 27px; padding: 0 20px; font-size: 17px; font-weight: 800; text-align: center; background: #EEF4DF; color: #446326; box-shadow: 0 3px 0 #D5E3B8; "><span>Salvar e sair</span></a></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+
+
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

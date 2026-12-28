@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FitBuddy — Cadastro 3 · Medidas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#446326}a:hover{color:#3E5926}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F5C65B;outline-offset:2px}
+.sc>*{flex-shrink:0}.sc::-webkit-scrollbar{display:none}
+.t{transition:transform .12s}.t:active{transform:scale(.96)}
+.b{transition:transform .1s,box-shadow .1s}.b:active{transform:translateY(4px);box-shadow:none !important}
+@keyframes enche{from{width:0}}
+@keyframes arco{from{stroke-dasharray:0 999}}
+@keyframes respira{50%{transform:scale(1.025,.98)}}
+@keyframes pula{0%{transform:translateY(24px) scale(.8)}55%{transform:translateY(-12px) scale(1.06)}100%{transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-7px)}}
+.fill{animation:enche .8s ease-out}.arc{animation:arco .9s ease-out}
+.idle{animation:respira 3s ease-in-out infinite;transform-origin:50% 100%}.pop{animation:pula .6s ease-out;transform-origin:50% 100%}.flo{animation:flutua 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF4; color: #55452F; font-family: Nunito, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.35"><header style="flex: none; display: flex; align-items: center; gap: 10px; padding: 52px 20px 8px 12px"><a href="OnbObjetivo.dc.html" class="t" aria-label="Voltar" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: transparent; flex: none; "><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#55452F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div style="flex: 1"><div style="height: 12px; border-radius: 12px; background: #E9E3D5; overflow: hidden"><div class="fill" style="width: 60%; height: 100%; border-radius: 12px; background: #587A33; transition: width .5s cubic-bezier(.3,1.3,.5,1)"></div></div></div><div style="margin: 0; font-size: 14px; font-weight: 800; color: #6B5C44; line-height: 1.35; white-space: nowrap">3 de 5</div></header><main class="sc" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 18px; padding: 8px 20px 28px; box-sizing: border-box; "><div style="display: flex; flex-direction: column; gap: 4px; "><h1 style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 28px; font-weight: 600; color: #55452F; line-height: 1.15; ">Suas medidas de hoje</h1><div style="margin: 0; font-size: 16px; font-weight: 600; color: #6B5C44; line-height: 1.35; ">É só o ponto de partida. Um valor aproximado já serve.</div></div><div style="background: #FFF8E9; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 2px;  "><div style="display: flex; align-items: center; gap: 12px; justify-content: space-between"><div style="margin: 0; font-size: 16px; font-weight: 800; color: #55452F; line-height: 1.35; ">Altura</div><div style="display: flex; align-items: baseline; gap: 4px"><span style="font-family: Fredoka, Nunito, sans-serif; font-size: 32px; font-weight: 600">{{ alt }}</span><div style="margin: 0; font-size: 16px; font-weight: 700; color: #6B5C44; line-height: 1.35; ">cm</div></div></div><input type="range" aria-label="Altura" min="130" max="210" step="1" value="{{ rA.v }}" onInput="{{ rA.go }}" style="width: 100%; height: 44px; margin: 0; accent-color: #587A33; cursor: pointer"></div><div style="background: #FFF8E9; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 2px;  "><div style="display: flex; align-items: center; gap: 12px; justify-content: space-between"><div style="margin: 0; font-size: 16px; font-weight: 800; color: #55452F; line-height: 1.35; ">Peso</div><div style="display: flex; align-items: baseline; gap: 4px"><span style="font-family: Fredoka, Nunito, sans-serif; font-size: 32px; font-weight: 600">{{ pes }}</span><div style="margin: 0; font-size: 16px; font-weight: 700; color: #6B5C44; line-height: 1.35; ">kg</div></div></div><input type="range" aria-label="Peso" min="35" max="160" step="0.5" value="{{ rP.v }}" onInput="{{ rP.go }}" style="width: 100%; height: 44px; margin: 0; accent-color: #587A33; cursor: pointer"></div><div style="display: flex; flex-direction: column; gap: 10px; "><div style="margin: 0; font-size: 16px; font-weight: 800; color: #55452F; line-height: 1.35; ">Quanto você se movimenta?</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; "><sc-for list="{{ at }}" as="o" hint-placeholder-count="3"><button type="button" class="t" onClick="{{ o.go }}" aria-pressed="{{ o.on }}" style="min-height: 66px; border-radius: 18px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; font: inherit; font-size: 15px; font-weight: 800; color: #55452F; cursor: pointer; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center">{{ o.t }}<span style="font-size: 13px; font-weight: 600; color: #6B5C44">{{ o.x }}</span></button></sc-for></div></div></main><footer style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 34px; background: #FFFCF4"><a href="OnbMetas.dc.html" class="b" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 54px; border-radius: 27px; padding: 0 20px; font-size: 17px; font-weight: 800; text-align: center; background: #587A33; color: #FFFFFF; box-shadow: 0 4px 0 #456128; "><span>Continuar</span></a></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state = {A:176,P:70,s:1};
+
+renderVals() {
+const rg=k=>({v:this.state[k],go:e=>this.setState({[k]:+e.target.value})});const n=(x,c=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});const o=(t,x,im,i)=>({t,x,im,on:this.state.s===i,bg:this.state.s===i?'#EEF4DF':'#FFFFFF',bd:this.state.s===i?'#587A33':'#E9E3D5',ck:this.state.s===i?'#587A33':'transparent',cb:this.state.s===i?'#587A33':'#CFC5B0',go:()=>this.setState({s:i})});return{rA:rg('A'),rP:rg('P'),alt:n(this.state.A),pes:n(this.state.P,1),at:[o('Pouco','0 a 1x',null,0),o('Médio','2 a 4x',null,1),o('Bastante','5x ou mais',null,2)]};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FitBuddy — Calculadora · gasto diário</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#446326}a:hover{color:#3E5926}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F5C65B;outline-offset:2px}
+.sc>*{flex-shrink:0}.sc::-webkit-scrollbar{display:none}
+.t{transition:transform .12s}.t:active{transform:scale(.96)}
+.b{transition:transform .1s,box-shadow .1s}.b:active{transform:translateY(4px);box-shadow:none !important}
+@keyframes enche{from{width:0}}
+@keyframes arco{from{stroke-dasharray:0 999}}
+@keyframes respira{50%{transform:scale(1.025,.98)}}
+@keyframes pula{0%{transform:translateY(24px) scale(.8)}55%{transform:translateY(-12px) scale(1.06)}100%{transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-7px)}}
+.fill{animation:enche .8s ease-out}.arc{animation:arco .9s ease-out}
+.idle{animation:respira 3s ease-in-out infinite;transform-origin:50% 100%}.pop{animation:pula .6s ease-out;transform-origin:50% 100%}.flo{animation:flutua 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF4; color: #55452F; font-family: Nunito, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.35"><header style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 52px 12px 8px; box-sizing: border-box"><a href="Saude.dc.html" class="t" aria-label="Voltar" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: transparent; flex: none; "><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#55452F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><h1 style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 20px; font-weight: 600; color: #55452F; line-height: 1.15; text-align: center">Gasto diário</h1><div style="width: 44px; height: 44px"></div></header><main class="sc" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; padding: 28px 20px 28px; box-sizing: border-box; "><div style="position: relative; background: #CFE0AC; border-radius: 28px; padding: 20px; min-height: 138px; box-sizing: border-box; display: flex; align-items: center"><div style="flex: 1; min-width: 0"><div style="margin: 0; font-size: 15px; font-weight: 800; color: #446326; line-height: 1.35; ">Gasto total estimado</div><div style="line-height: 1.05; padding: 2px 0 6px"><span style="font-family: Fredoka, Nunito, sans-serif; font-size: 50px; font-weight: 600">{{ r }}</span> <span style="font-size: 18px; font-weight: 800">kcal</span></div><div style="margin: 0; font-size: 15px; font-weight: 700; color: #55452F; line-height: 1.35; ">por dia, contando seus movimentos</div></div><img src="../assets/miau-pulo.png" alt="" style="width: 112px; height: 132px; object-fit: contain; flex: none; margin: -34px -6px -10px 0; align-self: flex-end"></div><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; gap: 3px; height: 26px"><div style="width: {{ wb }}; border-radius: 13px 5px 5px 13px; background: #91B85B; transition: width .3s"></div><div style="flex: 1; border-radius: 5px 13px 13px 5px; background: #F5C65B"></div></div><div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 800"><span>Repouso 1.670</span><span>Movimento {{ m }}</span></div></div><div style="display: flex; flex-direction: column; gap: 10px; "><div style="margin: 0; font-size: 16px; font-weight: 800; color: #55452F; line-height: 1.35; ">Como é sua semana?</div><div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ ops }}" as="o" hint-placeholder-count="5"><button type="button" class="t" onClick="{{ o.go }}" aria-pressed="{{ o.on }}" style="display: flex; justify-content: space-between; align-items: center; min-height: 58px; border-radius: 20px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; padding: 6px 16px; font: inherit; text-align: left; color: #55452F; cursor: pointer"><span><strong style="font-size: 16px; font-weight: 800; display: block">{{ o.t }}</strong><span style="font-size: 14px; font-weight: 600; color: #6B5C44">{{ o.x }}</span></span></button></sc-for></div></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state = {s:2};
+
+renderVals() {
+const S=this.state;const rg=k=>({v:S[k],go:e=>this.setState({[k]:+e.target.value})});const n=(x,c=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});const op=(k,t,i,x)=>({t,x,on:S[k]===i,bd:S[k]===i?'#587A33':'#E9E3D5',bg:S[k]===i?'#EEF4DF':'#FFFFFF',go:()=>this.setState({[k]:i})});const f=[1.2,1.375,1.55,1.725,1.9][S.s];const g=Math.round(1670*f);return{r:n(g),m:n(g-1670),wb:(100/f)+'%',ops:[op('s','Quase sem exercício',0,'Trabalho sentado, pouca caminhada'),op('s','Leve',1,'1 a 3 treinos por semana'),op('s','Moderado',2,'3 a 5 treinos por semana'),op('s','Intenso',3,'6 a 7 treinos por semana'),op('s','Muito intenso',4,'Treino diário e trabalho físico')]};
+}
+}
+</script>
+</body>
+</html>

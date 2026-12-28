@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FitBuddy — Foto 2 · analisando (futuro)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#446326}a:hover{color:#3E5926}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F5C65B;outline-offset:2px}
+.sc>*{flex-shrink:0}.sc::-webkit-scrollbar{display:none}
+.t{transition:transform .12s}.t:active{transform:scale(.96)}
+.b{transition:transform .1s,box-shadow .1s}.b:active{transform:translateY(4px);box-shadow:none !important}
+@keyframes enche{from{width:0}}
+@keyframes arco{from{stroke-dasharray:0 999}}
+@keyframes respira{50%{transform:scale(1.025,.98)}}
+@keyframes pula{0%{transform:translateY(24px) scale(.8)}55%{transform:translateY(-12px) scale(1.06)}100%{transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-7px)}}
+.fill{animation:enche .8s ease-out}.arc{animation:arco .9s ease-out}
+.idle{animation:respira 3s ease-in-out infinite;transform-origin:50% 100%}.pop{animation:pula .6s ease-out;transform-origin:50% 100%}.flo{animation:flutua 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+.scan{animation:vai 1.8s ease-in-out infinite}@keyframes vai{50%{transform:translateY(150px)}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF4; color: #55452F; font-family: Nunito, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.35"><div style="position: relative; width: 390px; height: 500px; overflow: hidden; flex: none; border-radius: 0"><img src="../assets/foto-prato.svg" alt="Prato com salada, arroz, feijão e frango sobre a mesa" style="position: absolute; left: 0; top: -20px; width: 390px; height: 560px"><div style="position: absolute; inset: 0; background: rgba(255,248,233,.35)"></div><div class="scan" style="position: absolute; left: 34px; right: 34px; top: 230px; height: 5px; border-radius: 3px; background: #91B85B; box-shadow: 0 0 0 6px rgba(145,184,91,.3)"></div></div><main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 0 32px 34px; margin-top: -60px; position: relative; background: #FFFCF4; border-radius: 32px 32px 0 0"><div style="margin-top: -96px"><img src="../assets/nino-pensa.svg" alt="Nino pensando" style="width: 150px; height: 177px; object-fit: contain; flex: none; "></div><h1 style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 27px; font-weight: 600; color: #55452F; line-height: 1.15; ">Hum, deixa eu ver…</h1><div style="margin: 0; font-size: 16px; font-weight: 600; color: #6B5C44; line-height: 1.35; ">Procurando alimentos e estimando as porções.</div><div style="width: 220px"><div style="height: 10px; border-radius: 10px; background: #E9E3D5; overflow: hidden"><div class="fill" style="width: 66%; height: 100%; border-radius: 10px; background: #587A33; transition: width .5s cubic-bezier(.3,1.3,.5,1)"></div></div></div><a href="FotoResultado.dc.html" class="t" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 46px; border-radius: 23px; padding: 0 20px; font-size: 17px; font-weight: 800; text-align: center; background: transparent; color: #446326; "><span>Ver resultado</span></a></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+
+
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

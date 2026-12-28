@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FitBuddy — Cadastro 5 · Seu buddy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#446326}a:hover{color:#3E5926}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F5C65B;outline-offset:2px}
+.sc>*{flex-shrink:0}.sc::-webkit-scrollbar{display:none}
+.t{transition:transform .12s}.t:active{transform:scale(.96)}
+.b{transition:transform .1s,box-shadow .1s}.b:active{transform:translateY(4px);box-shadow:none !important}
+@keyframes enche{from{width:0}}
+@keyframes arco{from{stroke-dasharray:0 999}}
+@keyframes respira{50%{transform:scale(1.025,.98)}}
+@keyframes pula{0%{transform:translateY(24px) scale(.8)}55%{transform:translateY(-12px) scale(1.06)}100%{transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-7px)}}
+.fill{animation:enche .8s ease-out}.arc{animation:arco .9s ease-out}
+.idle{animation:respira 3s ease-in-out infinite;transform-origin:50% 100%}.pop{animation:pula .6s ease-out;transform-origin:50% 100%}.flo{animation:flutua 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #FFFCF4; color: #55452F; font-family: Nunito, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.35"><header style="flex: none; display: flex; align-items: center; gap: 10px; padding: 52px 20px 8px 12px"><a href="OnbMetas.dc.html" class="t" aria-label="Voltar" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: transparent; flex: none; "><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#55452F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; "><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div style="flex: 1"><div style="height: 12px; border-radius: 12px; background: #E9E3D5; overflow: hidden"><div class="fill" style="width: 100%; height: 100%; border-radius: 12px; background: #587A33; transition: width .5s cubic-bezier(.3,1.3,.5,1)"></div></div></div><div style="margin: 0; font-size: 14px; font-weight: 800; color: #6B5C44; line-height: 1.35; white-space: nowrap">5 de 5</div></header><main class="sc" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 28px; box-sizing: border-box; "><div style="display: flex; flex-direction: column; gap: 4px; text-align: center"><h1 style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 28px; font-weight: 600; color: #55452F; line-height: 1.15; ">Quem vai com você?</h1><div style="margin: 0; font-size: 16px; font-weight: 600; color: #6B5C44; line-height: 1.35; ">Este será seu parceiro principal. Os outros também aparecem pelo caminho.</div></div><div style="position: relative; height: 262px; display: flex; justify-content: center; align-items: flex-end"><div style="position: absolute; bottom: 0; width: 260px; height: 240px; border-radius: 48% 52% 40% 42% / 58% 56% 40% 42%; background: {{ b.bg }}"></div><img class="pop" src="{{ b.im }}" alt="{{ b.n }}" style="position: relative; width: 220px; height: 246px; object-fit: contain; margin-bottom: 8px"></div><div style="display: flex; flex-direction: column; gap: 3px; text-align: center; min-height: 108px"><div style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 26px; font-weight: 600; color: #55452F; line-height: 1.15; ">{{ b.n }}</div><div style="margin: 0; font-size: 15px; font-weight: 800; color: #446326; line-height: 1.35; ">{{ b.r }}</div><div style="margin: 0; font-size: 16px; font-weight: 600; color: #6B5C44; line-height: 1.35; ">{{ b.x }}</div></div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; "><sc-for list="{{ bs }}" as="o" hint-placeholder-count="4"><button type="button" class="t" onClick="{{ o.go }}" aria-label="{{ o.n }}" aria-pressed="{{ o.on }}" style="height: 88px; border-radius: 22px; border: 2.5px solid {{ o.bd }}; background: {{ o.bg }}; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center"><img src="{{ o.im }}" alt="" style="width: 66px; height: 74px; object-fit: contain"></button></sc-for></div></main><footer style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 34px; background: #FFFCF4"><a href="Inicio.dc.html" class="b" style="text-decoration: none; color: #55452F; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 54px; border-radius: 27px; padding: 0 20px; font-size: 17px; font-weight: 800; text-align: center; background: #587A33; color: #FFFFFF; box-shadow: 0 4px 0 #456128; "><span>Vamos juntos!</span></a></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state = {s:0};
+
+renderVals() {
+const L=[['Miau','Treinador','Animado, competitivo com ele mesmo e cheio de energia.','../assets/miau-pulo.png','#DCE8C0'],['Nino','Nutricionista','Calmo e curioso. Adora descobrir receitas coloridas.','../assets/nino-feliz.svg','#FBE7B5'],['Pipo','Hidratação','Tranquilão. Lembra da água sem pressão nenhuma.','../assets/pipo-feliz.svg','#D3EAF4'],['Balu','Campeão','Coração enorme. Guarda cada conquista sua com carinho.','../assets/balu-feliz.svg','#F3DFC2']].map((a,i)=>({n:a[0],r:a[1],x:a[2],im:a[3],bg:a[4],on:this.state.s===i,bd:this.state.s===i?'#587A33':'transparent',go:()=>this.setState({s:i})}));return{b:L[this.state.s],bs:L};
+}
+}
+</script>
+</body>
+</html>

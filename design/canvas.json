@@ -1,0 +1,1385 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T20:55:00Z"
+ },
+ "title": "FitBuddy — App mobile",
+ "launch": {
+  "view": "canvas",
+  "page": "entrada"
+ },
+ "pages": [
+  {
+   "id": "entrada",
+   "name": "1. Entrada"
+  },
+  {
+   "id": "inicio",
+   "name": "2. Início e água"
+  },
+  {
+   "id": "comida",
+   "name": "3. Alimentação"
+  },
+  {
+   "id": "treinos",
+   "name": "4. Treinos"
+  },
+  {
+   "id": "conquistas",
+   "name": "5. Conquistas"
+  },
+  {
+   "id": "buddies",
+   "name": "6. Buddies e loja"
+  },
+  {
+   "id": "saude",
+   "name": "7. Saúde e evolução"
+  },
+  {
+   "id": "perfil",
+   "name": "8. Perfil"
+  },
+  {
+   "id": "sistema",
+   "name": "9. Design System"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Abertura",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Apresentacao.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Apresentação",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Cadastro.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Criar conta",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Login.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Entrar",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Login-Erro.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Entrar · senha errada",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "RecuperarSenha.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Recuperar senha",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "OnbPessoal.dc.html": {
+   "x": 0,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro 1 · Sobre você",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "OnbObjetivo.dc.html": {
+   "x": 470,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro 2 · Objetivo",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "OnbFisico.dc.html": {
+   "x": 940,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro 3 · Medidas",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "OnbMetas.dc.html": {
+   "x": 1410,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro 4 · Metas",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "OnbMascote.dc.html": {
+   "x": 1880,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro 5 · Seu buddy",
+   "page": "entrada",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Inicio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Início",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "InicioCompleto.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1110,
+   "title": "Início · rolagem inteira",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "InicioNovoDia.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Início · dia começando",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MetaDiaria.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Meta diária atingida",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "RegistrarPeso.dc.html": {
+   "x": 0,
+   "y": 1510,
+   "w": 390,
+   "h": 844,
+   "title": "Registrar peso",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Agua.dc.html": {
+   "x": 470,
+   "y": 1510,
+   "w": 390,
+   "h": 844,
+   "title": "Hidratação",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "InicioCarregando.dc.html": {
+   "x": 940,
+   "y": 1510,
+   "w": 390,
+   "h": 844,
+   "title": "Início · carregando",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "SemConexao.dc.html": {
+   "x": 1410,
+   "y": 1510,
+   "w": 390,
+   "h": 844,
+   "title": "Sem conexão",
+   "page": "inicio",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Alimentacao.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Alimentação",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CafeManha.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Café da manhã",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Almoco.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Almoço",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CafeTarde.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Café da tarde",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Jantar.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Jantar · ainda vazio",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "AdicionarAlimento.dc.html": {
+   "x": 0,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Adicionar alimento",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "BuscaAlimento.dc.html": {
+   "x": 470,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Pesquisa de alimentos",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Quantidade.dc.html": {
+   "x": 940,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Informar quantidade",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "DetalhesNutri.dc.html": {
+   "x": 1410,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes nutricionais",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "RefeicaoRegistrada.dc.html": {
+   "x": 1880,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Refeição registrada",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MacrosDia.dc.html": {
+   "x": 0,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Resumo de macros",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "HistoricoAlimentar.dc.html": {
+   "x": 470,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Histórico alimentar",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "BuscaVazia.dc.html": {
+   "x": 940,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Pesquisa · nada encontrado",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CriarAlimento.dc.html": {
+   "x": 1410,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Criar alimento",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CodigoBarras.dc.html": {
+   "x": 1880,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Código de barras",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Camera.dc.html": {
+   "x": 0,
+   "y": 3732,
+   "w": 390,
+   "h": 844,
+   "title": "Foto 1 · câmera (futuro)",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "FotoAnalise.dc.html": {
+   "x": 470,
+   "y": 3732,
+   "w": 390,
+   "h": 844,
+   "title": "Foto 2 · analisando (futuro)",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "FotoResultado.dc.html": {
+   "x": 940,
+   "y": 3732,
+   "w": 390,
+   "h": 844,
+   "title": "Foto 3 · identificados (futuro)",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "FotoCorrigir.dc.html": {
+   "x": 1410,
+   "y": 3732,
+   "w": 390,
+   "h": 844,
+   "title": "Foto 4 · correção (futuro)",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "FotoCorrigida.dc.html": {
+   "x": 1880,
+   "y": 3732,
+   "w": 390,
+   "h": 844,
+   "title": "Foto 5 · corrigida (futuro)",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "FotoConfirmada.dc.html": {
+   "x": 2350,
+   "y": 3732,
+   "w": 390,
+   "h": 844,
+   "title": "Foto 6 · confirmada (futuro)",
+   "page": "comida",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Treinos.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Treinos",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "TreinoHoje.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Treino do dia",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "ListaExercicios.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Lista de exercícios",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "ExercicioDetalhe.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhes do exercício",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CriarRotina.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Criar rotina",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Series.dc.html": {
+   "x": 0,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Registro de séries",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Descanso.dc.html": {
+   "x": 470,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Descanso entre séries",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Cargas.dc.html": {
+   "x": 940,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Registro de cargas",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "TreinoPausa.dc.html": {
+   "x": 1410,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Modal · pausar treino",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "TreinoFim.dc.html": {
+   "x": 1880,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Treino finalizado",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "HistoricoTreinos.dc.html": {
+   "x": 2350,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Histórico de treinos",
+   "page": "treinos",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Conquistas.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Conquistas",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Nivel.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Níveis e XP",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Carteira.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Carteira de moedas",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Desafios.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Desafios diários",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "DesafiosSemanais.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Desafios semanais",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Medalhas.dc.html": {
+   "x": 0,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Coleção de medalhas",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MedalhasConquistadas.dc.html": {
+   "x": 470,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Medalhas desbloqueadas",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MedalhasPorVir.dc.html": {
+   "x": 940,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Medalhas bloqueadas",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MedalhaDetalhe.dc.html": {
+   "x": 1410,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhe · conquistada",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MedalhaBloqueada.dc.html": {
+   "x": 1880,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Detalhe · por vir",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "DesafioConcluido.dc.html": {
+   "x": 0,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Desafio concluído",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MoedasRecebidas.dc.html": {
+   "x": 470,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Moedas recebidas",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "NivelNovo.dc.html": {
+   "x": 940,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Novo nível",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MedalhaNova.dc.html": {
+   "x": 1410,
+   "y": 2488,
+   "w": 390,
+   "h": 844,
+   "title": "Medalha desbloqueada",
+   "page": "conquistas",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Buddies.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Seus buddies",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "BuddyDetalhe.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução do personagem",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "BuddyBloqueado.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Buddy bloqueado",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "BuddyDesbloqueado.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Buddy desbloqueado",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Loja.dc.html": {
+   "x": 0,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Loja · acessórios",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "LojaRoupas.dc.html": {
+   "x": 470,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Loja · roupas",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "LojaCompra.dc.html": {
+   "x": 940,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Loja · confirmar compra",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "GuardaRoupa.dc.html": {
+   "x": 1410,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Guarda-roupa · expressões",
+   "page": "buddies",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Saude.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Saúde",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcIMC.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · IMC",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcTMB.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · taxa basal",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcGasto.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · gasto diário",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcProteina.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · proteína",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcCarbo.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · carboidratos",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcGordura.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · gorduras",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "CalcMeta.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calculadora · meta calórica",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Evolucao.dc.html": {
+   "x": 0,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Estatísticas",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoPeso.dc.html": {
+   "x": 470,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · peso",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoIMC.dc.html": {
+   "x": 940,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · IMC",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoMedidas.dc.html": {
+   "x": 1410,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · medidas",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoCalorias.dc.html": {
+   "x": 1880,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · calorias",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoMacros.dc.html": {
+   "x": 2350,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · macronutrientes",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoTreinos.dc.html": {
+   "x": 2820,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · frequência de treinos",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoAgua.dc.html": {
+   "x": 3290,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · hidratação",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EvoMetas.dc.html": {
+   "x": 3760,
+   "y": 1244,
+   "w": 390,
+   "h": 844,
+   "title": "Evolução · metas concluídas",
+   "page": "saude",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Perfil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Perfil",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "PerfilCompleto.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1100,
+   "title": "Perfil · rolagem inteira",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "EditarPerfil.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Dados físicos e avatar",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "MetasPessoais.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Metas pessoais",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Preferencias.dc.html": {
+   "x": 0,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "Preferências",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Notificacoes.dc.html": {
+   "x": 470,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "Notificações",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Conta.dc.html": {
+   "x": 940,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "Configurações de conta",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "SairConta.dc.html": {
+   "x": 1410,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "Modal · sair da conta",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Privacidade.dc.html": {
+   "x": 1880,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "Privacidade",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "Sobre.dc.html": {
+   "x": 2350,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "Sobre o aplicativo",
+   "page": "perfil",
+   "radius": 36,
+   "is_interactive": true
+  },
+  "DS-Fundamentos.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1650,
+   "title": "Fundamentos",
+   "page": "sistema",
+   "is_interactive": true
+  },
+  "DS-Componentes.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1720,
+   "title": "Componentes",
+   "page": "sistema",
+   "is_interactive": true
+  },
+  "DS-Mascotes.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1480,
+   "h": 1160,
+   "title": "Mascotes e estados",
+   "page": "sistema",
+   "is_interactive": true
+  },
+  "DS-Medalhas.dc.html": {
+   "x": 1560,
+   "y": 2120,
+   "w": 1280,
+   "h": 760,
+   "title": "Medalhas e raridades",
+   "page": "sistema",
+   "is_interactive": true
+  },
+  "DS-Movimento.dc.html": {
+   "x": 2920,
+   "y": 2120,
+   "w": 1280,
+   "h": 1010,
+   "title": "Movimento e microinterações",
+   "page": "sistema",
+   "is_interactive": true
+  },
+  "BarraInferior.dc.html": {
+   "x": 4280,
+   "y": 2120,
+   "w": 390,
+   "h": 84,
+   "title": "Barra inferior",
+   "page": "sistema",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Apresentacao.dc.html",
+  "Cadastro.dc.html",
+  "Login.dc.html",
+  "Login-Erro.dc.html",
+  "RecuperarSenha.dc.html",
+  "OnbPessoal.dc.html",
+  "OnbObjetivo.dc.html",
+  "OnbFisico.dc.html",
+  "OnbMetas.dc.html",
+  "OnbMascote.dc.html",
+  "Inicio.dc.html",
+  "InicioCompleto.dc.html",
+  "InicioNovoDia.dc.html",
+  "MetaDiaria.dc.html",
+  "RegistrarPeso.dc.html",
+  "Agua.dc.html",
+  "InicioCarregando.dc.html",
+  "SemConexao.dc.html",
+  "Alimentacao.dc.html",
+  "CafeManha.dc.html",
+  "Almoco.dc.html",
+  "CafeTarde.dc.html",
+  "Jantar.dc.html",
+  "AdicionarAlimento.dc.html",
+  "BuscaAlimento.dc.html",
+  "Quantidade.dc.html",
+  "DetalhesNutri.dc.html",
+  "RefeicaoRegistrada.dc.html",
+  "MacrosDia.dc.html",
+  "HistoricoAlimentar.dc.html",
+  "BuscaVazia.dc.html",
+  "CriarAlimento.dc.html",
+  "CodigoBarras.dc.html",
+  "Camera.dc.html",
+  "FotoAnalise.dc.html",
+  "FotoResultado.dc.html",
+  "FotoCorrigir.dc.html",
+  "FotoCorrigida.dc.html",
+  "FotoConfirmada.dc.html",
+  "Treinos.dc.html",
+  "TreinoHoje.dc.html",
+  "ListaExercicios.dc.html",
+  "ExercicioDetalhe.dc.html",
+  "CriarRotina.dc.html",
+  "Series.dc.html",
+  "Descanso.dc.html",
+  "Cargas.dc.html",
+  "TreinoPausa.dc.html",
+  "TreinoFim.dc.html",
+  "HistoricoTreinos.dc.html",
+  "Conquistas.dc.html",
+  "Nivel.dc.html",
+  "Carteira.dc.html",
+  "Desafios.dc.html",
+  "DesafiosSemanais.dc.html",
+  "Medalhas.dc.html",
+  "MedalhasConquistadas.dc.html",
+  "MedalhasPorVir.dc.html",
+  "MedalhaDetalhe.dc.html",
+  "MedalhaBloqueada.dc.html",
+  "DesafioConcluido.dc.html",
+  "MoedasRecebidas.dc.html",
+  "NivelNovo.dc.html",
+  "MedalhaNova.dc.html",
+  "Buddies.dc.html",
+  "BuddyDetalhe.dc.html",
+  "BuddyBloqueado.dc.html",
+  "BuddyDesbloqueado.dc.html",
+  "Loja.dc.html",
+  "LojaRoupas.dc.html",
+  "LojaCompra.dc.html",
+  "GuardaRoupa.dc.html",
+  "Saude.dc.html",
+  "CalcIMC.dc.html",
+  "CalcTMB.dc.html",
+  "CalcGasto.dc.html",
+  "CalcProteina.dc.html",
+  "CalcCarbo.dc.html",
+  "CalcGordura.dc.html",
+  "CalcMeta.dc.html",
+  "Evolucao.dc.html",
+  "EvoPeso.dc.html",
+  "EvoIMC.dc.html",
+  "EvoMedidas.dc.html",
+  "EvoCalorias.dc.html",
+  "EvoMacros.dc.html",
+  "EvoTreinos.dc.html",
+  "EvoAgua.dc.html",
+  "EvoMetas.dc.html",
+  "Perfil.dc.html",
+  "PerfilCompleto.dc.html",
+  "EditarPerfil.dc.html",
+  "MetasPessoais.dc.html",
+  "Preferencias.dc.html",
+  "Notificacoes.dc.html",
+  "Conta.dc.html",
+  "SairConta.dc.html",
+  "Privacidade.dc.html",
+  "Sobre.dc.html",
+  "DS-Fundamentos.dc.html",
+  "DS-Componentes.dc.html",
+  "DS-Mascotes.dc.html",
+  "DS-Medalhas.dc.html",
+  "DS-Movimento.dc.html",
+  "BarraInferior.dc.html"
+ ],
+ "notes": {
+  "t-entrada-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Boas-vindas",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "entrada"
+  },
+  "t-entrada-1": {
+   "x": 0,
+   "y": 994,
+   "text": "Conhecendo você",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "entrada"
+  },
+  "t-inicio-0": {
+   "x": 0,
+   "y": -250,
+   "text": "O dia do João",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "inicio"
+  },
+  "t-inicio-1": {
+   "x": 0,
+   "y": 1260,
+   "text": "Registro rápido, água e estados",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "inicio"
+  },
+  "t-comida-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Diário",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "comida"
+  },
+  "t-comida-1": {
+   "x": 0,
+   "y": 994,
+   "text": "Adicionar em poucos toques",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "comida"
+  },
+  "t-comida-2": {
+   "x": 0,
+   "y": 2238,
+   "text": "Resumo e outros caminhos",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "comida"
+  },
+  "t-comida-3": {
+   "x": 0,
+   "y": 3482,
+   "text": "Futuro: reconhecer pela foto",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "comida"
+  },
+  "t-treinos-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Planejar",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "treinos"
+  },
+  "t-treinos-1": {
+   "x": 0,
+   "y": 994,
+   "text": "Treinar",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "treinos"
+  },
+  "t-conquistas-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Visão geral",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "conquistas"
+  },
+  "t-conquistas-1": {
+   "x": 0,
+   "y": 994,
+   "text": "Medalhas",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "conquistas"
+  },
+  "t-conquistas-2": {
+   "x": 0,
+   "y": 2238,
+   "text": "Momentos de recompensa",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "conquistas"
+  },
+  "t-buddies-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Personagens",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "buddies"
+  },
+  "t-buddies-1": {
+   "x": 0,
+   "y": 994,
+   "text": "Loja e personalização",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "buddies"
+  },
+  "t-saude-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Calculadoras",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "saude"
+  },
+  "t-saude-1": {
+   "x": 0,
+   "y": 994,
+   "text": "Estatísticas e evolução",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "saude"
+  },
+  "t-perfil-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Você",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "perfil"
+  },
+  "t-perfil-1": {
+   "x": 0,
+   "y": 1250,
+   "text": "Configurações",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "perfil"
+  },
+  "t-sistema-0": {
+   "x": 0,
+   "y": -250,
+   "text": "Base visual",
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "sistema"
+  },
+  "t-sistema-1": {
+   "x": 0,
+   "y": 1870,
+   "text": "Personagens, prêmios e movimento",
+   "kind": "title1",
+   "maxW": 4670,
+   "page": "sistema"
+  }
+ },
+ "designSystems": []
+}
