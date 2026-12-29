@@ -1,0 +1,27 @@
+# Fórmulas de saúde
+
+Código: `src/features/health/domain/formulas.ts`. Testes ao lado, com os números dos mockups.
+
+São estimativas para adultos saudáveis. Não são diagnóstico nem prescrição. **Precisam da revisão de um profissional antes do lançamento.**
+
+| Cálculo | Regra | Origem |
+| --- | --- | --- |
+| IMC | peso / altura² | mockup |
+| Taxa basal | 10 × kg + 6,25 × cm − 5 × idade, +5 (masculino) ou −161 (feminino) | mockup, Mifflin-St Jeor |
+| Gasto diário | taxa basal × 1,2 / 1,375 / 1,55 / 1,725 / 1,9 | mockup |
+| Proteína | 1,8 (perder), 1,6 (manter), 2,0 (ganhar) g/kg | mockup |
+| Gordura | 1 g/kg | mockup |
+| Carboidrato | calorias que sobram / 4 | mockup |
+| Meta calórica | gasto −300 (perder), 0 (manter), +250 (ganhar), arredondado a 50 | proposta |
+| Água | 30 ml/kg, arredondado a 250 ml, entre 1 e 5 L | proposta |
+
+"Criar hábitos" e "Cuidar da saúde" usam os valores de manutenção.
+
+## Proteções acrescentadas
+
+- **Piso calórico:** o maior entre 1.200 kcal e a taxa basal. O mockup usa 1.500 fixo, que pode passar do gasto de pessoas pequenas e sedentárias.
+- **Sem déficit abaixo de IMC 18,5**, mesmo que o objetivo escolhido seja perder peso.
+- **Teto de 30% das calorias** para proteína e para gordura na sugestão. Sem isso, pesos altos com poucas calorias deixariam quase nada para carboidrato. Não altera o exemplo do mockup.
+- **Idade mínima de 18 anos**, conferida no app e no banco.
+
+O banco confere apenas faixas gerais (1.200 a 4.500 kcal, por exemplo). O piso pela taxa basal é aplicado no app.
