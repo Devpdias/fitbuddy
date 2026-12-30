@@ -8,7 +8,7 @@ import { GoalRow } from './GoalRow';
 
 type Props<T extends HabitGoals> = { value: T; onChange: (goals: T) => void; first?: boolean };
 
-/** Água e treinos: as únicas metas do modo adolescente e o fim da lista de adultos. */
+/** Água e treinos: valem para todos, com ou sem metas de energia. */
 export function HabitGoalsEditor<T extends HabitGoals>({ value, onChange, first = true }: Props<T>) {
   const { waterMl, workouts } = GOAL_LIMITS;
   return (

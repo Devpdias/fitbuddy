@@ -1,5 +1,5 @@
 import {
-  basalMetabolicRate, bmi, calorieFloor, dailyEnergyExpenditure, deriveFatAndCarbs, suggestGoals, type BodyProfile,
+  basalMetabolicRate, bmi, calorieFloor, dailyEnergyExpenditure, deriveFatAndCarbs, goalsDisagree, macroCalories, suggestGoals, type BodyProfile,
 } from './formulas';
 
 // Pessoa usada como exemplo nos mockups.
@@ -51,4 +51,11 @@ describe('limites de segurança', () => {
     expect(g.carbsG).toBeGreaterThan(50);
     expect(g.proteinG * 4 + g.carbsG * 4 + g.fatG * 9).toBeLessThanOrEqual(g.calories + 5);
   });
+});
+
+it('compara as calorias dos macros com a meta', () => {
+  const plan = { proteinG: 150, carbsG: 200, fatG: 65 };
+  expect(macroCalories(plan)).toBe(1985);
+  expect(goalsDisagree({ ...plan, calories: 2000 })).toBe(false);
+  expect(goalsDisagree({ ...plan, calories: 2500 })).toBe(true);
 });

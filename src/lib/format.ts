@@ -24,3 +24,10 @@ export function greeting(hour: number): string {
   if (hour < 12) return 'Bom dia';
   return hour < 18 ? 'Boa tarde' : 'Boa noite';
 }
+
+/** Lê um número digitado, como "2000", "2.000" ou "65,5", e arredonda. Devolve null se não for um número. */
+export function parseWholeNumber(text: string): number | null {
+  const clean = text.trim();
+  const plain = /^\d{1,3}(\.\d{3})+$/.test(clean) ? clean.replaceAll('.', '') : clean.replace(',', '.');
+  return /^\d+(\.\d+)?$/.test(plain) ? Math.round(Number(plain)) : null;
+}
