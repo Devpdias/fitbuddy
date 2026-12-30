@@ -13,6 +13,8 @@ export type DietaryPreference = (typeof DIETARY_PREFERENCES)[number];
 
 /** Só na memória: são dados de saúde e o fluxo leva poucos minutos. */
 type Draft = {
+  /** Conta que preencheu o cadastro, para o rascunho não passar para outra. */
+  email: string | null;
   birthDate: string | null;
   /** Aceitou o aviso para menores de 18 anos. */
   teenNotice: boolean;
@@ -50,7 +52,7 @@ type Store = Draft & {
 };
 
 const empty: Draft = {
-  birthDate: null, teenNotice: false, sex: null, genderIdentity: '', goal: null,
+  email: null, birthDate: null, teenNotice: false, sex: null, genderIdentity: '', goal: null,
   heightCm: 170, weightKg: 70, shareBody: false, activity: null, dietary: [],
   goalMode: null, plan: NO_ENERGY, customGoals: null, customHabits: null,
 };
@@ -62,7 +64,7 @@ export const useOnboardingStore = create<Store>((set) => ({
   set: (change) =>
     set((state) => {
       const recalculates = AFFECTS_GOALS.some((key) => key in change && change[key] !== state[key]);
-      const next = { ...change, ...(recalculates ? { customGoals: null, customHabits: null } : {}) };
+      const next = { ...change, ...(recalculates ? { customGoals: null } : {}) };
       if (!change.birthDate) return next;
       const teen = isTeen(change.birthDate);
       // As opções de metas mudam com a idade.

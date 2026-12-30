@@ -51,21 +51,23 @@ describe('digitar o valor', () => {
     expect(last().calories).toBe(expected);
   });
 
-  it.each(['', 'abc', '20x', '-5'])('com "%s" bloqueia enquanto digita e depois volta ao valor anterior', async (text) => {
+  it.each(['', 'abc', '20x', '-5', '9000', '200'])('"%s" não vira meta: continua à vista e bloqueia, mesmo ao sair do campo', async (text) => {
     await renderScreen(<Editor />);
     await type(text);
-    expect(last().calories).toBeNull();
     await leave();
-    expect(last().calories).toBe(1700);
+    expect(last().calories).toBeNull();
+    expect(field().props.value).toBe(text);
+    expect(screen.getByText('1.200 a 4.500')).toBeTruthy();
   });
 
-  it.each([['9000', 4500], ['200', 1200]])('fora da faixa, %s vai para o limite ao sair', async (text, expected) => {
+  it('depois de digitar, os botões partem do número à vista e atualizam o campo', async () => {
     await renderScreen(<Editor />);
-    await type(text);
-    expect(last().calories).toBeNull();
-    expect(screen.getByText('1.200 a 4.500')).toBeTruthy();
+    await type('1900');
+    await press('Aumentar Energia');
+    await press('Aumentar Energia');
+    expect(field().props.value).toBe('2.000');
     await leave();
-    expect(last().calories).toBe(expected);
+    expect(last().calories).toBe(2000);
   });
 
   it('sem valor, espera a pessoa digitar', async () => {

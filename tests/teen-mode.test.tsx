@@ -89,6 +89,20 @@ it('quem fez 18 anos completa os dados e reencontra o plano', async () => {
   expect(goalSetOf(store())).toEqual({ habits, energy, source: 'plan' });
 });
 
+it('quem fez 18 anos não avança sem os dados que já tinha', async () => {
+  signIn(withPlan, { birthDate: '2000-03-14' });
+  service.getGoals.mockRejectedValueOnce(new Error('falhou'));
+  await renderScreen(<AboutYou />);
+  const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+  await fireEvent.press(screen.getByRole('radio', { name: 'Feminino' }));
+  await press('Continuar');
+  expect(router.push).not.toHaveBeenCalled();
+  await fireEvent.press(retry);
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled());
+  await press('Continuar');
+  expect(goalSetOf(store())?.energy ?? store().plan).toEqual(energy);
+});
+
 describe('dentro do app', () => {
   it('com plano, o início mostra calorias e macros', async () => {
     signIn(withPlan);
@@ -174,8 +188,25 @@ describe('metas pessoais', () => {
     await renderScreen(<PersonalGoals />);
     expect(await screen.findByRole('button', { name: 'Adicionar meu plano' })).toBeTruthy();
     await press('Adicionar meu plano');
+    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
     await type('Energia em kcal', '1300');
+    await type('Proteína em g', '150');
+    await type('Carboidratos em g', '200');
+    await type('Gorduras em g', '65');
     await press('Salvar metas');
     await waitFor(() => expect(saved()).toEqual({ habits, energy: { ...energy, calories: 1300 }, source: 'plan' }));
+  });
+
+  it('recalcular troca o que estava sendo digitado', async () => {
+    signIn(withPlan, adult);
+    await renderScreen(<PersonalGoals />);
+    const field = await screen.findByLabelText('Energia em kcal');
+    await fireEvent.changeText(field, '');
+    await press('Recalcular com meus dados');
+    const shown = screen.getByLabelText('Energia em kcal').props.value;
+    expect(shown).not.toBe('');
+    await fireEvent(screen.getByLabelText('Energia em kcal'), 'blur');
+    await press('Salvar metas');
+    await waitFor(() => expect(saved()?.energy?.calories).toBe(Number(shown.replace('.', ''))));
   });
 });

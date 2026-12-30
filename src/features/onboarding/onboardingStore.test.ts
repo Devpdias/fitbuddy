@@ -26,7 +26,7 @@ it('o plano da pessoa não muda quando o corpo muda', () => {
   store().set({ goalMode: 'plan' });
   store().setGoals({ ...plan, waterMl: 2000, workoutsPerWeek: 3 });
   store().set({ weightKg: 90, goal: 'gain_muscle' });
-  expect(goals()).toMatchObject({ energy: plan, source: 'plan' });
+  expect(goals()).toEqual({ energy: plan, habits: { waterMl: 2000, workoutsPerWeek: 3 }, source: 'plan' });
 });
 
 it('só fica completo com todos os dados obrigatórios', () => {
@@ -64,5 +64,6 @@ it('quem fez 18 anos reencontra os próprios dados e o plano', () => {
   store().set({ birthDate: '2000-01-01', sex: 'female' });
   store().resume({ goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, saved: { energy, habits } });
   expect(store()).toMatchObject({ goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, goalMode: 'plan' });
+  store().set({ heightCm: 160, weightKg: 53 });
   expect(goals()).toEqual({ energy, habits, source: 'plan' });
 });

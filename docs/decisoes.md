@@ -22,4 +22,4 @@
 | 2A | Um único `complete_onboarding` e um único `save_goals` para todas as idades | A idade só muda o que é opcional e o que é recusado. Substitui as funções separadas da fase 1 |
 | 2A | Aviso para menores de 18 anos com aceite obrigatório, gravado em `user_consents` como `teen_notice` | O banco não conclui o onboarding sem ele. A validade do aceite do próprio menor precisa ser confirmada com advogado |
 | 2A | Metas guardam a origem: `suggested`, `manual` ou `plan` | Um plano da pessoa não é trocado pela estimativa nem limitado pelo piso calculado |
-| 2A | Um número inválido fica nulo enquanto é digitado | Bloqueia o botão de salvar, em vez de gravar um valor diferente do que está à vista |
+| 2A | Um número inválido continua à vista e vale nulo, mesmo ao sair do campo | Bloqueia o botão de salvar, em vez de trocar o número sozinho e gravar um valor diferente do que a pessoa digitou |

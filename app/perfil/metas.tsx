@@ -95,7 +95,7 @@ function Editor({ profile, goal, birthDate, saved }: { profile: Profile; goal: G
         ? <GoalsEditor value={goals} onChange={change} minCalories={minCalories} weightKg={body?.weightKg} />
         : <HabitGoalsEditor value={goals} onChange={change} />}
       {source === 'plan' ? null : (
-        <Button kind="secondary" title="Adicionar meu plano" onPress={() => setEdited({ goals, tracksEnergy: true, source: 'plan' })} />
+        <Button kind="secondary" title="Adicionar meu plano" onPress={() => setEdited({ goals: { ...goals, ...NO_ENERGY }, tracksEnergy: true, source: 'plan' })} />
       )}
       {body ? (
         <Button kind="secondary" title="Recalcular com meus dados" onPress={() => setEdited({ goals: suggestGoals(body), tracksEnergy: true, source: 'suggested' })} />

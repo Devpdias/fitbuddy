@@ -42,26 +42,22 @@ export function Stepper({ display, ...props }: Props<number> & { display: string
 }
 
 /**
- * Stepper em que também dá para digitar um número inteiro. Enquanto o texto não serve, o valor
- * é null, para a tela não salvar um número diferente do que está à vista.
+ * Stepper em que também dá para digitar um número inteiro. Enquanto o texto não serve, ele continua
+ * à vista e o valor é null, para a tela nunca salvar um número diferente do que a pessoa vê.
  */
 export function NumberStepper(props: Props<number | null>) {
   const { label, value, unit, min, max, onChange } = props;
-  const [editing, setEditing] = useState<{ text: string; before: number | null } | null>(null);
+  const [typing, setTyping] = useState<{ text: string; value: number | null } | null>(null);
+  // Se o valor mudou por outro caminho, como um botão, o texto digitado não vale mais.
+  const text = typing && typing.value === value ? typing.text : null;
 
-  const type = (text: string) => {
-    setEditing({ text, before: editing ? editing.before : value });
-    const typed = parseWholeNumber(text);
-    onChange(typed !== null && typed >= min && typed <= max ? typed : null);
+  const type = (next: string) => {
+    const typed = parseWholeNumber(next);
+    const accepted = typed !== null && typed >= min && typed <= max ? typed : null;
+    setTyping({ text: next, value: accepted });
+    onChange(accepted);
   };
-  const leave = () => {
-    if (!editing) return;
-    const typed = parseWholeNumber(editing.text);
-    const next = typed === null ? editing.before : Math.min(max, Math.max(min, typed));
-    if (next !== value) onChange(next);
-    setEditing(null);
-  };
-  const invalid = editing !== null && value === null && editing.text !== '';
+  const invalid = text !== null && value === null;
 
   return (
     <View style={styles.row}>
@@ -69,10 +65,10 @@ export function NumberStepper(props: Props<number | null>) {
       <View style={styles.value}>
         <TextInput
           accessibilityLabel={`${label} em ${unit}`}
-          value={editing?.text ?? (value === null ? '' : formatNumber(value))}
+          value={text ?? (value === null ? '' : formatNumber(value))}
           placeholder="Digite" placeholderTextColor={colors.textSoft}
           keyboardType="number-pad" returnKeyType="done" selectTextOnFocus maxLength={7} maxFontSizeMultiplier={1.4}
-          onChangeText={type} onBlur={leave}
+          onChangeText={type} onBlur={() => value !== null && setTyping(null)}
           style={[styles.input, invalid && styles.invalid]}
         />
         <Txt style={styles.unit}>{invalid ? `${formatNumber(min)} a ${formatNumber(max)}` : unit}</Txt>

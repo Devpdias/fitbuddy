@@ -12,6 +12,7 @@ import { StepScreen } from '@/features/onboarding/components/StepScreen';
 import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
 import { useGoals, useProfile } from '@/features/profile/hooks/useProfile';
 import { maskBrDate, parseBrDate } from '@/lib/dates';
+import { toAppError } from '@/lib/errors';
 import { Bubble } from '@/ui/Bubble';
 import { Button } from '@/ui/Button';
 import { ChoiceTile } from '@/ui/Choice';
@@ -27,6 +28,8 @@ export default function AboutYou() {
   // Só quem já terminou uma vez, como adolescente, chega aqui com a data no perfil.
   const cameOfAge = Boolean(profile?.birthDate);
   const saved = useGoals(cameOfAge);
+  // Sem os dados salvos, refazer o onboarding trocaria o plano e o peso pelos valores iniciais.
+  const missingSaved = cameOfAge && !saved.data;
   const known = birthDate ?? profile?.birthDate;
   const [typed, setBirth] = useState<string | null>(null);
   const birth = typed ?? (known ? known.split('-').reverse().join('/') : '');
@@ -39,7 +42,7 @@ export default function AboutYou() {
 
   const next = () => {
     setTried(true);
-    if (error || (teen ? !teenNotice : !sex)) return;
+    if (missingSaved || error || (teen ? !teenNotice : !sex)) return;
     const first = birthDate === null;
     set({ birthDate: parseBrDate(birth) });
     if (cameOfAge && first && profile) {
@@ -52,13 +55,19 @@ export default function AboutYou() {
   };
 
   return (
-    <StepScreen step={1} action="Continuar" onNext={next} loading={cameOfAge && saved.isPending} gap={24}>
+    <StepScreen step={1} action="Continuar" onNext={next} loading={missingSaved && saved.isPending} disabled={missingSaved} gap={24}>
       <View style={styles.row}>
         <Mascot id="miau" state="motivating" width={92} height={103} />
         <Bubble>{cameOfAge
           ? 'Você já tem 18 anos! Me conta mais um pouquinho para montar suas novas metas?'
           : `Oi, ${name ?? 'tudo bem'}! Me conta um pouquinho sobre você?`}</Bubble>
       </View>
+      {missingSaved && saved.error ? (
+        <View style={styles.group}>
+          <InlineError message={toAppError(saved.error).message} />
+          <Button kind="secondary" title="Tentar de novo" loading={saved.isFetching} onPress={() => saved.refetch()} />
+        </View>
+      ) : null}
       <Field
         label="Data de nascimento" icon="calendar" placeholder="dd/mm/aaaa" keyboardType="number-pad" maxLength={10}
         value={birth} onChangeText={(text) => setBirth(maskBrDate(text))}

@@ -35,7 +35,7 @@ export default function SignUp() {
       const teenNotice = isTeen(birthDate) && teenAccepted;
       // Fica só no aparelho, para o onboarding já abrir preenchido. Vem antes do
       // envio porque, com sessão imediata, o onboarding abre antes do onSuccess.
-      useOnboardingStore.getState().set({ birthDate, teenNotice });
+      useOnboardingStore.getState().set({ email, birthDate, teenNotice });
       return authService.signUp({ name, email, password: secret, teenNotice });
     },
     // Com sessão imediata, os guardas de rota já levam ao onboarding.

@@ -16,6 +16,8 @@ export function useSessionListener() {
           queryClient.clear();
           useOnboardingStore.getState().reset();
         }
+        const { email, reset } = useOnboardingStore.getState();
+        if (session && email && email !== session.user.email) reset();
         useSessionStore.getState().setSession(session);
       }),
     [],
