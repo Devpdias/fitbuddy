@@ -1,6 +1,6 @@
 # FitBuddy: planejamento técnico
 
-Status: **aprovado em 28/12/2026**. Fase 1 implementada; falta testar em aparelho real.
+Status: **aprovado em 28/12/2026**. O andamento de cada fase está na [trilha do README](../README.md#trilha-do-projeto).
 Data: 28/12/2026.
 
 ## 1. O que existe hoje
