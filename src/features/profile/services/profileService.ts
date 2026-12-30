@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 import { ACTIVITY_LEVELS, GOALS, SEXES, type Goal } from '@/features/health/domain/types';
-import type { Goals, HabitGoals } from '@/features/health/domain/formulas';
+import { GOAL_SOURCES, energyOf, type GoalSet } from '@/features/health/domain/formulas';
 import { AppError, toAppError } from '@/lib/errors';
+import { nullable } from '@/lib/rpc';
 import { supabase } from '@/lib/supabase';
 
 import { isSetUp } from '../domain/setup';
@@ -32,8 +33,8 @@ const profileSchema = z
   }));
 export type Profile = z.output<typeof profileSchema>;
 
-/** Adolescentes não têm calorias, macros nem peso guardados. */
-export type SavedGoals = { kind: 'adult'; goals: Goals; weightKg: number } | { kind: 'teen'; goals: HabitGoals };
+/** Energia e peso podem faltar para quem tem menos de 18 anos. */
+export type SavedGoals = GoalSet & { weightKg: number | null };
 
 export const profileService = {
   async getProfile(userId: string): Promise<Profile> {
@@ -53,10 +54,10 @@ export const profileService = {
     if (error) throw toAppError(error);
   },
 
-  /** Metas em vigor e o peso mais recente, usado para recalcular os macros. */
+  /** Metas em vigor e o peso mais recente, usado para recalcular a estimativa. */
   async getGoals(userId: string): Promise<SavedGoals> {
     const [goals, water, weight] = await Promise.all([
-      supabase.from('user_goals').select('calories_kcal, protein_g, carbs_g, fat_g, workouts_per_week')
+      supabase.from('user_goals').select('calories_kcal, protein_g, carbs_g, fat_g, workouts_per_week, source')
         .eq('user_id', userId).order('valid_from', { ascending: false }).limit(1).single(),
       supabase.from('water_goals').select('goal_ml')
         .eq('user_id', userId).order('valid_from', { ascending: false }).limit(1).single(),
@@ -66,30 +67,24 @@ export const profileService = {
     if (goals.error) throw toAppError(goals.error);
     if (water.error) throw toAppError(water.error);
     if (weight.error) throw toAppError(weight.error);
-    const habits = { workoutsPerWeek: goals.data.workouts_per_week, waterMl: water.data.goal_ml };
     const { calories_kcal: calories, protein_g: proteinG, carbs_g: carbsG, fat_g: fatG } = goals.data;
-    // O banco garante: ou os quatro valores existem, ou nenhum.
-    if (calories === null || proteinG === null || carbsG === null || fatG === null) return { kind: 'teen', goals: habits };
-    if (!weight.data) throw new AppError('unknown');
-    return { kind: 'adult', goals: { ...habits, calories, proteinG, carbsG, fatG }, weightKg: Number(weight.data.weight_kg) };
+    return {
+      habits: { workoutsPerWeek: goals.data.workouts_per_week, waterMl: water.data.goal_ml },
+      energy: energyOf({ calories, proteinG, carbsG, fatG }),
+      source: z.enum(GOAL_SOURCES).parse(goals.data.source),
+      weightKg: weight.data ? Number(weight.data.weight_kg) : null,
+    };
   },
 
-  async saveGoals(goals: Goals): Promise<void> {
+  async saveGoals({ habits, energy, source }: GoalSet): Promise<void> {
     const { error } = await supabase.rpc('save_goals', {
-      p_calories_kcal: goals.calories,
-      p_protein_g: goals.proteinG,
-      p_carbs_g: goals.carbsG,
-      p_fat_g: goals.fatG,
-      p_workouts_per_week: goals.workoutsPerWeek,
-      p_water_ml: goals.waterMl,
-    });
-    if (error) throw toAppError(error);
-  },
-
-  async saveHabitGoals(goals: HabitGoals): Promise<void> {
-    const { error } = await supabase.rpc('save_habit_goals', {
-      p_workouts_per_week: goals.workoutsPerWeek,
-      p_water_ml: goals.waterMl,
+      p_calories_kcal: nullable(energy?.calories),
+      p_protein_g: nullable(energy?.proteinG),
+      p_carbs_g: nullable(energy?.carbsG),
+      p_fat_g: nullable(energy?.fatG),
+      p_workouts_per_week: habits.workoutsPerWeek,
+      p_water_ml: habits.waterMl,
+      p_source: source,
     });
     if (error) throw toAppError(error);
   },

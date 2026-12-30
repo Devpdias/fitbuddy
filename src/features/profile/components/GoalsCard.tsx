@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import type { Goals, HabitGoals } from '@/features/health/domain/formulas';
+import type { EnergyGoals, HabitGoals } from '@/features/health/domain/formulas';
 import { formatNumber } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/tokens';
 import { Txt } from '@/ui/Txt';
@@ -9,25 +9,25 @@ const liters = (ml: number) => `${formatNumber(ml / 1000, ml % 1000 ? 2 : 0)} L`
 const workouts = (n: number) => `${n} ${n === 1 ? 'treino' : 'treinos'}`;
 
 /** Metas do dia. O consumo entra na fase 2, com o diário de refeições. */
-export function GoalsCard({ goals }: { goals: Goals | HabitGoals }) {
-  if (!('calories' in goals)) {
+export function GoalsCard({ habits, energy }: { habits: HabitGoals; energy: EnergyGoals | null }) {
+  if (!energy) {
     return (
       <View style={[styles.card, styles.row]}>
-        <Habit name="Água por dia" value={liters(goals.waterMl)} />
-        <Habit name="Por semana" value={workouts(goals.workoutsPerWeek)} />
+        <Habit name="Água por dia" value={liters(habits.waterMl)} />
+        <Habit name="Por semana" value={workouts(habits.workoutsPerWeek)} />
       </View>
     );
   }
   const macros = [
-    ['Proteína', goals.proteinG, colors.greenAction],
-    ['Carboidratos', goals.carbsG, colors.honey],
-    ['Gorduras', goals.fatG, colors.coral],
+    ['Proteína', energy.proteinG, colors.greenAction],
+    ['Carboidratos', energy.carbsG, colors.honey],
+    ['Gorduras', energy.fatG, colors.coral],
   ] as const;
   return (
     <View style={styles.card}>
       <View>
         <Txt style={styles.label} color={colors.text}>Meta diária</Txt>
-        <Txt style={styles.calories} color={colors.text}>{`${formatNumber(goals.calories)} kcal`}</Txt>
+        <Txt style={styles.calories} color={colors.text}>{`${formatNumber(energy.calories)} kcal`}</Txt>
       </View>
       <View style={styles.row}>
         {macros.map(([name, grams, color]) => (
@@ -41,7 +41,7 @@ export function GoalsCard({ goals }: { goals: Goals | HabitGoals }) {
         ))}
       </View>
       <Txt style={styles.extra} color={colors.text}>
-        {`${liters(goals.waterMl)} de água por dia · ${workouts(goals.workoutsPerWeek)} por semana`}
+        {`${liters(habits.waterMl)} de água por dia · ${workouts(habits.workoutsPerWeek)} por semana`}
       </Txt>
     </View>
   );

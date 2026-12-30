@@ -10,7 +10,7 @@ import { SEXES, type Sex } from '@/features/health/domain/types';
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { StepScreen } from '@/features/onboarding/components/StepScreen';
 import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
-import { useProfile } from '@/features/profile/hooks/useProfile';
+import { useGoals, useProfile } from '@/features/profile/hooks/useProfile';
 import { maskBrDate, parseBrDate } from '@/lib/dates';
 import { Bubble } from '@/ui/Bubble';
 import { Button } from '@/ui/Button';
@@ -21,11 +21,12 @@ import { Txt } from '@/ui/Txt';
 const sexLabel: Record<Sex, string> = { female: 'Feminino', male: 'Masculino' };
 
 export default function AboutYou() {
-  const { birthDate, teenNotice, sex, genderIdentity, set } = useOnboardingStore();
+  const { birthDate, teenNotice, sex, genderIdentity, set, resume } = useOnboardingStore();
   const profile = useProfile().data;
   const name = profile?.displayName.split(' ')[0];
   // Só quem já terminou uma vez, como adolescente, chega aqui com a data no perfil.
   const cameOfAge = Boolean(profile?.birthDate);
+  const saved = useGoals(cameOfAge);
   const known = birthDate ?? profile?.birthDate;
   const [typed, setBirth] = useState<string | null>(null);
   const birth = typed ?? (known ? known.split('-').reverse().join('/') : '');
@@ -39,12 +40,19 @@ export default function AboutYou() {
   const next = () => {
     setTried(true);
     if (error || (teen ? !teenNotice : !sex)) return;
+    const first = birthDate === null;
     set({ birthDate: parseBrDate(birth) });
+    if (cameOfAge && first && profile) {
+      resume({
+        goal: profile.goal, activity: profile.activity, heightCm: profile.heightCm,
+        weightKg: saved.data?.weightKg ?? null, saved: saved.data,
+      });
+    }
     router.push('/onboarding/objetivo');
   };
 
   return (
-    <StepScreen step={1} action="Continuar" onNext={next} gap={24}>
+    <StepScreen step={1} action="Continuar" onNext={next} loading={cameOfAge && saved.isPending} gap={24}>
       <View style={styles.row}>
         <Mascot id="miau" state="motivating" width={92} height={103} />
         <Bubble>{cameOfAge

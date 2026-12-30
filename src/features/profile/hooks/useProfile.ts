@@ -19,12 +19,13 @@ export function useProfile() {
   });
 }
 
-export function useGoals() {
+/** Só existem depois do onboarding. */
+export function useGoals(enabled = true) {
   const userId = useUserId();
   return useQuery({
     queryKey: profileKeys.goals(userId),
     queryFn: () => profileService.getGoals(userId!),
-    enabled: userId !== null,
+    enabled: enabled && userId !== null,
   });
 }
 
@@ -33,15 +34,6 @@ export function useSaveGoals() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: profileService.saveGoals,
-    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.goals(userId) }),
-  });
-}
-
-export function useSaveHabitGoals() {
-  const userId = useUserId();
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: profileService.saveHabitGoals,
     onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.goals(userId) }),
   });
 }

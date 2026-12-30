@@ -1,28 +1,32 @@
-import { goalsOf, habitGoalsOf, isComplete, isTeenComplete, useOnboardingStore } from './onboardingStore';
+import { goalSetOf, isComplete, isTeenComplete, useOnboardingStore } from './onboardingStore';
 
 const store = () => useOnboardingStore.getState();
+const goals = () => goalSetOf(store(), '2026-12-28');
+const birthDate = `${new Date().getFullYear() - 15}-01-01`;
 
 beforeEach(() => {
   store().reset();
-  store().set({ birthDate: '1999-03-14', sex: 'male', goal: 'maintain', heightCm: 176, weightKg: 70, activity: 'moderate' });
+  store().set({ birthDate: '1999-03-14', sex: 'male', goal: 'maintain', heightCm: 176, weightKg: 70, activity: 'moderate', goalMode: 'estimate' });
 });
 
-function goals() {
-  const draft = store();
-  if (!isComplete(draft)) throw new Error('incompleto');
-  return goalsOf(draft, '2026-12-28');
-}
-
 it('sugere metas com os dados informados', () => {
-  expect(goals()).toMatchObject({ calories: 2600, proteinG: 112, waterMl: 2000 });
+  expect(goals()).toMatchObject({ energy: { calories: 2600, proteinG: 112 }, habits: { waterMl: 2000 } });
 });
 
 it('respeita o ajuste manual e recalcula quando o corpo muda', () => {
-  store().setGoals({ ...goals(), waterMl: 3000 });
+  store().setGoals({ ...goals()!.energy!, ...goals()!.habits, waterMl: 3000 });
   store().set({ genderIdentity: 'ele', weightKg: 70 });
-  expect(goals().waterMl).toBe(3000);
+  expect(goals()?.habits.waterMl).toBe(3000);
   store().set({ weightKg: 90 });
-  expect(goals().waterMl).toBe(2750);
+  expect(goals()?.habits.waterMl).toBe(2750);
+});
+
+it('o plano da pessoa não muda quando o corpo muda', () => {
+  const plan = { calories: 2000, proteinG: 150, carbsG: 200, fatG: 65 };
+  store().set({ goalMode: 'plan' });
+  store().setGoals({ ...plan, waterMl: 2000, workoutsPerWeek: 3 });
+  store().set({ weightKg: 90, goal: 'gain_muscle' });
+  expect(goals()).toMatchObject({ energy: plan, source: 'plan' });
 });
 
 it('só fica completo com todos os dados obrigatórios', () => {
@@ -30,33 +34,35 @@ it('só fica completo com todos os dados obrigatórios', () => {
   expect(isComplete(store())).toBe(false);
 });
 
-describe('adolescente', () => {
-  const birthDate = `${new Date().getFullYear() - 15}-01-01`;
-  const teen = () => {
-    const draft = store();
-    if (!isTeenComplete(draft)) throw new Error('incompleto');
-    return draft;
-  };
-
-  it('descarta sexo e objetivo de peso ao informar a idade', () => {
+describe('dos 13 aos 17', () => {
+  it('descarta sexo, objetivo de emagrecer e a estimativa ao informar a idade', () => {
     store().set({ goal: 'lose_weight' });
     store().set({ birthDate });
-    expect(store()).toMatchObject({ sex: null, goal: null });
+    expect(store()).toMatchObject({ sex: null, goal: null, goalMode: null });
   });
 
-  it('fica completo sem sexo e nunca passa pelo caminho adulto', () => {
+  it('mantém os outros objetivos', () => {
+    store().set({ goal: 'gain_muscle' });
     store().set({ birthDate });
-    store().set({ goal: 'build_habits' });
+    expect(store().goal).toBe('gain_muscle');
+  });
+
+  it('só fica completo com o aviso aceito e nunca passa pelo caminho adulto', () => {
+    store().set({ birthDate });
+    expect(isTeenComplete(store())).toBe(false);
+    store().set({ teenNotice: true });
     expect(isTeenComplete(store())).toBe(true);
     store().set({ sex: 'male' });
     expect(isComplete(store())).toBe(false);
   });
+});
 
-  it('sugere só água e treinos, e respeita o ajuste', () => {
-    store().set({ birthDate });
-    store().set({ goal: 'care_health' });
-    expect(habitGoalsOf(teen())).toEqual({ waterMl: 1750, workoutsPerWeek: 4 });
-    store().setHabits({ waterMl: 2000, workoutsPerWeek: 3 });
-    expect(habitGoalsOf(teen())).toEqual({ waterMl: 2000, workoutsPerWeek: 3 });
-  });
+it('quem fez 18 anos reencontra os próprios dados e o plano', () => {
+  const energy = { calories: 2000, proteinG: 150, carbsG: 200, fatG: 65 };
+  const habits = { waterMl: 2250, workoutsPerWeek: 2 };
+  store().reset();
+  store().set({ birthDate: '2000-01-01', sex: 'female' });
+  store().resume({ goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, saved: { energy, habits } });
+  expect(store()).toMatchObject({ goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, goalMode: 'plan' });
+  expect(goals()).toEqual({ energy, habits, source: 'plan' });
 });
