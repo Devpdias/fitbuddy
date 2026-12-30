@@ -24,12 +24,19 @@ São estimativas para adultos saudáveis. Não são diagnóstico nem prescriçã
 - **Teto de 30% das calorias** para proteína e para gordura na sugestão. Sem isso, pesos altos com poucas calorias deixariam quase nada para carboidrato. Não altera o exemplo do mockup.
 - **Idade mínima de 13 anos**, conferida no cadastro, antes de criar a conta, no primeiro passo do onboarding e no banco.
 
-## Modo adolescente (13 a 17 anos)
+## Dos 13 aos 17 anos
 
-As fórmulas acima valem só para adultos, então não são usadas. O app não pergunta nem guarda sexo biológico, altura e peso, e não mostra calorias, macros, IMC ou objetivos de peso. O banco recusa esses dados.
+A experiência é completa: calorias, macros, altura e peso ficam disponíveis. O que muda é o que o app sugere, porque as fórmulas acima valem só para adultos.
 
+- **Sem estimativa de calorias.** A pessoa informa o próprio plano ou começa só com água e treinos. O banco recusa uma estimativa nessa idade.
+- **Sem o objetivo de perder peso**, também recusado no banco.
+- **Altura e peso opcionais.** Sexo biológico não é perguntado, porque nada o usa ainda.
 - **Água:** 1,75 L por dia como ponto de partida, ajustável. Valor proposto, a revisar com um profissional.
 - **Treinos:** a mesma sugestão por nível de atividade dos adultos.
-- **Aos 18 anos:** a pessoa volta ao onboarding para informar os dados de adulto. A conta e o histórico continuam.
+- **Aos 18 anos:** a pessoa volta ao onboarding para completar os dados e reencontra o plano que já usava.
 
-O banco confere apenas faixas gerais (1.200 a 4.500 kcal, por exemplo). O piso pela taxa basal é aplicado no app.
+## Plano próprio
+
+As quatro metas (energia, proteína, carboidratos e gorduras) são editáveis separadamente, em qualquer idade. Se as calorias dos macros (4, 4 e 9 kcal por grama) ficarem mais de 10% longe da meta de energia, o app avisa e deixa salvar. Adultos também podem pedir para ajustar carboidratos e gorduras.
+
+O banco confere apenas faixas gerais (1.200 a 4.500 kcal, por exemplo). O piso pela taxa basal é aplicado no app e só na estimativa. O plano da pessoa segue as faixas gerais.

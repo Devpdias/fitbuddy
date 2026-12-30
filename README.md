@@ -40,12 +40,12 @@ A fase 1 mostra telas do app real. As imagens das fases 2 a 7 são do protótipo
 
 ### Fase 1: Conta e onboarding
 
-A pessoa cria a conta, conta um pouco sobre si, recebe metas sugeridas e escolhe seu buddy. Dos 13 aos 17 anos, a versão atual ainda não mostra peso nem calorias; isso muda na fase 2A.
+A pessoa cria a conta, conta um pouco sobre si, informa o próprio plano ou recebe metas sugeridas e escolhe seu buddy. Dos 13 aos 17 anos, a experiência é a mesma, sem estimativa de calorias nem objetivo de emagrecer.
 
 <p align="center">
   <img src="docs/imagens/app-boas-vindas.png" width="150" alt="Tela de boas-vindas">
   <img src="docs/imagens/app-cadastro.png" width="150" alt="Criar conta">
-  <img src="docs/imagens/app-metas.png" width="150" alt="Metas sugeridas">
+  <img src="docs/imagens/app-metas.png" width="150" alt="Escolha entre o próprio plano e a estimativa">
   <img src="docs/imagens/app-buddy.png" width="150" alt="Escolha do buddy">
   <img src="docs/imagens/app-inicio.png" width="150" alt="Início atual, com as metas">
 </p>
@@ -57,7 +57,7 @@ A pessoa cria a conta, conta um pouco sobre si, recebe metas sugeridas e escolhe
 - [x] Perfil básico: ver dados, ajustar metas e objetivo, sair da conta
 - [x] Modo adolescente e idade mínima de 13 anos
 - [x] Isolamento entre usuários testado no banco local
-- [ ] Migration do modo adolescente aplicada no Supabase de São Paulo
+- [ ] Migrations das fases 1 e 2A aplicadas no Supabase de São Paulo
 - [ ] Endereços de retorno e regra de senha configurados no painel
 - [ ] Cadastro e link do e-mail testados em celular real
 
@@ -73,10 +73,10 @@ A pessoa registra a refeição pela busca ou por uma foto, que a IA analisa e el
 
 **2A. Ajustar a base**
 
-- [ ] Experiência completa dos 13 aos 17 anos, com os cuidados definidos
-- [ ] As 4 metas editáveis: calorias, proteínas, carboidratos e gorduras
-- [ ] Opção "Já tenho um plano" no onboarding
-- [ ] Aviso com aceite obrigatório para menores de 18 anos
+- [x] Experiência completa dos 13 aos 17 anos, com os cuidados definidos
+- [x] As 4 metas editáveis: calorias, proteínas, carboidratos e gorduras
+- [x] Opção "Já tenho um plano" no onboarding
+- [x] Aviso com aceite obrigatório para menores de 18 anos
 
 **2B. Diário**
 
