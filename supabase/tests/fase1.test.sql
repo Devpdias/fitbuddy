@@ -28,8 +28,8 @@ grant execute on function pg_temp.onboard to authenticated, anon;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 
-select throws_ok($$select pg_temp.onboard((current_date - interval '17 years')::date, 'miau', 2000)$$,
-  '22023', 'birth_date_out_of_range', 'recusa menor de 18 anos');
+select throws_ok($$select pg_temp.onboard((current_date - interval '12 years')::date, 'miau', 2000)$$,
+  '22023', 'birth_date_out_of_range', 'recusa menor de 13 anos');
 select throws_ok($$select pg_temp.onboard('1995-05-10', 'balu', 2000)$$,
   'P0001', 'mascot_locked', 'recusa mascote bloqueado');
 select is((select onboarded_at from profiles), null, 'falha desfaz o onboarding inteiro');

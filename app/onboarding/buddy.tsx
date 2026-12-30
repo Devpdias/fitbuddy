@@ -8,7 +8,7 @@ import { Mascot } from '@/features/mascots/components/Mascot';
 import { mascotKeys, useMascots } from '@/features/mascots/hooks/useMascots';
 import { mascotArt, type MascotId } from '@/features/mascots/registry';
 import { StepScreen, StepTitle } from '@/features/onboarding/components/StepScreen';
-import { isComplete, useOnboardingStore, type CompleteDraft } from '@/features/onboarding/onboardingStore';
+import { isComplete, isTeenComplete, useOnboardingStore } from '@/features/onboarding/onboardingStore';
 import { onboardingService } from '@/features/onboarding/services/onboardingService';
 import { profileKeys } from '@/features/profile/hooks/useProfile';
 import { toAppError } from '@/lib/errors';
@@ -25,8 +25,13 @@ export default function BuddyStep() {
   const [selected, setSelected] = useState<MascotId>('miau');
 
   const finish = useMutation({
-    mutationFn: (input: { draft: CompleteDraft; mascot: MascotId }) => onboardingService.complete(input.draft, input.mascot),
+    mutationFn: async (mascot: MascotId) => {
+      if (isTeenComplete(draft)) await onboardingService.completeTeen(draft, mascot);
+      else if (isComplete(draft)) await onboardingService.complete(draft, mascot);
+    },
     onSuccess: async () => {
+      // Quem fez 18 anos ainda tem as metas antigas no cache.
+      client.removeQueries({ queryKey: profileKeys.goals(userId) });
       await client.invalidateQueries({ queryKey: mascotKeys.list(userId) });
       // Ao recarregar o perfil, os guardas de rota abrem o início.
       await client.invalidateQueries({ queryKey: profileKeys.profile(userId) });
@@ -34,7 +39,8 @@ export default function BuddyStep() {
     },
   });
 
-  if (!isComplete(draft) && !finish.isPending && !finish.isSuccess) return <Redirect href="/onboarding" />;
+  const complete = isComplete(draft) || isTeenComplete(draft);
+  if (!complete && !finish.isPending && !finish.isSuccess) return <Redirect href="/onboarding" />;
   const buddy = mascots.data?.find((m) => m.id === selected);
   const busy = finish.isPending || finish.isSuccess;
 
@@ -47,7 +53,7 @@ export default function BuddyStep() {
       loading={busy}
       error={finish.error ? toAppError(finish.error).message : undefined}
       onBack={busy ? undefined : router.back}
-      onNext={() => isComplete(draft) && finish.mutate({ draft, mascot: selected })}
+      onNext={() => complete && finish.mutate(selected)}
     >
       <StepTitle center title="Quem vai com você?" hint="Este será seu parceiro principal. Os outros também aparecem pelo caminho." />
       {mascots.isPending ? <ActivityIndicator color={colors.greenAction} size="large" /> : null}

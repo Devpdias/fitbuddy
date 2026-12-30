@@ -1,12 +1,23 @@
 import { StyleSheet, View } from 'react-native';
 
-import type { Goals } from '@/features/health/domain/formulas';
+import type { Goals, HabitGoals } from '@/features/health/domain/formulas';
 import { formatNumber } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/tokens';
 import { Txt } from '@/ui/Txt';
 
+const liters = (ml: number) => `${formatNumber(ml / 1000, ml % 1000 ? 2 : 0)} L`;
+const workouts = (n: number) => `${n} ${n === 1 ? 'treino' : 'treinos'}`;
+
 /** Metas do dia. O consumo entra na fase 2, com o diário de refeições. */
-export function GoalsCard({ goals }: { goals: Goals }) {
+export function GoalsCard({ goals }: { goals: Goals | HabitGoals }) {
+  if (!('calories' in goals)) {
+    return (
+      <View style={[styles.card, styles.row]}>
+        <Habit name="Água por dia" value={liters(goals.waterMl)} />
+        <Habit name="Por semana" value={workouts(goals.workoutsPerWeek)} />
+      </View>
+    );
+  }
   const macros = [
     ['Proteína', goals.proteinG, colors.greenAction],
     ['Carboidratos', goals.carbsG, colors.honey],
@@ -30,8 +41,17 @@ export function GoalsCard({ goals }: { goals: Goals }) {
         ))}
       </View>
       <Txt style={styles.extra} color={colors.text}>
-        {`${formatNumber(goals.waterMl / 1000, goals.waterMl % 1000 ? 2 : 0)} L de água por dia · ${goals.workoutsPerWeek} ${goals.workoutsPerWeek === 1 ? 'treino' : 'treinos'} por semana`}
+        {`${liters(goals.waterMl)} de água por dia · ${workouts(goals.workoutsPerWeek)} por semana`}
       </Txt>
+    </View>
+  );
+}
+
+function Habit({ name, value }: { name: string; value: string }) {
+  return (
+    <View style={styles.macro} accessible>
+      <Txt style={styles.label} color={colors.text}>{name}</Txt>
+      <Txt style={styles.calories} color={colors.text}>{value}</Txt>
     </View>
   );
 }

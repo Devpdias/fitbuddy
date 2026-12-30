@@ -22,6 +22,14 @@ São estimativas para adultos saudáveis. Não são diagnóstico nem prescriçã
 - **Piso calórico:** o maior entre 1.200 kcal e a taxa basal. O mockup usa 1.500 fixo, que pode passar do gasto de pessoas pequenas e sedentárias.
 - **Sem déficit abaixo de IMC 18,5**, mesmo que o objetivo escolhido seja perder peso.
 - **Teto de 30% das calorias** para proteína e para gordura na sugestão. Sem isso, pesos altos com poucas calorias deixariam quase nada para carboidrato. Não altera o exemplo do mockup.
-- **Idade mínima de 18 anos**, conferida no app e no banco.
+- **Idade mínima de 13 anos**, conferida no cadastro, antes de criar a conta, no primeiro passo do onboarding e no banco.
+
+## Modo adolescente (13 a 17 anos)
+
+As fórmulas acima valem só para adultos, então não são usadas. O app não pergunta nem guarda sexo biológico, altura e peso, e não mostra calorias, macros, IMC ou objetivos de peso. O banco recusa esses dados.
+
+- **Água:** 1,75 L por dia como ponto de partida, ajustável. Valor proposto, a revisar com um profissional.
+- **Treinos:** a mesma sugestão por nível de atividade dos adultos.
+- **Aos 18 anos:** a pessoa volta ao onboarding para informar os dados de adulto. A conta e o histórico continuam.
 
 O banco confere apenas faixas gerais (1.200 a 4.500 kcal, por exemplo). O piso pela taxa basal é aplicado no app.

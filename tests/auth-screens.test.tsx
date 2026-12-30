@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { authService } from '@/features/auth/services/authService';
+import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
 import { AppError } from '@/lib/errors';
 
 import SignUp from '../app/(auth)/cadastro';
@@ -56,7 +57,18 @@ describe('cadastro', () => {
     await type('Como podemos te chamar?', 'João');
     await type('E-mail', 'joao@email.com');
     await type('Senha', 'miaufeliz26');
+    await type('Data de nascimento', '14031999');
   };
+
+  it('não cria a conta de menor de 13 anos', async () => {
+    await renderScreen(<SignUp />);
+    await fill();
+    await type('Data de nascimento', `0101${new Date().getFullYear() - 10}`);
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await press('Criar conta');
+    expect(await screen.findByText('O FitBuddy é para quem tem 13 anos ou mais.')).toBeTruthy();
+    expect(service.signUp).not.toHaveBeenCalled();
+  });
 
   it('exige o aceite dos termos', async () => {
     await renderScreen(<SignUp />);
@@ -73,5 +85,16 @@ describe('cadastro', () => {
     await fireEvent.press(screen.getByRole('checkbox'));
     await press('Criar conta');
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith({ pathname: '/confirme-email', params: { email: 'joao@email.com' } }));
+  });
+
+  it('leva a data de nascimento ao onboarding sem enviá-la no cadastro', async () => {
+    useOnboardingStore.getState().reset();
+    service.signUp.mockResolvedValue(true);
+    await renderScreen(<SignUp />);
+    await fill();
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await press('Criar conta');
+    await waitFor(() => expect(service.signUp).toHaveBeenCalledWith({ name: 'João', email: 'joao@email.com', password: 'miaufeliz26' }));
+    expect(useOnboardingStore.getState().birthDate).toBe('1999-03-14');
   });
 });

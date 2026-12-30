@@ -189,7 +189,7 @@ erDiagram
 | Água | 30 ml/kg, arredondado a 250 ml | **proposta**: dá os 2 L do mockup para 70 kg |
 | Piso calórico | o maior entre 1.200 kcal e a TMB | **proposta** |
 
-O mockup usa piso fixo de 1.500 kcal, que pode ficar acima do gasto de pessoas pequenas e sedentárias. Todas as regras precisam da revisão de um profissional antes do lançamento, como o README já aponta. As fórmulas valem para adultos, por isso proponho cadastro a partir de 18 anos.
+O mockup usa piso fixo de 1.500 kcal, que pode ficar acima do gasto de pessoas pequenas e sedentárias. Todas as regras precisam da revisão de um profissional antes do lançamento, como o README já aponta. As fórmulas valem para adultos, por isso quem tem de 13 a 17 anos usa o modo adolescente, sem calorias nem peso. As próximas fases precisam respeitá-lo: diário sem calorias, desafios sem macros e nada de calculadoras ou gráficos de peso.
 
 ### 7.2 Recompensas
 
@@ -283,7 +283,7 @@ Entram depois: `expo-notifications` (fase 3), `expo-camera` e `expo-local-authen
 1. Arquitetura, modelo de dados e fases descritos aqui.
 2. D1: usar os 5 objetivos dos mockups.
 3. D2: dia de descanso conta na trilha.
-4. Cadastro a partir de 18 anos.
+4. Cadastro a partir de 13 anos, com modo adolescente até os 17 (decisão revista em 30/12/2026; antes, 18 anos).
 5. Mover o projeto para fora do OneDrive, por exemplo `C:\dev\fitbuddy`.
 6. Criar o projeto Supabase na região de São Paulo.
 

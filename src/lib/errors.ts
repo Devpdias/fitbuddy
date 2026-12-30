@@ -8,7 +8,7 @@ const MESSAGES = {
   invalid_email: 'Esse e-mail não parece certo. Pode conferir?',
   link_expired: 'Esse link já foi usado ou expirou. Peça um novo.',
   session_expired: 'Sua sessão terminou. Entre de novo para continuar.',
-  birth_date: 'O FitBuddy é para maiores de 18 anos. Confira sua data de nascimento.',
+  birth_date: 'O FitBuddy é para quem tem 13 anos ou mais. Confira sua data de nascimento.',
   mascot_locked: 'Esse buddy ainda está dormindo. Escolha outro por enquanto.',
   invalid_data: 'Algum dado não foi aceito. Confira e tente de novo.',
   unknown: 'Algo não saiu como esperado. Tente de novo daqui a pouco.',
