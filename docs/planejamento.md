@@ -25,7 +25,7 @@ O protótipo é a referência de layout e também de regra de negócio: recompen
 | D8 | Preferências alimentares | No onboarding | Sem tela | Acrescentar ao passo 4, com os componentes existentes e opcional |
 | D9 | Login Google e Apple | Não pedido | Botões no login | Omitir os botões até as credenciais existirem. Botão sem função seria simulação |
 | D10 | Modo sem conexão | Não pedido | A tela promete guardar registros e enviar depois | IDs gerados no aparelho e escritas idempotentes desde a fase 2. Fila offline na fase 8 |
-| D11 | Foto da refeição | Só preparar a estrutura | 6 telas "futuro" | Revisto em 30/12/2026: funcionalidade real na fase 2C, ver seção 12.5 |
+| D11 | Foto da refeição | Só preparar a estrutura | 6 telas "futuro" | Revisto em 30/12/2026: funcionalidade real na fase 2C, em espera até a escolha da IA |
 | D12 | Nível de atividade | Nível e frequência separados | 3 níveis no onboarding, 5 na calculadora | Guardar os 5. Os 3 do onboarding equivalem a 1,2, 1,55 e 1,725 |
 
 Também aparecem só nos mockups: código de barras, biometria, baixar meus dados, excluir conta, amizade com buddies e central de notificações. Estão distribuídos nas fases. "Apps de saúde", "Perfil visível para amigos" e receitas ficam fora da versão 1.
@@ -277,8 +277,8 @@ Entram depois: `expo-notifications` (fase 3), `expo-camera` (fase 2C), `expo-loc
 | Serviço de e-mail (SMTP) | O envio padrão do Supabase é limitado e não serve para produção | Antes do lançamento |
 | Termos e Política de Privacidade | Textos não existem | Antes do lançamento |
 | Conta Expo (EAS) e Apple Developer | iOS não compila no Windows. O EAS compila na nuvem | Primeiro teste em iOS |
-| Base de alimentos | TACO, 4ª edição. Obter a planilha oficial e confirmar o uso comercial com o NEPA/UNICAMP | Fase 2B |
-| Provedor de IA para fotos | Falta escolher, criar a conta e salvar a chave nos segredos do Supabase | Fase 2C |
+| Base de alimentos | TACO, 4ª edição. Falta obter a planilha oficial | Fase 2B |
+| IA para fotos | Em espera. Opções open source na seção 12.10 | Fase 2C |
 | Artes | `sad`, cenários e roupas em outras poses e mascotes | Fase 6 |
 
 ## 11. Decisões aprovadas
@@ -312,8 +312,8 @@ Esta seção vale sobre as anteriores quando houver diferença. A referência vi
 | Energia e proteína editáveis; carboidrato e gordura calculados | As 4 metas editáveis uma a uma | `GoalsEditor` e regras de metas |
 | Meta só `suggested` ou `manual` | Acrescenta `plan`, para o plano de um profissional | `user_goals.source` |
 | Onboarding sempre sugere metas | Escolha entre "Já tenho um plano" e "Quero uma estimativa" | Passo 4 do onboarding |
-| Consentimento só de termos e privacidade | Acrescenta o envio de fotos para a IA | `user_consents` |
-| Foto da refeição como "Em breve" | Funcionalidade da fase 2C | Edge Function e 6 telas do protótipo |
+| Consentimento só de termos e privacidade | Acrescenta o aviso para menores na 2A e o envio de fotos na 2C | `user_consents` |
+| Foto da refeição como "Em breve" | Sai da tela até a escolha da IA; depois, fase 2C | Edge Function e 6 telas do protótipo |
 
 A migration `teen_mode` já está na `main` e não será editada. A nova migration a corrige.
 
@@ -343,7 +343,7 @@ A migration `teen_mode` já está na `main` e não será editada. A nova migrati
 4. As medidas caseiras não vêm da TACO. Serão cadastradas à parte, com a fonte registrada.
 5. A tela "Sobre" cita a TACO e o NEPA/UNICAMP.
 
-A TACO permite a reprodução com citação da fonte. O uso comercial precisa ser confirmado com o NEPA antes do lançamento.
+A TACO permite a reprodução com citação da fonte, por isso a citação é obrigatória.
 
 ### 12.5 Foto da refeição
 
@@ -398,10 +398,10 @@ Diário, foto, calorias, macros, treinos, peso, gráficos, buddies, desafios, me
 | Cuidado | Motivo |
 | --- | --- |
 | Metas do próprio plano. A estimativa automática só entra com uma fórmula para adolescentes, revisada por profissional | As fórmulas atuais são para adultos |
-| O app não sugere déficit de calorias nem emagrecimento | Nessa fase, restringir sem acompanhamento traz risco. **A confirmar com o time** |
+| O app não sugere déficit de calorias nem emagrecimento | Nessa fase, restringir sem acompanhamento traz risco |
 | IMC por idade e sexo, não pelas faixas de adulto | A interpretação muda durante o crescimento |
 | Sem publicidade, perfil público ou venda de dados | Proteção de dados |
-| Consentimento próprio para foto e dados de saúde, com espaço para autorização do responsável | Exigência exata a confirmar com advogado (LGPD e Lei 15.211/2025) |
+| Aviso no cadastro, com aceite obrigatório de que o responsável está de acordo | Decisão do time. A exigência legal exata será confirmada com advogado (LGPD e Lei 15.211/2025) |
 
 Provedores de IA têm regras próprias para produtos usados por menores, como avisar que é uma IA e declarar o cumprimento das leis de proteção. Elas entram na escolha do provedor.
 
@@ -411,15 +411,36 @@ Provedores de IA têm regras próprias para produtos usados por menores, como av
 | --- | --- | --- |
 | **2A. Ajustar a base** | Experiência completa dos 13 aos 17, 4 metas editáveis, "Já tenho um plano" | Contas de 15 e de 30 anos salvam o próprio plano; contas existentes continuam funcionando |
 | **2B. Diário** | TACO, busca, alimento próprio, 4 refeições, avisos de meta, histórico e Início | Registrar, editar, trocar e excluir atualiza os totais em todas as telas |
-| **2C. Foto com IA** | Edge Function, câmera, resultado, edição e confirmação | Foto real vira refeição confirmada; falhas e correções testadas |
+| **2C. Foto com IA (em espera)** | Edge Function, câmera, resultado, edição e confirmação | Foto real vira refeição confirmada; falhas e correções testadas |
 
 A ordem importa: a foto depende do catálogo e do registro manual, que também é o caminho quando a IA falha.
 
-### 12.9 Em aberto
+### 12.9 Decidido em 30/12/2026
 
-1. Confirmar que o app não sugere emagrecimento dos 13 aos 17 anos.
-2. Provedor de IA, conta com pagamento e limite de fotos por dia.
-3. Autorização do responsável, com um advogado.
-4. Uso comercial da TACO, com o NEPA/UNICAMP.
-5. Revisão das metas e avisos por um nutricionista.
-6. O título "Nutricionista" do Nino: sugerimos trocar, já que o app não presta esse serviço.
+- **Menores de 18:** experiência completa, sem o app sugerir emagrecimento ou déficit de calorias.
+- **Foto com IA:** em espera. O app não mostra câmera, botão nem "Em breve" até a escolha.
+- **TACO:** será usada, com a fonte citada no app.
+- **Aviso para menores:** no cadastro, com aceite obrigatório. Sem aceitar, a conta não é criada.
+- **Nino:** continua "Nutricionista". É só o personagem e não prescreve dieta.
+
+### 12.10 Pesquisa: reconhecimento de comida open source
+
+"Open source" aqui significa código ou modelo sem custo de licença. **O processamento ainda custa**: é preciso um servidor com placa de vídeo, um serviço que hospede o modelo ou rodar no celular. As Edge Functions do Supabase não rodam esses modelos.
+
+| Opção | O que é | Licença | Avaliação |
+| --- | --- | --- | --- |
+| [Qwen2.5-VL 7B e Qwen3.5 9B](https://www.mdpi.com/2072-6643/18/21/3582) | Modelos abertos de imagem. Foram os melhores entre 26 configurações abertas em um estudo de 2026: F1 de 0,68 para identificar e erro médio de cerca de 70 g por porção | Conferir por modelo | **Melhor candidato para testar** |
+| [FoodMini-2B](https://github.com/AKMessi/foodmini-2b) | Modelo pequeno, próprio para comida, com a proposta de rodar no aparelho | Apache 2.0, segundo o projeto | Promissor. Resultados medidos só pelos autores |
+| [Oja](https://github.com/sarworld/Oja) | App de calorias que aceita modelo local ou contratado | MIT | Referência de código |
+| [OpenCalorieTracker](https://github.com/mastekator/OpenCalorieTracker) | App parecido, com provedor de IA trocável | AGPL-3.0 | Não copiar código: a licença pode obrigar a abrir o nosso |
+| [Brazilian food images](https://data.mendeley.com/datasets/7n36jtcpv3) e [MyFood](https://arxiv.org/abs/2012.03087) | Fotos de comida brasileira: 20 e 9 classes | Conferir antes de usar | Úteis para medir acertos |
+
+Nenhuma opção encontrada já usa a TACO ou resolve bem os gramas. A arquitetura de 12.5 serve para qualquer uma delas: a IA só identifica e estima, e a pessoa confirma.
+
+**Próximo passo quando a decisão for retomada:** testar o Qwen, o FoodMini e um serviço pago com as mesmas 50 fotos de pratos brasileiros pesados, comparando acerto, tempo e custo.
+
+### 12.11 Em aberto
+
+1. Escolha da IA da fase 2C.
+2. Validade do aceite do próprio menor e forma de autorização do responsável, com um advogado, antes do lançamento.
+3. Revisão das metas e avisos por um nutricionista.

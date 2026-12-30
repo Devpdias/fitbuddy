@@ -76,6 +76,7 @@ A pessoa registra a refeição pela busca ou por uma foto, que a IA analisa e el
 - [ ] Experiência completa dos 13 aos 17 anos, com os cuidados definidos
 - [ ] As 4 metas editáveis: calorias, proteínas, carboidratos e gorduras
 - [ ] Opção "Já tenho um plano" no onboarding
+- [ ] Aviso com aceite obrigatório para menores de 18 anos
 
 **2B. Diário**
 
@@ -86,9 +87,10 @@ A pessoa registra a refeição pela busca ou por uma foto, que a IA analisa e el
 - [ ] Avisos de quanto falta e de meta ultrapassada
 - [ ] Histórico e Início com dados reais
 
-**2C. Foto com IA**
+**2C. Foto com IA (em espera até escolher a IA)**
 
-- [ ] Escolher o provedor e configurar a chave
+- [x] Pesquisar opções open source
+- [ ] Testar as opções e escolher a IA
 - [ ] Identificar os alimentos e estimar os gramas
 - [ ] Corrigir com o lápis antes de confirmar
 - [ ] Consentimento, limite diário e descarte da foto
