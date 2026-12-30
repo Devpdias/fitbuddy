@@ -37,6 +37,15 @@ export function useSaveGoals() {
   });
 }
 
+export function useSaveHabitGoals() {
+  const userId = useUserId();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: profileService.saveHabitGoals,
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.goals(userId) }),
+  });
+}
+
 export function useUpdateGoal() {
   const userId = useUserId();
   const client = useQueryClient();

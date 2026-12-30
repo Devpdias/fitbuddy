@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { GoalPicker } from '@/features/health/components/GoalPicker';
+import { isTeen } from '@/features/health/domain/birthDate';
 import type { Goal } from '@/features/health/domain/types';
 import { useProfile, useUpdateGoal } from '@/features/profile/hooks/useProfile';
 import { toAppError } from '@/lib/errors';
@@ -10,7 +11,8 @@ import { Header, Screen, goBack } from '@/ui/Screen';
 import { Txt } from '@/ui/Txt';
 
 export default function ChangeGoal() {
-  const current = useProfile().data?.goal ?? null;
+  const profile = useProfile().data;
+  const current = profile?.goal ?? null;
   const [choice, setChoice] = useState<Goal | null>(null);
   const update = useUpdateGoal();
   const goal = choice ?? current;
@@ -25,8 +27,8 @@ export default function ChangeGoal() {
         </>
       }
     >
-      <Txt>Suas metas atuais continuam valendo. Depois de salvar, você pode recalculá-las.</Txt>
-      <GoalPicker value={goal} onChange={setChoice} />
+      <Txt>Suas metas atuais continuam valendo. Você pode ajustá-las quando quiser.</Txt>
+      <GoalPicker teen={isTeen(profile?.birthDate)} value={goal} onChange={setChoice} />
     </Screen>
   );
 }

@@ -69,13 +69,14 @@ export function deriveFatAndCarbs(p: { calories: number; proteinG: number; weigh
   return { fatG, carbsG: Math.max(0, Math.floor(remaining / KCAL.carbs)) };
 }
 
-export type Goals = {
+/** Metas que não dependem do corpo. São as únicas do modo adolescente. */
+export type HabitGoals = { waterMl: number; workoutsPerWeek: number };
+
+export type Goals = HabitGoals & {
   calories: number;
   proteinG: number;
   carbsG: number;
   fatG: number;
-  waterMl: number;
-  workoutsPerWeek: number;
 };
 
 export type BodyProfile = {
@@ -94,6 +95,13 @@ const SUGGESTED_WORKOUTS: Record<ActivityLevel, number> = {
   active: 5,
   very_active: 5,
 };
+
+/** Ponto de partida fixo, para não pedir o peso de adolescentes. */
+const TEEN_WATER_ML = 1750;
+
+export function suggestHabitGoals(activity: ActivityLevel): HabitGoals {
+  return { waterMl: TEEN_WATER_ML, workoutsPerWeek: SUGGESTED_WORKOUTS[activity] };
+}
 
 export function suggestGoals(p: BodyProfile): Goals {
   const bmr = basalMetabolicRate(p);

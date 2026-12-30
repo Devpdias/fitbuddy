@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
 import { ACTIVITY_LEVELS, GOALS, SEXES, type Goal } from '@/features/health/domain/types';
-import type { Goals } from '@/features/health/domain/formulas';
+import type { Goals, HabitGoals } from '@/features/health/domain/formulas';
 import { AppError, toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
+
+import { isSetUp } from '../domain/setup';
 
 const profileSchema = z
   .object({
@@ -25,10 +27,13 @@ const profileSchema = z
     heightCm: row.height_cm,
     activity: row.activity_level,
     goal: row.goal,
-    onboarded: row.onboarded_at !== null,
+    onboarded: isSetUp({ onboardedAt: row.onboarded_at, birthDate: row.birth_date, sex: row.sex, heightCm: row.height_cm }),
     createdAt: row.created_at,
   }));
 export type Profile = z.output<typeof profileSchema>;
+
+/** Adolescentes não têm calorias, macros nem peso guardados. */
+export type SavedGoals = { kind: 'adult'; goals: Goals; weightKg: number } | { kind: 'teen'; goals: HabitGoals };
 
 export const profileService = {
   async getProfile(userId: string): Promise<Profile> {
@@ -49,29 +54,24 @@ export const profileService = {
   },
 
   /** Metas em vigor e o peso mais recente, usado para recalcular os macros. */
-  async getGoals(userId: string): Promise<{ goals: Goals; weightKg: number }> {
+  async getGoals(userId: string): Promise<SavedGoals> {
     const [goals, water, weight] = await Promise.all([
       supabase.from('user_goals').select('calories_kcal, protein_g, carbs_g, fat_g, workouts_per_week')
         .eq('user_id', userId).order('valid_from', { ascending: false }).limit(1).single(),
       supabase.from('water_goals').select('goal_ml')
         .eq('user_id', userId).order('valid_from', { ascending: false }).limit(1).single(),
       supabase.from('body_measurements').select('weight_kg')
-        .eq('user_id', userId).not('weight_kg', 'is', null).order('measured_on', { ascending: false }).limit(1).single(),
+        .eq('user_id', userId).not('weight_kg', 'is', null).order('measured_on', { ascending: false }).limit(1).maybeSingle(),
     ]);
     if (goals.error) throw toAppError(goals.error);
     if (water.error) throw toAppError(water.error);
     if (weight.error) throw toAppError(weight.error);
-    return {
-      goals: {
-        calories: goals.data.calories_kcal,
-        proteinG: goals.data.protein_g,
-        carbsG: goals.data.carbs_g,
-        fatG: goals.data.fat_g,
-        workoutsPerWeek: goals.data.workouts_per_week,
-        waterMl: water.data.goal_ml,
-      },
-      weightKg: Number(weight.data.weight_kg),
-    };
+    const habits = { workoutsPerWeek: goals.data.workouts_per_week, waterMl: water.data.goal_ml };
+    const { calories_kcal: calories, protein_g: proteinG, carbs_g: carbsG, fat_g: fatG } = goals.data;
+    // O banco garante: ou os quatro valores existem, ou nenhum.
+    if (calories === null || proteinG === null || carbsG === null || fatG === null) return { kind: 'teen', goals: habits };
+    if (!weight.data) throw new AppError('unknown');
+    return { kind: 'adult', goals: { ...habits, calories, proteinG, carbsG, fatG }, weightKg: Number(weight.data.weight_kg) };
   },
 
   async saveGoals(goals: Goals): Promise<void> {
@@ -80,6 +80,14 @@ export const profileService = {
       p_protein_g: goals.proteinG,
       p_carbs_g: goals.carbsG,
       p_fat_g: goals.fatG,
+      p_workouts_per_week: goals.workoutsPerWeek,
+      p_water_ml: goals.waterMl,
+    });
+    if (error) throw toAppError(error);
+  },
+
+  async saveHabitGoals(goals: HabitGoals): Promise<void> {
+    const { error } = await supabase.rpc('save_habit_goals', {
       p_workouts_per_week: goals.workoutsPerWeek,
       p_water_ml: goals.waterMl,
     });

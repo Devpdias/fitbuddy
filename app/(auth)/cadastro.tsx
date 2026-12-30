@@ -8,6 +8,8 @@ import { PasswordStrength } from '@/features/auth/components/PasswordStrength';
 import { signUpSchema, type SignUpForm } from '@/features/auth/schemas';
 import { authService } from '@/features/auth/services/authService';
 import { Mascot } from '@/features/mascots/components/Mascot';
+import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
+import { maskBrDate } from '@/lib/dates';
 import { toAppError } from '@/lib/errors';
 import { colors, fonts } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
@@ -20,12 +22,17 @@ import { Txt } from '@/ui/Txt';
 export default function SignUp() {
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { name: '', email: '', password: '', accepted: false },
+    defaultValues: { name: '', email: '', password: '', birthDate: '', accepted: false },
   });
   const password = useWatch({ control, name: 'password' });
 
   const signUp = useMutation({
-    mutationFn: (form: SignUpForm) => authService.signUp(form),
+    mutationFn: ({ name, email, password: secret, birthDate }: SignUpForm) => {
+      // Fica só no aparelho, para o onboarding já abrir preenchido. Vem antes do
+      // envio porque, com sessão imediata, o onboarding abre antes do onSuccess.
+      useOnboardingStore.getState().set({ birthDate });
+      return authService.signUp({ name, email, password: secret });
+    },
     // Com sessão imediata, os guardas de rota já levam ao onboarding.
     onSuccess: (needsConfirmation, form) => {
       if (needsConfirmation) router.replace({ pathname: '/confirme-email', params: { email: form.email } });
@@ -51,6 +58,7 @@ export default function SignUp() {
         <Mascot id="miau" state="celebrating" width={104} height={134} />
       </View>
       <FormField control={control} name="name" label="Como podemos te chamar?" icon="user" autoComplete="given-name" textContentType="givenName" autoCapitalize="words" maxLength={60} />
+      <FormField control={control} name="birthDate" label="Data de nascimento" icon="calendar" placeholder="dd/mm/aaaa" keyboardType="number-pad" maxLength={10} mask={maskBrDate} />
       <FormField control={control} name="email" label="E-mail" icon="mail" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" />
       <View style={styles.password}>
         <FormField control={control} name="password" label="Senha" icon="lock" password autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />

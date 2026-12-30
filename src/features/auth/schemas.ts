@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { birthDateError } from '@/features/health/domain/birthDate';
+import { parseBrDate } from '@/lib/dates';
+
 const email = z.string().trim().toLowerCase().pipe(z.email('Esse e-mail não parece certo. Pode conferir?'));
 
 export const passwordSchema = z
@@ -9,10 +12,20 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, 'Inclua pelo menos uma letra.')
   .regex(/\d/, 'Inclua pelo menos um número.');
 
+/** Recebe dd/mm/aaaa e devolve a data ISO de uma pessoa adulta. */
+const birthDate = z.string().transform((text, ctx) => {
+  const date = parseBrDate(text);
+  const message = birthDateError(text);
+  if (date && !message) return date;
+  ctx.addIssue({ code: 'custom', message });
+  return z.NEVER;
+});
+
 export const signUpSchema = z.object({
   name: z.string().trim().min(1, 'Conta pra gente como te chamar.').max(60, 'Use até 60 letras.'),
   email,
   password: passwordSchema,
+  birthDate,
   accepted: z.boolean().refine(Boolean, 'Para criar a conta, é preciso aceitar os termos.'),
 });
 export type SignUpForm = z.infer<typeof signUpSchema>;

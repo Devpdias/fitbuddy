@@ -1,4 +1,4 @@
-import { goalsOf, isComplete, useOnboardingStore } from './onboardingStore';
+import { goalsOf, habitGoalsOf, isComplete, isTeenComplete, useOnboardingStore } from './onboardingStore';
 
 const store = () => useOnboardingStore.getState();
 
@@ -28,4 +28,35 @@ it('respeita o ajuste manual e recalcula quando o corpo muda', () => {
 it('só fica completo com todos os dados obrigatórios', () => {
   store().set({ sex: null });
   expect(isComplete(store())).toBe(false);
+});
+
+describe('adolescente', () => {
+  const birthDate = `${new Date().getFullYear() - 15}-01-01`;
+  const teen = () => {
+    const draft = store();
+    if (!isTeenComplete(draft)) throw new Error('incompleto');
+    return draft;
+  };
+
+  it('descarta sexo e objetivo de peso ao informar a idade', () => {
+    store().set({ goal: 'lose_weight' });
+    store().set({ birthDate });
+    expect(store()).toMatchObject({ sex: null, goal: null });
+  });
+
+  it('fica completo sem sexo e nunca passa pelo caminho adulto', () => {
+    store().set({ birthDate });
+    store().set({ goal: 'build_habits' });
+    expect(isTeenComplete(store())).toBe(true);
+    store().set({ sex: 'male' });
+    expect(isComplete(store())).toBe(false);
+  });
+
+  it('sugere só água e treinos, e respeita o ajuste', () => {
+    store().set({ birthDate });
+    store().set({ goal: 'care_health' });
+    expect(habitGoalsOf(teen())).toEqual({ waterMl: 1750, workoutsPerWeek: 4 });
+    store().setHabits({ waterMl: 2000, workoutsPerWeek: 3 });
+    expect(habitGoalsOf(teen())).toEqual({ waterMl: 2000, workoutsPerWeek: 3 });
+  });
 });

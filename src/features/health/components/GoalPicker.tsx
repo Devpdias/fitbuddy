@@ -2,13 +2,15 @@ import { StyleSheet, View } from 'react-native';
 
 import { ChoiceCard } from '@/ui/Choice';
 
-import { GOALS, type Goal } from '../domain/types';
+import { GOALS, TEEN_GOALS, type Goal } from '../domain/types';
 import { goalLabels } from '../labels';
 
-export function GoalPicker({ value, onChange }: { value: Goal | null; onChange: (goal: Goal) => void }) {
+type Props = { value: Goal | null; onChange: (goal: Goal) => void; teen: boolean };
+
+export function GoalPicker({ value, onChange, teen }: Props) {
   return (
     <View style={styles.list} accessibilityRole="radiogroup">
-      {GOALS.map((goal) => (
+      {(teen ? TEEN_GOALS : GOALS).map((goal) => (
         <ChoiceCard key={goal} {...goalLabels[goal]} selected={value === goal} onPress={() => onChange(goal)} />
       ))}
     </View>
