@@ -94,7 +94,51 @@ describe('cadastro', () => {
     await fill();
     await fireEvent.press(screen.getByRole('checkbox'));
     await press('Criar conta');
-    await waitFor(() => expect(service.signUp).toHaveBeenCalledWith({ name: 'João', email: 'joao@email.com', password: 'miaufeliz26' }));
+    await waitFor(() => expect(service.signUp).toHaveBeenCalledWith({ name: 'João', email: 'joao@email.com', password: 'miaufeliz26', teenNotice: false }));
     expect(useOnboardingStore.getState().birthDate).toBe('1999-03-14');
+  });
+
+  describe('menor de 18 anos', () => {
+    const teenBirth = `0101${new Date().getFullYear() - 15}`;
+    const terms = () => fireEvent.press(screen.getByRole('checkbox', { name: /Termos de uso/ }));
+    const notice = () => screen.queryByRole('checkbox', { name: /meu responsável está de acordo/ });
+
+    it('mostra o aviso e não cria a conta sem o aceite', async () => {
+      await renderScreen(<SignUp />);
+      await fill();
+      expect(notice()).toBeNull();
+      await type('Data de nascimento', teenBirth);
+      expect(screen.getByText('Você tem menos de 18 anos')).toBeTruthy();
+      await terms();
+      await press('Criar conta');
+      expect(await screen.findByText('Para continuar, leia o aviso e confirme com seu responsável.')).toBeTruthy();
+      expect(service.signUp).not.toHaveBeenCalled();
+    });
+
+    it('com o aceite, cria a conta e leva o aceite ao onboarding', async () => {
+      useOnboardingStore.getState().reset();
+      service.signUp.mockResolvedValue(true);
+      await renderScreen(<SignUp />);
+      await fill();
+      await type('Data de nascimento', teenBirth);
+      await terms();
+      await fireEvent.press(notice()!);
+      await press('Criar conta');
+      await waitFor(() => expect(service.signUp).toHaveBeenCalledWith(expect.objectContaining({ teenNotice: true })));
+      expect(useOnboardingStore.getState().teenNotice).toBe(true);
+    });
+
+    it('corrigir a data para adulto esconde o aviso e não bloqueia', async () => {
+      service.signUp.mockResolvedValue(true);
+      await renderScreen(<SignUp />);
+      await fill();
+      await type('Data de nascimento', teenBirth);
+      await fireEvent.press(notice()!);
+      await type('Data de nascimento', '14031999');
+      expect(notice()).toBeNull();
+      await terms();
+      await press('Criar conta');
+      await waitFor(() => expect(service.signUp).toHaveBeenCalledWith(expect.objectContaining({ teenNotice: false })));
+    });
   });
 });

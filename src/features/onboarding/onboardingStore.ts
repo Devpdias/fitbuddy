@@ -11,6 +11,8 @@ export type DietaryPreference = (typeof DIETARY_PREFERENCES)[number];
 /** Só na memória: são dados de saúde e o fluxo leva poucos minutos. */
 type Draft = {
   birthDate: string | null;
+  /** Aceitou o aviso para menores de 18 anos. */
+  teenNotice: boolean;
   sex: Sex | null;
   genderIdentity: string;
   goal: Goal | null;
@@ -32,7 +34,7 @@ type Store = Draft & {
 };
 
 const empty: Draft = {
-  birthDate: null, sex: null, genderIdentity: '', goal: null,
+  birthDate: null, teenNotice: false, sex: null, genderIdentity: '', goal: null,
   heightCm: 170, weightKg: 70, activity: null, dietary: [], customGoals: null, customHabits: null,
 };
 

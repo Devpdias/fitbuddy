@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SignOutDialog } from '@/features/auth/components/SignOutDialog';
-import { birthDateError, isTeen } from '@/features/health/domain/birthDate';
+import { TeenNotice } from '@/features/auth/components/TeenNotice';
+import { TEEN_NOTICE_ERROR } from '@/features/auth/legal';
+import { birthDateError, isTeenText } from '@/features/health/domain/birthDate';
 import { SEXES, type Sex } from '@/features/health/domain/types';
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { StepScreen } from '@/features/onboarding/components/StepScreen';
@@ -19,7 +21,7 @@ import { Txt } from '@/ui/Txt';
 const sexLabel: Record<Sex, string> = { female: 'Feminino', male: 'Masculino' };
 
 export default function AboutYou() {
-  const { birthDate, sex, genderIdentity, set } = useOnboardingStore();
+  const { birthDate, teenNotice, sex, genderIdentity, set } = useOnboardingStore();
   const profile = useProfile().data;
   const name = profile?.displayName.split(' ')[0];
   // Só quem já terminou uma vez, como adolescente, chega aqui com a data no perfil.
@@ -30,11 +32,13 @@ export default function AboutYou() {
   const [tried, setTried] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const error = birthDateError(birth);
-  const teen = !error && isTeen(parseBrDate(birth));
+  const teen = isTeenText(birth);
+  // Quem aceitou no cadastro não vê o aviso de novo.
+  const [accepted] = useState(teenNotice);
 
   const next = () => {
     setTried(true);
-    if (error || (!teen && !sex)) return;
+    if (error || (teen ? !teenNotice : !sex)) return;
     set({ birthDate: parseBrDate(birth) });
     router.push('/onboarding/objetivo');
   };
@@ -52,6 +56,12 @@ export default function AboutYou() {
         value={birth} onChangeText={(text) => setBirth(maskBrDate(text))}
         error={tried || birth.length === 10 ? error : undefined}
       />
+      {teen && !accepted ? (
+        <TeenNotice
+          accepted={teenNotice} onChange={(value) => set({ teenNotice: value })}
+          error={tried && !teenNotice ? TEEN_NOTICE_ERROR : undefined}
+        />
+      ) : null}
       {teen ? null : (
         <View style={styles.group}>
           <Txt variant="label">Sexo biológico</Txt>

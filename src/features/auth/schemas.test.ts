@@ -1,6 +1,6 @@
 import { newPasswordSchema, passwordStrength, signUpSchema } from './schemas';
 
-const valid = { name: ' João ', email: ' Joao@Email.com ', password: 'miaufeliz26', birthDate: '14/03/1999', accepted: true };
+const valid = { name: ' João ', email: ' Joao@Email.com ', password: 'miaufeliz26', birthDate: '14/03/1999', accepted: true, teenAccepted: false };
 
 it('normaliza nome, e-mail e data', () => {
   expect(signUpSchema.parse(valid)).toMatchObject({ name: 'João', email: 'joao@email.com', birthDate: '1999-03-14' });
@@ -12,6 +12,13 @@ it.each([
   [{ birthDate: `01/01/${new Date().getFullYear() - 10}` }],
 ])('recusa %j', (change) => {
   expect(signUpSchema.safeParse({ ...valid, ...change }).success).toBe(false);
+});
+
+it('exige o aviso só de menores de 18 anos', () => {
+  const teen = { ...valid, birthDate: `01/01/${new Date().getFullYear() - 15}` };
+  expect(signUpSchema.safeParse(valid).success).toBe(true);
+  expect(signUpSchema.safeParse(teen).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...teen, teenAccepted: true }).success).toBe(true);
 });
 
 it('mede a força da senha', () => {
