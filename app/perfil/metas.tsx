@@ -1,17 +1,20 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
+import { isTeen } from '@/features/health/domain/birthDate';
 import {
-  basalMetabolicRate, calorieFloor, suggestGoals, suggestHabitGoals, type BodyProfile, type Goals, type HabitGoals,
+  GOAL_LIMITS, NO_ENERGY, basalMetabolicRate, calorieFloor, energyOf, habitsOf, suggestGoals,
+  type BodyProfile, type GoalSource, type GoalsDraft,
 } from '@/features/health/domain/formulas';
-import type { ActivityLevel, Goal } from '@/features/health/domain/types';
+import type { Goal } from '@/features/health/domain/types';
 import { goalLabels } from '@/features/health/labels';
 import { Mascot } from '@/features/mascots/components/Mascot';
-import { useGoals, useProfile, useSaveGoals, useSaveHabitGoals } from '@/features/profile/hooks/useProfile';
+import { useGoals, useProfile, useSaveGoals } from '@/features/profile/hooks/useProfile';
+import type { Profile, SavedGoals } from '@/features/profile/services/profileService';
 import { ageOn, toIsoDate } from '@/lib/dates';
 import { toAppError } from '@/lib/errors';
 import { colors, fonts, radius } from '@/theme/tokens';
@@ -26,15 +29,7 @@ const header = <Header title="Metas pessoais" onBack={() => goBack()} />;
 export default function PersonalGoals() {
   const profile = useProfile().data;
   const saved = useGoals();
-
-  if (profile?.goal && profile.activity && saved.data) {
-    const { goal, activity, birthDate, sex, heightCm } = profile;
-    if (saved.data.kind === 'teen') return <TeenGoals saved={saved.data.goals} goal={goal} activity={activity} />;
-    if (birthDate && sex && heightCm) {
-      const age = ageOn(birthDate, toIsoDate(new Date()));
-      return <AdultGoals saved={saved.data.goals} body={{ sex, heightCm, activity, goal, age, weightKg: saved.data.weightKg }} />;
-    }
-  }
+  if (profile?.goal && profile.birthDate && saved.data) return <Editor profile={profile} goal={profile.goal} birthDate={profile.birthDate} saved={saved.data} />;
   return (
     <Screen header={header}>
       {saved.error ? (
@@ -47,79 +42,76 @@ export default function PersonalGoals() {
   );
 }
 
-function AdultGoals({ saved, body }: { saved: Goals; body: BodyProfile }) {
+type Edition = { goals: GoalsDraft; tracksEnergy: boolean; source: GoalSource };
+
+function Editor({ profile, goal, birthDate, saved }: { profile: Profile; goal: Goal; birthDate: string; saved: SavedGoals }) {
   const save = useSaveGoals();
-  const [edited, setEdited] = useState<Goals | null>(null);
-  return (
-    <GoalsLayout
-      goal={body.goal} edited={edited !== null} saving={save.isPending} error={save.error}
-      onSave={() => edited && save.mutate(edited, { onSuccess: () => goBack() })}
-      onRecalculate={() => setEdited(suggestGoals(body))}
-      note="Estimativas para adultos saudáveis. Não substituem a avaliação de um profissional."
-    >
-      <GoalsEditor value={edited ?? saved} onChange={setEdited} weightKg={body.weightKg} minCalories={calorieFloor(basalMetabolicRate(body))} />
-    </GoalsLayout>
-  );
-}
+  const [edited, setEdited] = useState<Edition | null>(null);
+  const current = edited ?? {
+    goals: { ...saved.habits, ...(saved.energy ?? NO_ENERGY) }, tracksEnergy: saved.energy !== null, source: saved.source,
+  };
+  const { goals, tracksEnergy, source } = current;
 
-/** Dos 13 aos 17: só água e treinos. */
-function TeenGoals({ saved, goal, activity }: { saved: HabitGoals; goal: Goal; activity: ActivityLevel }) {
-  const save = useSaveHabitGoals();
-  const [edited, setEdited] = useState<HabitGoals | null>(null);
-  return (
-    <GoalsLayout
-      goal={goal} edited={edited !== null} saving={save.isPending} error={save.error}
-      onSave={() => edited && save.mutate(edited, { onSuccess: () => goBack() })}
-      onRecalculate={() => setEdited(suggestHabitGoals(activity))}
-      note="Sugestões gerais. Se tiver alguma condição de saúde ou dúvida, converse com seu responsável e com um profissional."
-    >
-      <HabitGoalsEditor value={edited ?? saved} onChange={setEdited} />
-    </GoalsLayout>
-  );
-}
+  // Só adultos têm estimativa de calorias.
+  const teen = isTeen(birthDate);
+  const { sex, heightCm, activity } = profile;
+  const body: BodyProfile | null = !teen && sex && heightCm && activity && saved.weightKg
+    ? { sex, heightCm, activity, goal, weightKg: saved.weightKg, age: ageOn(birthDate, toIsoDate(new Date())) }
+    : null;
+  const minCalories = body && source !== 'plan' ? calorieFloor(basalMetabolicRate(body)) : GOAL_LIMITS.calories.min;
 
-type LayoutProps = {
-  goal: Goal;
-  edited: boolean;
-  saving: boolean;
-  error: unknown;
-  note: string;
-  onSave: () => void;
-  onRecalculate: () => void;
-  children: ReactNode;
-};
+  const energy = tracksEnergy ? energyOf(goals) : null;
+  const ready = edited !== null && (energy !== null || !tracksEnergy);
+  const change = (next: GoalsDraft) => setEdited({ ...current, goals: next, source: source === 'plan' ? 'plan' : 'manual' });
+  const label = goalLabels[goal];
 
-function GoalsLayout({ goal: goalId, edited, saving, error, note, onSave, onRecalculate, children }: LayoutProps) {
-  const goal = goalLabels[goalId];
   return (
     <Screen
       header={header}
       gap={16}
       footer={
         <>
-          {error ? <InlineError message={toAppError(error).message} /> : null}
-          <Button title="Salvar metas" disabled={!edited} loading={saving} onPress={onSave} />
+          {save.error ? <InlineError message={toAppError(save.error).message} /> : null}
+          <Button
+            title="Salvar metas" disabled={!ready} loading={save.isPending}
+            onPress={() => save.mutate({ habits: habitsOf(goals), energy, source }, { onSuccess: () => goBack() })}
+          />
         </>
       }
     >
       <View style={styles.goal}>
-        <Image source={goal.image} style={styles.goalImage} contentFit="contain" />
+        <Image source={label.image} style={styles.goalImage} contentFit="contain" />
         <View style={styles.flex}>
           <Txt style={styles.goalLabel} color={colors.text}>Objetivo</Txt>
-          <Txt style={styles.goalTitle} color={colors.text}>{goal.title}</Txt>
-          <Txt variant="small" color={colors.text}>{goal.hint}</Txt>
+          <Txt style={styles.goalTitle} color={colors.text}>{label.title}</Txt>
+          <Txt variant="small" color={colors.text}>{label.hint}</Txt>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Mudar objetivo" style={styles.change} onPress={() => router.push('/perfil/objetivo')}>
           <Txt variant="label" color={colors.greenText}>Mudar</Txt>
         </Pressable>
       </View>
-      {children}
-      <Button kind="secondary" title="Recalcular com meus dados" onPress={onRecalculate} />
+      {source === 'plan' ? <Txt variant="small">Metas do seu plano. Troque quando ele mudar.</Txt> : null}
+      {tracksEnergy
+        ? <GoalsEditor value={goals} onChange={change} minCalories={minCalories} weightKg={body?.weightKg} />
+        : <HabitGoalsEditor value={goals} onChange={change} />}
+      {source === 'plan' ? null : (
+        <Button kind="secondary" title="Adicionar meu plano" onPress={() => setEdited({ goals: { ...goals, ...NO_ENERGY }, tracksEnergy: true, source: 'plan' })} />
+      )}
+      {body ? (
+        <Button kind="secondary" title="Recalcular com meus dados" onPress={() => setEdited({ goals: suggestGoals(body), tracksEnergy: true, source: 'suggested' })} />
+      ) : null}
+      {teen && tracksEnergy ? (
+        <Button kind="text" title="Acompanhar só água e treinos" onPress={() => setEdited({ goals: { ...goals, ...NO_ENERGY }, tracksEnergy: false, source: 'manual' })} />
+      ) : null}
       <View style={styles.tip}>
         <Mascot id="balu" state="motivating" width={76} height={90} />
         <Bubble>Meta boa é a que cabe na sua vida. Pode ajustar sem culpa.</Bubble>
       </View>
-      <Txt variant="small">{note}</Txt>
+      <Txt variant="small">
+        {teen
+          ? 'Se tiver alguma condição de saúde ou dúvida, converse com seu responsável e com um profissional.'
+          : 'Estimativas para adultos saudáveis. Não substituem a avaliação de um profissional.'}
+      </Txt>
     </Screen>
   );
 }

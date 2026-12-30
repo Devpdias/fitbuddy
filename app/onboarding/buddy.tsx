@@ -8,7 +8,7 @@ import { Mascot } from '@/features/mascots/components/Mascot';
 import { mascotKeys, useMascots } from '@/features/mascots/hooks/useMascots';
 import { mascotArt, type MascotId } from '@/features/mascots/registry';
 import { StepScreen, StepTitle } from '@/features/onboarding/components/StepScreen';
-import { isComplete, isTeenComplete, useOnboardingStore } from '@/features/onboarding/onboardingStore';
+import { goalSetOf, isComplete, isTeenComplete, useOnboardingStore } from '@/features/onboarding/onboardingStore';
 import { onboardingService } from '@/features/onboarding/services/onboardingService';
 import { profileKeys } from '@/features/profile/hooks/useProfile';
 import { toAppError } from '@/lib/errors';
@@ -26,8 +26,7 @@ export default function BuddyStep() {
 
   const finish = useMutation({
     mutationFn: async (mascot: MascotId) => {
-      if (isTeenComplete(draft)) await onboardingService.completeTeen(draft, mascot);
-      else if (isComplete(draft)) await onboardingService.complete(draft, mascot);
+      if (isComplete(draft) || isTeenComplete(draft)) await onboardingService.complete(draft, mascot);
     },
     onSuccess: async () => {
       // Quem fez 18 anos ainda tem as metas antigas no cache.
@@ -39,7 +38,7 @@ export default function BuddyStep() {
     },
   });
 
-  const complete = isComplete(draft) || isTeenComplete(draft);
+  const complete = goalSetOf(draft) !== null;
   if (!complete && !finish.isPending && !finish.isSuccess) return <Redirect href="/onboarding" />;
   const buddy = mascots.data?.find((m) => m.id === selected);
   const busy = finish.isPending || finish.isSuccess;

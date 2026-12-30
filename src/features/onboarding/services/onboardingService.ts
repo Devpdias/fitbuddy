@@ -1,53 +1,40 @@
 import { getCalendars } from 'expo-localization';
 
+import { TEEN_NOTICE_VERSION } from '@/features/auth/legal';
+import { isTeen } from '@/features/health/domain/birthDate';
 import type { MascotId } from '@/features/mascots/registry';
-import { toAppError } from '@/lib/errors';
+import { AppError, toAppError } from '@/lib/errors';
+import { nullable } from '@/lib/rpc';
 import { supabase } from '@/lib/supabase';
 
-import { goalsOf, habitGoalsOf, type CompleteDraft, type TeenDraft } from '../onboardingStore';
-
-const timeZone = () => getCalendars()[0]?.timeZone ?? 'America/Sao_Paulo';
+import { goalSetOf, type CompleteDraft, type TeenDraft } from '../onboardingStore';
 
 export const onboardingService = {
   /** Uma única transação no servidor: ou grava tudo, ou nada. */
-  async complete(draft: CompleteDraft, mascotId: MascotId): Promise<void> {
-    const goals = goalsOf(draft);
+  async complete(draft: CompleteDraft | TeenDraft, mascotId: MascotId): Promise<void> {
+    const goals = goalSetOf(draft);
+    if (!goals) throw new AppError('invalid_data');
+    const teen = isTeen(draft.birthDate);
+    const withBody = !teen || draft.shareBody;
     const { error } = await supabase.rpc('complete_onboarding', {
       p_birth_date: draft.birthDate,
-      p_sex: draft.sex,
+      p_sex: nullable(teen ? null : draft.sex),
       p_gender_identity: draft.genderIdentity,
-      p_height_cm: draft.heightCm,
-      p_weight_kg: draft.weightKg,
+      p_height_cm: nullable(withBody ? draft.heightCm : null),
+      p_weight_kg: nullable(withBody ? draft.weightKg : null),
       p_activity_level: draft.activity,
       p_goal: draft.goal,
-      p_timezone: timeZone(),
+      p_timezone: getCalendars()[0]?.timeZone ?? 'America/Sao_Paulo',
       p_dietary_preferences: draft.dietary,
       p_mascot_id: mascotId,
-      p_calories_kcal: goals.calories,
-      p_protein_g: goals.proteinG,
-      p_carbs_g: goals.carbsG,
-      p_fat_g: goals.fatG,
-      p_workouts_per_week: goals.workoutsPerWeek,
-      p_water_ml: goals.waterMl,
-      p_goals_source: draft.customGoals ? 'manual' : 'suggested',
-    });
-    if (error) throw toAppError(error);
-  },
-
-  /** Dos 13 aos 17: não envia sexo, altura, peso nem calorias. */
-  async completeTeen(draft: TeenDraft, mascotId: MascotId): Promise<void> {
-    const goals = habitGoalsOf(draft);
-    const { error } = await supabase.rpc('complete_teen_onboarding', {
-      p_birth_date: draft.birthDate,
-      p_gender_identity: draft.genderIdentity,
-      p_activity_level: draft.activity,
-      p_goal: draft.goal,
-      p_timezone: timeZone(),
-      p_dietary_preferences: draft.dietary,
-      p_mascot_id: mascotId,
-      p_workouts_per_week: goals.workoutsPerWeek,
-      p_water_ml: goals.waterMl,
-      p_goals_source: draft.customHabits ? 'manual' : 'suggested',
+      p_calories_kcal: nullable(goals.energy?.calories),
+      p_protein_g: nullable(goals.energy?.proteinG),
+      p_carbs_g: nullable(goals.energy?.carbsG),
+      p_fat_g: nullable(goals.energy?.fatG),
+      p_workouts_per_week: goals.habits.workoutsPerWeek,
+      p_water_ml: goals.habits.waterMl,
+      p_goals_source: goals.source,
+      ...(teen ? { p_teen_notice_version: TEEN_NOTICE_VERSION } : {}),
     });
     if (error) throw toAppError(error);
   },

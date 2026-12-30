@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import { toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
-import { LEGAL_VERSION } from '../legal';
+import { LEGAL_VERSION, TEEN_NOTICE_VERSION } from '../legal';
 
 /** Executa uma chamada do Supabase e converte qualquer falha em AppError. */
 async function run<R extends { data: unknown; error: unknown }>(
@@ -30,14 +30,18 @@ export const authService = {
   },
 
   /** Devolve true quando ainda falta confirmar o e-mail. */
-  async signUp(input: { name: string; email: string; password: string }): Promise<boolean> {
+  async signUp(input: { name: string; email: string; password: string; teenNotice: boolean }): Promise<boolean> {
     const data = await run(
       supabase.auth.signUp({
         email: input.email,
         password: input.password,
         options: {
           emailRedirectTo: confirmUrl(),
-          data: { display_name: input.name, legal_version: LEGAL_VERSION },
+          data: {
+            display_name: input.name,
+            legal_version: LEGAL_VERSION,
+            ...(input.teenNotice ? { teen_notice_version: TEEN_NOTICE_VERSION } : {}),
+          },
         },
       }),
     );

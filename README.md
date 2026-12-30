@@ -40,12 +40,12 @@ A fase 1 mostra telas do app real. As imagens das fases 2 a 7 são do protótipo
 
 ### Fase 1: Conta e onboarding
 
-A pessoa cria a conta, conta um pouco sobre si, recebe metas sugeridas e escolhe seu buddy. Dos 13 aos 17 anos, o app usa um modo sem peso nem calorias.
+A pessoa cria a conta, conta um pouco sobre si, informa o próprio plano ou recebe metas sugeridas e escolhe seu buddy. Dos 13 aos 17 anos, a experiência é a mesma, sem estimativa de calorias nem objetivo de emagrecer.
 
 <p align="center">
   <img src="docs/imagens/app-boas-vindas.png" width="150" alt="Tela de boas-vindas">
   <img src="docs/imagens/app-cadastro.png" width="150" alt="Criar conta">
-  <img src="docs/imagens/app-metas.png" width="150" alt="Metas sugeridas">
+  <img src="docs/imagens/app-metas.png" width="150" alt="Escolha entre o próprio plano e a estimativa">
   <img src="docs/imagens/app-buddy.png" width="150" alt="Escolha do buddy">
   <img src="docs/imagens/app-inicio.png" width="150" alt="Início atual, com as metas">
 </p>
@@ -57,13 +57,13 @@ A pessoa cria a conta, conta um pouco sobre si, recebe metas sugeridas e escolhe
 - [x] Perfil básico: ver dados, ajustar metas e objetivo, sair da conta
 - [x] Modo adolescente e idade mínima de 13 anos
 - [x] Isolamento entre usuários testado no banco local
-- [ ] Migration do modo adolescente aplicada no Supabase de São Paulo
+- [ ] Migrations das fases 1 e 2A aplicadas no Supabase de São Paulo
 - [ ] Endereços de retorno e regra de senha configurados no painel
 - [ ] Cadastro e link do e-mail testados em celular real
 
 ### Fase 2: Alimentação e Início
 
-A pessoa busca o alimento, escolhe a porção e registra a refeição. O Início passa a mostrar o consumo do dia.
+A pessoa registra a refeição pela busca ou por uma foto, que a IA analisa e ela confere antes de salvar. O Início passa a mostrar o consumo do dia.
 
 <p align="center">
   <img src="docs/imagens/prototipo-alimentacao.png" width="170" alt="Refeições do dia">
@@ -71,13 +71,30 @@ A pessoa busca o alimento, escolhe a porção e registra a refeição. O Início
   <img src="docs/imagens/prototipo-inicio.png" width="170" alt="Início com o consumo do dia">
 </p>
 
-- [ ] Definir como montar uma refeição com vários itens e remover um item
-- [ ] Definir o diário sem calorias do modo adolescente
-- [ ] Escolher a base de alimentos e confirmar a licença
-- [ ] Catálogo, busca e alimento próprio
-- [ ] Registrar, editar e excluir nas 4 refeições
-- [ ] Resumo de macros e histórico
-- [ ] Início com dados reais
+**2A. Ajustar a base**
+
+- [x] Experiência completa dos 13 aos 17 anos, com os cuidados definidos
+- [x] As 4 metas editáveis: calorias, proteínas, carboidratos e gorduras
+- [x] Opção "Já tenho um plano" no onboarding
+- [x] Aviso com aceite obrigatório para menores de 18 anos
+
+**2B. Diário**
+
+- [ ] Base TACO importada e conferida
+- [ ] Busca com preparo e medidas caseiras
+- [ ] Alimento próprio
+- [ ] Registrar, editar, trocar e excluir nas 4 refeições
+- [ ] Avisos de quanto falta e de meta ultrapassada
+- [ ] Histórico e Início com dados reais
+
+**2C. Foto com IA (em espera até escolher a IA)**
+
+- [x] Pesquisar opções open source
+- [ ] Testar as opções e escolher a IA
+- [ ] Identificar os alimentos e estimar os gramas
+- [ ] Corrigir com o lápis antes de confirmar
+- [ ] Consentimento, limite diário e descarte da foto
+- [ ] Medir os acertos com pratos brasileiros
 
 ### Fase 3: Água
 
@@ -120,7 +137,7 @@ Cada registro rende XP e moedas. A trilha do dia, os desafios e as medalhas prem
 - [ ] Definir o que acontece depois do nível 10
 - [ ] XP, níveis e carteira de moedas
 - [ ] Trilha do dia, incluindo o dia de descanso
-- [ ] Desafios diários e semanais, com versão para o modo adolescente
+- [ ] Desafios diários e semanais, sem incentivar restrição ou excesso
 - [ ] Medalhas
 - [ ] Testes que garantem que nenhum prêmio é pago duas vezes
 
@@ -140,7 +157,7 @@ As moedas compram roupas e acessórios. A amizade com cada buddy cresce com o us
 
 ### Fase 7: Saúde e evolução
 
-Calculadoras explicadas e gráficos que mostram a tendência, não só o número do dia. As partes de peso e calorias são só para adultos.
+Calculadoras explicadas e gráficos que mostram a tendência, não só o número do dia.
 
 <p align="center">
   <img src="docs/imagens/prototipo-evolucao.png" width="170" alt="Gráficos de evolução">
@@ -149,7 +166,7 @@ Calculadoras explicadas e gráficos que mostram a tendência, não só o número
 - [ ] 7 calculadoras
 - [ ] Registro de peso e medidas
 - [ ] Gráficos por semana, mês e ano
-- [ ] Versão do modo adolescente, sem peso nem calorias
+- [ ] IMC por idade para quem tem de 13 a 17 anos
 
 ### Fase 8: Lançamento
 
@@ -209,4 +226,4 @@ Abra `design/index.html` no navegador, sem instalar nada. As fontes vêm do Goog
 | `design/assets/` | Mascotes, medalhas, comidas e itens da loja |
 | `design/canvas.json` | Posição e nome das telas no canvas de design |
 
-No protótipo, os dados (João Vitor, calorias, preços em moedas) são exemplos e cada tela guarda só o próprio estado. O reconhecimento de comida por foto é uma proposta futura. As calculadoras de saúde precisam da revisão de um profissional antes de um lançamento.
+No protótipo, os dados (João Vitor, calorias, preços em moedas) são exemplos e cada tela guarda só o próprio estado. O reconhecimento de comida por foto entra na fase 2C. As calculadoras de saúde precisam da revisão de um profissional antes de um lançamento.

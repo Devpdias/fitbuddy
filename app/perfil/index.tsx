@@ -14,8 +14,7 @@ import { Txt } from '@/ui/Txt';
 
 export default function ProfileScreen() {
   const profile = useProfile().data;
-  const saved = useGoals().data;
-  const weight = saved?.kind === 'adult' ? saved.weightKg : null;
+  const weight = useGoals().data?.weightKg;
   const buddy = usePrimaryMascot();
   if (!profile) return null;
 

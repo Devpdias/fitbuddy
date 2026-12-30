@@ -14,7 +14,12 @@ export function birthDateError(text: string, today: IsoDate = toIsoDate(new Date
   return undefined;
 }
 
-/** Até os 17, o app não usa peso nem calorias: as fórmulas valem só para adultos. */
+/** Até os 17, o app não estima calorias nem sugere emagrecer: as fórmulas valem só para adultos. */
 export function isTeen(birthDate: IsoDate | null | undefined, today: IsoDate = toIsoDate(new Date())): boolean {
   return Boolean(birthDate) && ageOn(birthDate!, today) < ADULT_AGE;
+}
+
+/** O mesmo, para um texto dd/mm/aaaa ainda em digitação. */
+export function isTeenText(text: string): boolean {
+  return !birthDateError(text) && isTeen(parseBrDate(text));
 }

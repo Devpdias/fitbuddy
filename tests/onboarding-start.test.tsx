@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { authService } from '@/features/auth/services/authService';
 import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
@@ -40,4 +41,37 @@ it('mostra o erro quando a saída falha', async () => {
   await press('Sair da conta');
   await press('Sair');
   expect(await screen.findByText('Algo não saiu como esperado. Tente de novo daqui a pouco.')).toBeTruthy();
+});
+
+describe('aviso para menores de 18 anos', () => {
+  const birthDate = `${new Date().getFullYear() - 15}-01-01`;
+  const notice = () => screen.queryByRole('checkbox', { name: /meu responsável está de acordo/ });
+
+  it('sem o aceite, mostra o aviso e não avança', async () => {
+    useOnboardingStore.getState().set({ birthDate });
+    await renderScreen(<AboutYou />);
+    await press('Continuar');
+    expect(screen.getByText('Para continuar, leia o aviso e confirme com seu responsável.')).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+    await fireEvent.press(notice()!);
+    await press('Continuar');
+    expect(router.push).toHaveBeenCalledWith('/onboarding/objetivo');
+    expect(useOnboardingStore.getState().teenNotice).toBe(true);
+  });
+
+  it('não repete o aviso de quem aceitou no cadastro', async () => {
+    useOnboardingStore.getState().set({ birthDate, teenNotice: true });
+    await renderScreen(<AboutYou />);
+    expect(notice()).toBeNull();
+    await press('Continuar');
+    expect(router.push).toHaveBeenCalledWith('/onboarding/objetivo');
+  });
+
+  it('aparece ao corrigir a data de adulto para menor', async () => {
+    useOnboardingStore.getState().set({ birthDate: '1999-03-14' });
+    await renderScreen(<AboutYou />);
+    expect(notice()).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Data de nascimento'), birthDate.split('-').reverse().join(''));
+    expect(notice()).toBeTruthy();
+  });
 });

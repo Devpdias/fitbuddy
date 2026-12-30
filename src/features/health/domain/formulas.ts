@@ -30,11 +30,15 @@ const PROTEIN_PER_KG: Record<Goal, number> = {
 
 export const GOAL_LIMITS = {
   calories: { min: 1200, max: 4500, step: 50 },
-  protein: { min: 50, max: 250, step: 2 },
+  protein: { min: 0, max: 250, step: 2 },
+  carbs: { min: 0, max: 1200, step: 5 },
+  fat: { min: 0, max: 400, step: 2 },
   waterMl: { min: 1000, max: 5000, step: 250 },
   workouts: { min: 1, max: 7, step: 1 },
 } as const;
 
+/** Menor proteína que a estimativa sugere. Um plano próprio pode ter menos. */
+const MIN_SUGGESTED_PROTEIN = 50;
 const KCAL = { protein: 4, carbs: 4, fat: 9 };
 const UNDERWEIGHT_BMI = 18.5;
 /** Teto de proteína e de gordura na sugestão, como fração das calorias. */
@@ -69,15 +73,42 @@ export function deriveFatAndCarbs(p: { calories: number; proteinG: number; weigh
   return { fatG, carbsG: Math.max(0, Math.floor(remaining / KCAL.carbs)) };
 }
 
-/** Metas que não dependem do corpo. São as únicas do modo adolescente. */
+/** Metas que não dependem do corpo. */
 export type HabitGoals = { waterMl: number; workoutsPerWeek: number };
+export type EnergyGoals = { calories: number; proteinG: number; carbsG: number; fatG: number };
+export type Goals = HabitGoals & EnergyGoals;
 
-export type Goals = HabitGoals & {
-  calories: number;
-  proteinG: number;
-  carbsG: number;
-  fatG: number;
-};
+/** Metas durante a edição: null é um valor que falta ou ainda não é válido. */
+export type EnergyDraft = { [K in keyof EnergyGoals]: number | null };
+export type GoalsDraft = HabitGoals & EnergyDraft;
+
+export const NO_ENERGY: EnergyDraft = { calories: null, proteinG: null, carbsG: null, fatG: null };
+
+/** De onde as metas vieram: da estimativa, de um ajuste nela ou do plano da pessoa. */
+export const GOAL_SOURCES = ['suggested', 'manual', 'plan'] as const;
+export type GoalSource = (typeof GOAL_SOURCES)[number];
+
+/** Metas prontas para gravar. Sem energia, a pessoa acompanha só água e treinos. */
+export type GoalSet = { habits: HabitGoals; energy: EnergyGoals | null; source: GoalSource };
+
+/** As quatro metas de energia, ou null se faltar alguma. */
+export function energyOf({ calories, proteinG, carbsG, fatG }: EnergyDraft): EnergyGoals | null {
+  if (calories === null || proteinG === null || carbsG === null || fatG === null) return null;
+  return { calories, proteinG, carbsG, fatG };
+}
+
+export function habitsOf({ waterMl, workoutsPerWeek }: HabitGoals): HabitGoals {
+  return { waterMl, workoutsPerWeek };
+}
+
+export function macroCalories(g: Pick<EnergyGoals, 'proteinG' | 'carbsG' | 'fatG'>): number {
+  return g.proteinG * KCAL.protein + g.carbsG * KCAL.carbs + g.fatG * KCAL.fat;
+}
+
+/** Diferença entre os macros e a energia que vale avisar. Um plano arredondado não passa disso. */
+export function goalsDisagree(g: EnergyGoals): boolean {
+  return Math.abs(macroCalories(g) - g.calories) > g.calories * 0.1;
+}
 
 export type BodyProfile = {
   sex: Sex;
@@ -96,7 +127,7 @@ const SUGGESTED_WORKOUTS: Record<ActivityLevel, number> = {
   very_active: 5,
 };
 
-/** Ponto de partida fixo, para não pedir o peso de adolescentes. */
+/** Ponto de partida fixo: dos 13 aos 17, informar o peso é opcional. */
 const TEEN_WATER_ML = 1750;
 
 export function suggestHabitGoals(activity: ActivityLevel): HabitGoals {
@@ -115,7 +146,7 @@ export function suggestGoals(p: BodyProfile): Goals {
 
   const proteinG = clamp(
     Math.round(Math.min(p.weightKg * PROTEIN_PER_KG[p.goal], (calories * MAX_MACRO_SHARE) / KCAL.protein)),
-    protein.min,
+    MIN_SUGGESTED_PROTEIN,
     protein.max,
   );
 

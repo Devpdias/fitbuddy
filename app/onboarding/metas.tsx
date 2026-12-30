@@ -1,13 +1,14 @@
 import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { GoalModePicker } from '@/features/health/components/GoalModePicker';
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
-import { basalMetabolicRate, calorieFloor } from '@/features/health/domain/formulas';
+import { GOAL_LIMITS, basalMetabolicRate, calorieFloor } from '@/features/health/domain/formulas';
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { StepScreen, StepTitle } from '@/features/onboarding/components/StepScreen';
 import {
-  DIETARY_PREFERENCES, goalsOf, habitGoalsOf, isComplete, isTeenComplete, useOnboardingStore, type DietaryPreference,
+  DIETARY_PREFERENCES, goalSetOf, goalsDraftOf, isComplete, isTeenComplete, useOnboardingStore, type DietaryPreference,
 } from '@/features/onboarding/onboardingStore';
 import { ageOn, toIsoDate } from '@/lib/dates';
 import { Bubble } from '@/ui/Bubble';
@@ -23,19 +24,23 @@ export default function GoalsStep() {
   const adult = isComplete(draft);
   if (!adult && !isTeenComplete(draft)) return <Redirect href="/onboarding" />;
 
-  const { dietary, set } = draft;
+  const { dietary, goalMode, set } = draft;
+  const goals = goalsDraftOf(draft);
   const toggle = (item: DietaryPreference) =>
     set({ dietary: dietary.includes(item) ? dietary.filter((d) => d !== item) : [...dietary, item] });
+  // O piso calculado vale para a estimativa. O plano da pessoa segue só o limite geral.
+  const minCalories = adult && goalMode === 'estimate'
+    ? calorieFloor(basalMetabolicRate({ ...draft, age: ageOn(draft.birthDate, toIsoDate(new Date())) }))
+    : GOAL_LIMITS.calories.min;
 
   return (
-    <StepScreen step={4} action="Combinado!" onBack={router.back} onNext={() => router.push('/onboarding/buddy')}>
-      <StepTitle title="Montamos suas metas" hint={adult ? 'Estimativas calculadas com seus dados. Ajuste se quiser.' : 'Um começo leve, sem contar calorias. Ajuste se quiser.'} />
-      {adult ? (
-        <GoalsEditor
-          value={goalsOf(draft)} onChange={draft.setGoals} weightKg={draft.weightKg}
-          minCalories={calorieFloor(basalMetabolicRate({ ...draft, age: ageOn(draft.birthDate, toIsoDate(new Date())) }))}
-        />
-      ) : <HabitGoalsEditor value={habitGoalsOf(draft)} onChange={draft.setHabits} />}
+    <StepScreen step={4} action="Combinado!" disabled={!goalSetOf(draft)} onBack={router.back} onNext={() => router.push('/onboarding/buddy')}>
+      <StepTitle title="Suas metas" hint="Escolha como quer começar. Dá para mudar depois." />
+      <GoalModePicker teen={!adult} value={goalMode} onChange={(mode) => set({ goalMode: mode })} />
+      {goals && goalMode === 'none' ? <HabitGoalsEditor value={goals} onChange={draft.setGoals} /> : null}
+      {goals && goalMode !== 'none' ? (
+        <GoalsEditor key={goalMode} value={goals} onChange={draft.setGoals} minCalories={minCalories} weightKg={adult ? draft.weightKg : undefined} />
+      ) : null}
       <View style={styles.row}>
         <Mascot id="nino" width={84} height={99} />
         <Bubble>Metas são um guia, não uma prova. Se um dia sair diferente, tudo bem.</Bubble>

@@ -18,3 +18,8 @@
 | 1 | Uso a partir de 13 anos, com modo adolescente até os 17 | A proposta é educativa, mas as fórmulas são para adultos e contar calorias pode fazer mal nessa idade |
 | 1 | Funções separadas no banco para o modo adolescente | Cada caminho recusa a idade do outro, e o app não consegue gravar peso ou calorias de adolescentes |
 | 1 | Quem faz 18 anos refaz o onboarding | Reaproveita as telas e a função, que já podia ser repetida |
+| 2A | Experiência completa a partir dos 13 anos, no lugar do modo adolescente da fase 1 | Decisão do time. Continuam fora a estimativa de calorias e o objetivo de emagrecer, que valem só para adultos |
+| 2A | Um único `complete_onboarding` e um único `save_goals` para todas as idades | A idade só muda o que é opcional e o que é recusado. Substitui as funções separadas da fase 1 |
+| 2A | Aviso para menores de 18 anos com aceite obrigatório, gravado em `user_consents` como `teen_notice` | O banco não conclui o onboarding sem ele. A validade do aceite do próprio menor precisa ser confirmada com advogado |
+| 2A | Metas guardam a origem: `suggested`, `manual` ou `plan` | Um plano da pessoa não é trocado pela estimativa nem limitado pelo piso calculado |
+| 2A | Um número inválido continua à vista e vale nulo, mesmo ao sair do campo | Bloqueia o botão de salvar, em vez de trocar o número sozinho e gravar um valor diferente do que a pessoa digitou |

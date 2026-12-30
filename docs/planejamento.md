@@ -25,7 +25,7 @@ O protótipo é a referência de layout e também de regra de negócio: recompen
 | D8 | Preferências alimentares | No onboarding | Sem tela | Acrescentar ao passo 4, com os componentes existentes e opcional |
 | D9 | Login Google e Apple | Não pedido | Botões no login | Omitir os botões até as credenciais existirem. Botão sem função seria simulação |
 | D10 | Modo sem conexão | Não pedido | A tela promete guardar registros e enviar depois | IDs gerados no aparelho e escritas idempotentes desde a fase 2. Fila offline na fase 8 |
-| D11 | Foto da refeição | Só preparar a estrutura | 6 telas "futuro" | Cartão "Em breve" e contrato de dados. Sem telas falsas |
+| D11 | Foto da refeição | Só preparar a estrutura | 6 telas "futuro" | Revisto em 30/12/2026: funcionalidade real na fase 2C, em espera até a escolha da IA |
 | D12 | Nível de atividade | Nível e frequência separados | 3 níveis no onboarding, 5 na calculadora | Guardar os 5. Os 3 do onboarding equivalem a 1,2, 1,55 e 1,725 |
 
 Também aparecem só nos mockups: código de barras, biometria, baixar meus dados, excluir conta, amizade com buddies e central de notificações. Estão distribuídos nas fases. "Apps de saúde", "Perfil visível para amigos" e receitas ficam fora da versão 1.
@@ -75,6 +75,8 @@ fitbuddy/
 ## 4. Banco de dados
 
 ### 4.1 Tabelas
+
+As tabelas de alimentação foram detalhadas na seção 12.3.
 
 Em **negrito**, as que acrescentei à lista do prompt e o motivo.
 
@@ -189,7 +191,7 @@ erDiagram
 | Água | 30 ml/kg, arredondado a 250 ml | **proposta**: dá os 2 L do mockup para 70 kg |
 | Piso calórico | o maior entre 1.200 kcal e a TMB | **proposta** |
 
-O mockup usa piso fixo de 1.500 kcal, que pode ficar acima do gasto de pessoas pequenas e sedentárias. Todas as regras precisam da revisão de um profissional antes do lançamento, como o README já aponta. As fórmulas valem para adultos, por isso quem tem de 13 a 17 anos usa o modo adolescente, sem calorias nem peso. As próximas fases precisam respeitá-lo: diário sem calorias, desafios sem macros e nada de calculadoras ou gráficos de peso.
+O mockup usa piso fixo de 1.500 kcal, que pode ficar acima do gasto de pessoas pequenas e sedentárias. Todas as regras precisam da revisão de um profissional antes do lançamento, como o README já aponta. As fórmulas valem para adultos, por isso não são aplicadas dos 13 aos 17 anos. Os cuidados dessa faixa estão na seção 12.7.
 
 ### 7.2 Recompensas
 
@@ -209,7 +211,7 @@ A medalha de trinta dias conta dias acumulados: pular um dia pausa a contagem, c
 | Fase | Entrega | Pronta quando |
 | --- | --- | --- |
 | **1. Base, conta e onboarding** | Projeto Expo, tema, componentes, navegação, Auth, onboarding, metas sugeridas, perfil básico | Conta criada, onboarding salvo, sessão mantida ao reabrir e isolamento entre dois usuários testado |
-| **2. Alimentação e Início** | Catálogo, busca, alimento próprio, 4 refeições, macros, histórico, Início com dados reais | Registrar, editar e excluir atualiza os totais |
+| **2. Alimentação e Início** | 2A: ajustar a base. 2B: diário com TACO. 2C: foto com IA. Ver seção 12.8 | Registrar, editar e excluir, manualmente ou por foto, atualiza os totais |
 | **3. Água** | Registro, desfazer, histórico, meta, lembretes locais, reações do Pipo | Lembrete chega no horário e pausa ao bater a meta |
 | **4. Treinos** | Exercícios, rotinas, séries, descanso, cargas, calendário | Treino interrompido é retomado sem perda |
 | **5. Gamificação** | XP, níveis, carteira, medalhas, desafios, trilha | Testes de repetição e concorrência não duplicam prêmios |
@@ -260,7 +262,7 @@ Versões consultadas no npm em 28/12/2026. As nativas seguem o conjunto do Expo 
 | jest-expo, @testing-library/react-native | 58.0.18 / a definir | testes |
 | supabase (CLI) | 3.8.0 | migrations e ambiente local |
 
-Entram depois: `expo-notifications` (fase 3), `expo-camera` e `expo-local-authentication` (fase 8), `lottie-react-native` (quando houver arquivos).
+Entram depois: `expo-notifications` (fase 3), `expo-camera` (fase 2C), `expo-local-authentication` (fase 8), `lottie-react-native` (quando houver arquivos).
 
 ## 10. Configuração externa
 
@@ -275,7 +277,8 @@ Entram depois: `expo-notifications` (fase 3), `expo-camera` e `expo-local-authen
 | Serviço de e-mail (SMTP) | O envio padrão do Supabase é limitado e não serve para produção | Antes do lançamento |
 | Termos e Política de Privacidade | Textos não existem | Antes do lançamento |
 | Conta Expo (EAS) e Apple Developer | iOS não compila no Windows. O EAS compila na nuvem | Primeiro teste em iOS |
-| Base de alimentos | Sugestão: TACO para alimentos e Open Food Facts para marcas. Confirmar licenças de uso | Fase 2 |
+| Base de alimentos | TACO, 4ª edição. Falta obter a planilha oficial | Fase 2B |
+| IA para fotos | Em espera. Opções open source na seção 12.10 | Fase 2C |
 | Artes | `sad`, cenários e roupas em outras poses e mascotes | Fase 6 |
 
 ## 11. Decisões aprovadas
@@ -283,8 +286,161 @@ Entram depois: `expo-notifications` (fase 3), `expo-camera` e `expo-local-authen
 1. Arquitetura, modelo de dados e fases descritos aqui.
 2. D1: usar os 5 objetivos dos mockups.
 3. D2: dia de descanso conta na trilha.
-4. Cadastro a partir de 13 anos, com modo adolescente até os 17 (decisão revista em 30/12/2026; antes, 18 anos).
+4. Cadastro a partir de 13 anos, com a experiência completa e os cuidados da seção 12.7 (decisão revista em 30/12/2026).
 5. Mover o projeto para fora do OneDrive, por exemplo `C:\dev\fitbuddy`.
 6. Criar o projeto Supabase na região de São Paulo.
 
 O que foi decidido durante a implementação está em [decisoes.md](decisoes.md).
+
+## 12. Alimentação, IA e faixas etárias (revisão de 30/12/2026)
+
+Esta seção vale sobre as anteriores quando houver diferença. A referência visual oficial é o protótipo do Claude Design, em `design/`.
+
+### 12.1 Princípios
+
+- O FitBuddy acompanha um plano que já é da pessoa ou do profissional dela. Não prescreve dieta.
+- A IA sugere e a pessoa confirma. Nada vindo de foto entra no diário sem confirmação.
+- Calorias e macros sempre vêm do banco de alimentos, nunca da IA.
+- As metas são referências. O app não pede para comer além da fome, nem para compensar um excesso.
+- Dos 13 aos 17 anos a experiência é completa. Sempre que possível, a proteção vale para todas as idades.
+
+### 12.2 O que muda no que já existe
+
+| Hoje | Passa a ser | Onde mexer |
+| --- | --- | --- |
+| Modo adolescente sem calorias, macros, peso e medidas | Mesmas funcionalidades dos adultos, com os cuidados de 12.7 | Nova migration sobre `teen_mode`, onboarding, metas, perfil, Início e testes |
+| Energia e proteína editáveis; carboidrato e gordura calculados | As 4 metas editáveis uma a uma | `GoalsEditor` e regras de metas |
+| Meta só `suggested` ou `manual` | Acrescenta `plan`, para o plano de um profissional | `user_goals.source` |
+| Onboarding sempre sugere metas | Escolha entre "Já tenho um plano" e "Quero uma estimativa" | Passo 4 do onboarding |
+| Consentimento só de termos e privacidade | Acrescenta o aviso para menores na 2A e o envio de fotos na 2C | `user_consents` |
+| Foto da refeição como "Em breve" | Sai da tela até a escolha da IA; depois, fase 2C | Edge Function e 6 telas do protótipo |
+
+A migration `teen_mode` já está na `main` e não será editada. A nova migration a corrige.
+
+### 12.3 Banco de dados
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `foods` | Nome, preparo, categoria, unidade base (g ou ml), kcal e macros por 100, fonte e código na fonte, `owner_id` (nulo = catálogo), `archived_at` |
+| `food_aliases` | Outros nomes, como "aipim" e "macaxeira", para a busca e para a IA |
+| `food_servings` | Medidas caseiras, como "1 concha = 100 g" |
+| `meals` | Data e tipo. Uma por usuário, dia e tipo |
+| `meal_items` | Alimento, quantidade, cópia do nome e dos nutrientes por 100, origem (`search`, `custom`, `photo`, `repeat`) |
+| `photo_analyses` | Situação, sugestões da IA, itens confirmados e uso do serviço. Sem a imagem |
+
+- Os totais do dia são somados a partir dos itens, e não guardados. Assim, editar ou excluir nunca deixa o total errado.
+- Mudar a quantidade recalcula com a cópia guardada no item. Trocar o alimento gera uma nova cópia.
+- Corrigir o catálogo não muda refeições antigas.
+- As escritas passam por funções do banco. O app envia alimento e quantidade; o servidor calcula os nutrientes.
+- Os IDs nascem no aparelho: reenviar não duplica.
+- Dado nutricional ausente fica vazio e a tela avisa. Nunca vira zero.
+
+### 12.4 Base TACO
+
+1. Obter a planilha oficial da 4ª edição e registrar a origem.
+2. Um script de importação valida e gera a migration, com conferência automática de valores contra a planilha.
+3. O preparo (cru, cozido, grelhado, frito) fica em campo próprio e aparece na busca.
+4. As medidas caseiras não vêm da TACO. Serão cadastradas à parte, com a fonte registrada.
+5. A tela "Sobre" cita a TACO e o NEPA/UNICAMP.
+
+A TACO permite a reprodução com citação da fonte, por isso a citação é obrigatória.
+
+### 12.5 Foto da refeição
+
+```
+App: foto -> reduz e remove a localização -> Edge Function analyze-meal
+  valida sessão, consentimento e limite diário
+  -> IA recebe a foto e a lista de alimentos do catálogo
+  -> servidor valida a resposta e calcula os nutrientes pelo banco
+App: resultado -> correções -> "Confirmar refeição" -> grava tudo em uma transação
+```
+
+**Como ligar a IA à TACO**
+
+| Caminho | Vantagem | Desvantagem |
+| --- | --- | --- |
+| **A. A IA escolhe dentro da nossa lista (proposto)** | Considera o preparo ao escolher; o servidor recusa item inexistente | Cada pedido leva a lista junto |
+| B. A IA escreve o nome e o banco procura | Pedido menor | "Frango" pode cair em cru, frito ou grelhado |
+| C. A IA calcula os nutrientes | Mais simples | Valores sem fonte. Descartado |
+
+**Regras**
+
+- Para cada item, a IA devolve alimento, preparo, gramas, alternativas e se há dúvida.
+- Preparo incerto ou mais de um alimento provável aparece como "Confira", com as alternativas.
+- Sem correspondência, o item fica sem nutrientes até a pessoa escolher ou cadastrar um alimento. O app não aproxima em silêncio.
+- O lápis abre a edição: trocar o alimento, corrigir os gramas, ajustar os nutrientes ou remover. Tudo recalcula na hora.
+- Ajustar os nutrientes cria um alimento pessoal. O catálogo não muda.
+- Os gramas são sempre mostrados como estimativa. Em um [estudo com três modelos](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12513282/), o erro médio de peso ficou em torno de 36% nos dois melhores.
+- Óleo, açúcar e molhos podem não aparecer na foto. A tela lembra de adicioná-los.
+- A foto não é guardada pelo FitBuddy. As regras de retenção do provedor precisam constar na Política de privacidade.
+- Falha, foto sem comida ou limite atingido levam ao registro manual, sem perder nada.
+- O provedor fica atrás de uma interface, para poder ser trocado. A chave existe só na Edge Function.
+- Antes de lançar, medir acertos com um conjunto de fotos de pratos brasileiros pesados.
+
+### 12.6 Metas e avisos
+
+| Situação | O que aparece |
+| --- | --- |
+| Abaixo | Barra parcial e "Faltam 40 g" |
+| Na meta | Barra cheia e "Meta alcançada" |
+| Acima | Barra cheia com marca de excesso e "120 kcal acima da sua meta" |
+
+- O aviso usa texto e ícone, não só cor, e não usa bronca nem sugere compensar.
+- Perto do fim do dia, o Nino não sugere comida para fechar números. O texto do protótipo "Um filé pequeno de frango ou dois ovos e meio resolvem" será trocado.
+- Se as calorias dos macros não baterem com a meta de calorias, o app avisa e deixa salvar.
+- Mudar a meta vale a partir do dia e não altera o histórico.
+- "Mostrar calorias" pode ser desligado nas preferências, em qualquer idade.
+
+### 12.7 Dos 13 aos 17 anos
+
+Diário, foto, calorias, macros, treinos, peso, gráficos, buddies, desafios, medalhas e loja ficam disponíveis.
+
+| Cuidado | Motivo |
+| --- | --- |
+| Metas do próprio plano. A estimativa automática só entra com uma fórmula para adolescentes, revisada por profissional | As fórmulas atuais são para adultos |
+| O app não sugere déficit de calorias nem emagrecimento | Nessa fase, restringir sem acompanhamento traz risco |
+| IMC por idade e sexo, não pelas faixas de adulto | A interpretação muda durante o crescimento |
+| Sem publicidade, perfil público ou venda de dados | Proteção de dados |
+| Aviso no cadastro, com aceite obrigatório de que o responsável está de acordo | Decisão do time. A exigência legal exata será confirmada com advogado (LGPD e Lei 15.211/2025) |
+
+Provedores de IA têm regras próprias para produtos usados por menores, como avisar que é uma IA e declarar o cumprimento das leis de proteção. Elas entram na escolha do provedor.
+
+### 12.8 Entregas da fase 2
+
+| Parte | Entrega | Pronta quando |
+| --- | --- | --- |
+| **2A. Ajustar a base** | Experiência completa dos 13 aos 17, 4 metas editáveis, "Já tenho um plano" | Contas de 15 e de 30 anos salvam o próprio plano; contas existentes continuam funcionando |
+| **2B. Diário** | TACO, busca, alimento próprio, 4 refeições, avisos de meta, histórico e Início | Registrar, editar, trocar e excluir atualiza os totais em todas as telas |
+| **2C. Foto com IA (em espera)** | Edge Function, câmera, resultado, edição e confirmação | Foto real vira refeição confirmada; falhas e correções testadas |
+
+A ordem importa: a foto depende do catálogo e do registro manual, que também é o caminho quando a IA falha.
+
+### 12.9 Decidido em 30/12/2026
+
+- **Menores de 18:** experiência completa, sem o app sugerir emagrecimento ou déficit de calorias.
+- **Foto com IA:** em espera. O app não mostra câmera, botão nem "Em breve" até a escolha.
+- **TACO:** será usada, com a fonte citada no app.
+- **Aviso para menores:** no cadastro, com aceite obrigatório. Sem aceitar, a conta não é criada.
+- **Nino:** continua "Nutricionista". É só o personagem e não prescreve dieta.
+
+### 12.10 Pesquisa: reconhecimento de comida open source
+
+"Open source" aqui significa código ou modelo sem custo de licença. **O processamento ainda custa**: é preciso um servidor com placa de vídeo, um serviço que hospede o modelo ou rodar no celular. As Edge Functions do Supabase não rodam esses modelos.
+
+| Opção | O que é | Licença | Avaliação |
+| --- | --- | --- | --- |
+| [Qwen2.5-VL 7B e Qwen3.5 9B](https://www.mdpi.com/2072-6643/18/21/3582) | Modelos abertos de imagem. Foram os melhores entre 26 configurações abertas em um estudo de 2026: F1 de 0,68 para identificar e erro médio de cerca de 70 g por porção | Conferir por modelo | **Melhor candidato para testar** |
+| [FoodMini-2B](https://github.com/AKMessi/foodmini-2b) | Modelo pequeno, próprio para comida, com a proposta de rodar no aparelho | Apache 2.0, segundo o projeto | Promissor. Resultados medidos só pelos autores |
+| [Oja](https://github.com/sarworld/Oja) | App de calorias que aceita modelo local ou contratado | MIT | Referência de código |
+| [OpenCalorieTracker](https://github.com/mastekator/OpenCalorieTracker) | App parecido, com provedor de IA trocável | AGPL-3.0 | Não copiar código: a licença pode obrigar a abrir o nosso |
+| [Brazilian food images](https://data.mendeley.com/datasets/7n36jtcpv3) e [MyFood](https://arxiv.org/abs/2012.03087) | Fotos de comida brasileira: 20 e 9 classes | Conferir antes de usar | Úteis para medir acertos |
+
+Nenhuma opção encontrada já usa a TACO ou resolve bem os gramas. A arquitetura de 12.5 serve para qualquer uma delas: a IA só identifica e estima, e a pessoa confirma.
+
+**Próximo passo quando a decisão for retomada:** testar o Qwen, o FoodMini e um serviço pago com as mesmas 50 fotos de pratos brasileiros pesados, comparando acerto, tempo e custo.
+
+### 12.11 Em aberto
+
+1. Escolha da IA da fase 2C.
+2. Validade do aceite do próprio menor e forma de autorização do responsável, com um advogado, antes do lançamento.
+3. Revisão das metas e avisos por um nutricionista.

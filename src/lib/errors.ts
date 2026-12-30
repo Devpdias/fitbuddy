@@ -9,6 +9,7 @@ const MESSAGES = {
   link_expired: 'Esse link já foi usado ou expirou. Peça um novo.',
   session_expired: 'Sua sessão terminou. Entre de novo para continuar.',
   birth_date: 'O FitBuddy é para quem tem 13 anos ou mais. Confira sua data de nascimento.',
+  teen_notice: 'Falta aceitar o aviso para menores de 18 anos. Volte ao primeiro passo.',
   mascot_locked: 'Esse buddy ainda está dormindo. Escolha outro por enquanto.',
   invalid_data: 'Algum dado não foi aceito. Confira e tente de novo.',
   unknown: 'Algo não saiu como esperado. Tente de novo daqui a pouco.',
@@ -48,6 +49,7 @@ const BY_CODE: Record<string, AppErrorCode> = {
 
 const BY_MESSAGE: Record<string, AppErrorCode> = {
   birth_date_out_of_range: 'birth_date',
+  teen_notice_required: 'teen_notice',
   mascot_locked: 'mascot_locked',
 };
 

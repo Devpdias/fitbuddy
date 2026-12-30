@@ -44,7 +44,7 @@ export default function Home() {
           <Button kind="secondary" title="Tentar de novo" onPress={() => goals.refetch()} />
         </>
       ) : null}
-      {goals.data ? <GoalsCard goals={goals.data.goals} /> : null}
+      {goals.data ? <GoalsCard habits={goals.data.habits} energy={goals.data.energy} /> : null}
       <Button kind="secondary" title="Ajustar metas" onPress={() => router.push('/perfil/metas')} />
     </Screen>
   );
