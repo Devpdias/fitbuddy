@@ -54,6 +54,7 @@ await b.client.from('profiles').update({ display_name: 'invadido' }).eq('id', a.
 check('B não altera o perfil de A', (await a.client.from('profiles').select('display_name').single()).data.display_name === 'Ana');
 check('A lê o próprio perfil', (await a.client.from('profiles').select('id').single()).data.id === a.id);
 check('App não marca o próprio onboarding', (await a.client.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', a.id)).error !== null);
+check('App não grava aceite de aviso', (await a.client.from('user_consents').insert({ user_id: a.id, document: 'teen_notice', version: 'teste' })).error !== null);
 check('App não libera mascote', (await a.client.from('user_mascots').insert({ user_id: a.id, mascot_id: 'balu' })).error !== null);
 
 console.log(checks.map((c) => c.join(' ')).join('\n'));
