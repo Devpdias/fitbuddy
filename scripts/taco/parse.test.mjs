@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { strToU8, zipSync } from 'fflate';
-import { ALIASES, buildCatalog, checkFoods, foodId, readTaco, SERVINGS, toServingsSql, toSql } from './import.mjs';
+import { ALIASES, buildCatalog, checkFoods, COMMON, foodId, readTaco, SERVINGS, toServingsSql, toSql } from './import.mjs';
 import { parseFoods, parseValue, round, splitPreparation } from './parse.mjs';
 import { readRows } from './read-xlsx.mjs';
 
@@ -146,8 +146,9 @@ test('foodId: fixo por fonte e código', () => {
 
 test('toSql: aspas escapadas e ausente vira null', () => {
   const sql = toSql(buildCatalog(sampleFoods()));
-  assert.match(sql, new RegExp(`\\('${foodId('taco', '472')}', 'Item d''água 472', null, 'Grupo', 'g', 1, null, null, null, 'taco', '472'\\),`));
-  assert.match(sql, /'usda', '171285'\);\n$/);
+  assert.match(sql, new RegExp(`\\('${foodId('taco', '472')}', 'Item d''água 472', null, 'Grupo', 'g', 1, null, null, null, 'taco', '472', false\\),`));
+  assert.match(sql, /'taco', '3', true\),/);
+  assert.match(sql, /'usda', '171285', false\);\n$/);
 });
 
 const catalogKeys = new Set(buildCatalog(sampleFoods()).map((f) => `${f.source}:${f.code}`));
@@ -186,6 +187,14 @@ test('aliases.json: alimento do catálogo, uma entrada por alimento e nomes sem 
     assert.ok(aliases.length > 0 && aliases.every((alias) => alias.trim() === alias && alias !== ''), key);
     assert.equal(new Set(aliases).size, aliases.length, key);
   }
+});
+
+test('common.json: de 40 a 80 alimentos do catálogo, sem repetição', () => {
+  const keys = COMMON.map(({ source, code }) => `${source}:${code}`);
+  assert.ok(keys.length >= 40 && keys.length <= 80, String(keys.length));
+  assert.equal(new Set(keys).size, keys.length);
+  assert.deepEqual(keys.filter((key) => !catalogKeys.has(key)), []);
+  assert.deepEqual(buildCatalog(sampleFoods()).filter((f) => f.isCommon).map((f) => `${f.source}:${f.code}`).sort(), keys.sort());
 });
 
 test('toServingsSql: medidas na ordem do arquivo, contada por alimento, e outros nomes ligados ao id', () => {

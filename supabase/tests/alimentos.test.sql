@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(98);
+select plan(123);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana"}'),
@@ -31,7 +31,6 @@ select results_eq($$select source_code, name, category, kcal, protein_g, carbs_g
     ('172217', 'Leite, de vaca, integral', 'Leite e derivados', 61.0, 3.15, 4.78, 3.27),
     ('173432', 'Leite, de vaca, desnatado', 'Leite e derivados', 35.0, 3.37, 4.86, 0.18)$$, 'valores do USDA');
 
--- Nomes com "zimbro" e "quixaba" não existem no catálogo real: as contagens valem com ele carregado.
 -- Medidas caseiras e outros nomes importados
 select cmp_ok((select count(distinct food_id)::int from food_servings), '>=', 80, 'pelo menos 80 alimentos com medida');
 select is((select count(*)::int from food_servings where source !~ '^IBGE, POF 2008-2009, p\. \d+$'), 0, 'toda medida cita a pagina do IBGE');
@@ -42,6 +41,7 @@ select is((select array_agg(a.alias) from food_aliases a join foods f on f.id = 
       and strpos(concat_ws('|', private.normalize_text(f.name), private.normalize_text(f.preparation)), w) = 0
   )), null, 'nenhum outro nome repete o que o nome ja acha');
 
+-- Nomes com "zimbro", "quixaba" e "quixote" não existem no catálogo real: as contagens valem com ele carregado.
 insert into foods (id, name, preparation, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code, archived_at) values
   ('00000000-0000-0000-0001-000000000001', 'Pão, trigo, francês', null, 'g', 299.8, 7.95, 58.65, 3.1, 'taco', 'teste-1', null),
   ('00000000-0000-0000-0001-000000000002', 'Frango, zimbro, sem pele', 'grelhado', 'g', 159.2, 32.03, 0, 2.48, 'taco', 'teste-2', null),
@@ -51,7 +51,9 @@ insert into foods (id, name, preparation, base_unit, kcal, protein_g, carbs_g, f
   ('00000000-0000-0000-0001-000000000006', 'Zimbro puro', null, 'g', 10, 0, 0, 0, 'taco', 'teste-6', null),
   ('00000000-0000-0000-0001-000000000007', 'Doce xy zimbro', null, 'g', 10, 0, 0, 0, 'taco', 'teste-7', null),
   ('00000000-0000-0000-0001-000000000008', 'Doce ab zimbro', null, 'g', 10, 0, 0, 0, 'taco', 'teste-8', null),
-  ('00000000-0000-0000-0001-000000000009', 'Da do quixaba', null, 'g', 10, 0, 0, 0, 'taco', 'teste-9', null);
+  ('00000000-0000-0000-0001-000000000009', 'Da do quixaba', null, 'g', 10, 0, 0, 0, 'taco', 'teste-9', null),
+  ('00000000-0000-0000-0001-000000000010', 'Quixotesco', null, 'g', 10, 0, 0, 0, 'taco', 'teste-10', null),
+  ('00000000-0000-0000-0001-000000000011', 'Amora com quixotes', null, 'g', 10, 0, 0, 0, 'taco', 'teste-11', null);
 insert into foods (name, base_unit, kcal, source, source_code)
   select 'Quixabinha ' || n, 'g', 10, 'taco', 'teste-lote-' || n from generate_series(1, 60) n;
 insert into food_aliases (food_id, alias) values
@@ -83,12 +85,34 @@ create function pg_temp.save(
 ) returns void language sql as $$
   select public.save_food(p_id, p_name, p_amount, p_unit, p_kcal, p_protein)
 $$;
-grant execute on function pg_temp.found, pg_temp.save to authenticated;
+create function pg_temp.first_food(p_query text) returns text language sql as $$
+  select concat_ws(' ', f.source_code, f.name, f.preparation) from public.search_foods(p_query, 1) join public.foods f using (id)
+$$;
+grant execute on function pg_temp.found, pg_temp.save, pg_temp.first_food to authenticated;
 
 -- Ana: busca
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 
+-- O que a pessoa costuma comer vem primeiro no catálogo real.
+select is(pg_temp.first_food(v.query), v.food, 'primeiro resultado de ' || v.query)
+from (values
+  ('leite', '172217 Leite, de vaca, integral'),
+  ('cafe', '471 Café, infusão 10%'),
+  ('frango', '410 Frango, peito, sem pele grelhado'),
+  ('frango grelhado', '410 Frango, peito, sem pele grelhado'),
+  ('ovo', '488 Ovo, de galinha, inteiro cozido'),
+  ('ovos', '488 Ovo, de galinha, inteiro cozido'),
+  ('aipim', '129 Mandioca cozida'),
+  ('pao', '53 Pão, trigo, francês'),
+  ('feijao', '561 Feijão, carioca cozido'),
+  ('azeite', '260 Azeite, de oliva, extra virgem'),
+  ('arroz', '3 Arroz, tipo 1 cozido'),
+  ('ata', '246 Pinha crua')
+) v (query, food);
+select matches(pg_temp.first_food('maçã'), '^\d+ Maçã, .* crua$', 'primeiro resultado de maçã');
+select matches(pg_temp.first_food(q), '^(179|182) Banana, (nanica|prata) crua$', 'primeiro resultado de ' || q)
+from unnest(array['banana', 'bananas']) q;
 select is((select name from search_foods('pao frances') limit 1), 'Pão, trigo, francês', 'busca sem acento');
 select is((select name from search_foods('PÃO FRANCÊS') limit 1), 'Pão, trigo, francês', 'busca com maiusculas e acento');
 select ok('Pão, trigo, francês' = any (array(select name from search_foods('PÃO', 50))), 'busca por uma palavra');
@@ -125,7 +149,14 @@ select ok(cardinality(pg_temp.found('qu')) > 0, 'duas letras ja buscam');
 select is(pg_temp.found('zimbro'),
   array['Zimbro puro', 'Zimbro abacate amora', 'Doce ab zimbro', 'Doce xy zimbro', 'Frango, zimbro, sem pele'],
   'ordem: comeco do nome, semelhanca, nome');
+select is(pg_temp.found('zimbros'), pg_temp.found('zimbro'), 'ignora o s final da busca');
+select is(pg_temp.found('quixotes'), array['Amora com quixotes', 'Quixotesco'], 'palavra completa vem antes de pedaco de palavra');
+select is(pg_temp.found('quixote'), array['Amora com quixotes', 'Quixotesco'], 'plural no nome conta como palavra completa');
+select ok(cardinality(pg_temp.found('os')) > 0, 'palavra de duas letras mantem o s');
+select is(pg_temp.found(rpad('zimbro puro', 100) || 'inexistente'), array['Zimbro puro'], 'so os primeiros 100 caracteres contam');
+select is(pg_temp.found(rpad('zimbro puro', 89) || 'inexistente'), '{}', 'ate 100 caracteres, tudo conta');
 select is((select count(*)::int from search_foods('quixabinha')), 30, 'limite padrao');
+select is((select count(*)::int from search_foods('quixabinha', null)), 30, 'limite nulo usa o padrao');
 select is((select count(*)::int from search_foods('quixabinha', 500)), 50, 'limite maximo');
 select is((select count(*)::int from search_foods('quixabinha', 0)), 1, 'limite minimo');
 select is(pg_temp.found('quixaba arquivada'), '{}', 'item arquivado do catalogo nao aparece');
@@ -172,6 +203,10 @@ select throws_ok($$select pg_temp.save(100, 10, 1, 'g', '  ')$$, '22023', 'inval
 select is((select count(*)::int from foods where id = '00000000-0000-0000-0002-000000000002'), 0, 'recusa nao grava nada');
 select lives_ok('select pg_temp.save(5000, 45000, 5000)', 'aceita os limites em g');
 select lives_ok($$select pg_temp.save(100, 0, 150, 'ml')$$, 'aceita os limites em ml');
+select lives_ok($$select pg_temp.save(100, 10, 1, 'g', 'Licor de quixaba', '00000000-0000-0000-0002-000000000003')$$, 'cria outro alimento proprio');
+select is(pg_temp.found('quixaba'),
+  array['Quixaba da Ana', 'Quixaba caseira', 'Licor de quixaba', 'Quixaba, aguardente', 'Da do quixaba'],
+  'os proprios alimentos vem antes do catalogo');
 
 select throws_ok($$select pg_temp.save(100, 10, p_id => '00000000-0000-0000-0001-000000000001')$$,
   '22023', 'food_not_found', 'nao edita o catalogo');
@@ -181,6 +216,7 @@ select throws_ok($$select archive_food('00000000-0000-0000-0001-000000000001')$$
 select throws_ok($$insert into foods (name, base_unit, source, owner_id)
   values ('Direto', 'g', 'user', '00000000-0000-0000-0000-00000000000a')$$, '42501', null, 'app nao cria alimento direto');
 select throws_ok($$update foods set kcal = 1$$, '42501', null, 'app nao edita alimento direto');
+select throws_ok($$update foods set is_common = true$$, '42501', null, 'app nao marca alimento como comum');
 select throws_ok($$delete from foods$$, '42501', null, 'app nao apaga alimento direto');
 select throws_ok($$insert into food_aliases values ('00000000-0000-0000-0002-000000000001', 'x')$$,
   '42501', null, 'app nao grava outros nomes');

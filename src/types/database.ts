@@ -67,14 +67,14 @@ isOneToOne: false
                   ]
                 },"foods": {
                   Row: {
-                    "archived_at": string | null,"base_unit": string,"carbs_g": number | null,"category": string | null,"created_at": string,"fat_g": number | null,"id": string,"kcal": number | null,"name": string,"owner_id": string | null,"preparation": string | null,"protein_g": number | null,"search_text": string,"source": string,"source_code": string | null,"updated_at": string
+                    "archived_at": string | null,"base_unit": string,"carbs_g": number | null,"category": string | null,"created_at": string,"fat_g": number | null,"id": string,"is_common": boolean,"kcal": number | null,"name": string,"owner_id": string | null,"preparation": string | null,"protein_g": number | null,"search_text": string,"source": string,"source_code": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"base_unit": string,"carbs_g"?: number | null,"category"?: string | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"kcal"?: number | null,"name": string,"owner_id"?: string | null,"preparation"?: string | null,"protein_g"?: number | null,"search_text": string,"source": string,"source_code"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"base_unit": string,"carbs_g"?: number | null,"category"?: string | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"is_common"?: boolean,"kcal"?: number | null,"name": string,"owner_id"?: string | null,"preparation"?: string | null,"protein_g"?: number | null,"search_text": string,"source": string,"source_code"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"base_unit"?: string,"carbs_g"?: number | null,"category"?: string | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"kcal"?: number | null,"name"?: string,"owner_id"?: string | null,"preparation"?: string | null,"protein_g"?: number | null,"search_text"?: string,"source"?: string,"source_code"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"base_unit"?: string,"carbs_g"?: number | null,"category"?: string | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"is_common"?: boolean,"kcal"?: number | null,"name"?: string,"owner_id"?: string | null,"preparation"?: string | null,"protein_g"?: number | null,"search_text"?: string,"source"?: string,"source_code"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

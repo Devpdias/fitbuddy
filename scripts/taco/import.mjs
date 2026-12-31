@@ -14,6 +14,7 @@ const readJson = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url
 const USDA = readJson('./usda.json');
 export const SERVINGS = readJson('./servings.json');
 export const ALIASES = readJson('./aliases.json');
+export const COMMON = readJson('./common.json');
 const NUTRIENTS = ['kcal', 'proteinG', 'carbsG', 'fatG'];
 
 const sha256 = (data) => createHash('sha256').update(data);
@@ -41,7 +42,7 @@ export function readTaco(path) {
   return foods;
 }
 
-/** TACO sem os itens em reavaliação, mais os do USDA, na categoria do item que substituem. */
+/** TACO sem os itens em reavaliação, mais os do USDA, na categoria do item que substituem. Marca os de common.json. */
 export function buildCatalog(tacoFoods) {
   const taco = tacoFoods.filter((f) => !isUnderReview(f)).map((f) => ({ source: 'taco', ...f }));
   const usda = USDA.map(({ fdcId, replaces, name, kcal, proteinG, carbsG, fatG }) => ({
@@ -55,7 +56,8 @@ export function buildCatalog(tacoFoods) {
     carbsG,
     fatG,
   }));
-  return [...taco, ...usda];
+  const common = new Set(COMMON.map((c) => foodId(c.source, c.code)));
+  return [...taco, ...usda].map((f) => ({ ...f, isCommon: common.has(foodId(f.source, f.code)) }));
 }
 
 /** UUID (versão 8) derivado da fonte e do código: o mesmo em todo ambiente e a cada geração. */
@@ -68,7 +70,7 @@ export function foodId(source, code) {
 
 function literal(value) {
   if (value === null) return 'null';
-  return typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
+  return typeof value !== 'string' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 }
 
 const HEADER = '-- Gerado por scripts/taco/import.mjs. Não editar à mão. Fontes e regras em docs/fontes-alimentos.md.\n';
@@ -81,8 +83,8 @@ function insert(table, columns, rows) {
 export function toSql(catalog) {
   return HEADER + insert(
     'foods',
-    'id, name, preparation, category, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code',
-    catalog.map((f) => [foodId(f.source, f.code), f.name, f.preparation, f.category, 'g', f.kcal, f.proteinG, f.carbsG, f.fatG, f.source, f.code]),
+    'id, name, preparation, category, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code, is_common',
+    catalog.map((f) => [foodId(f.source, f.code), f.name, f.preparation, f.category, 'g', f.kcal, f.proteinG, f.carbsG, f.fatG, f.source, f.code, f.isCommon]),
   );
 }
 

@@ -18,6 +18,7 @@ create table public.foods (
   source_code text,
   owner_id uuid references public.profiles (id) on delete cascade,
   search_text text not null, -- mantido por trigger
+  is_common boolean not null default false, -- o que mais se come no dia a dia: aparece antes na busca
   archived_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -92,12 +93,14 @@ returns table (
 ) language plpgsql stable security definer set search_path = '' as $$
 declare
   v_user uuid := private.require_user();
-  v_query text := private.normalize_text(p_query);
+  -- Sem o "s" final das palavras de 3 letras ou mais: "bananas" acha banana.
+  v_query text := regexp_replace(private.normalize_text(left(p_query, 100)), '([a-z0-9]{2})s\M', '\1', 'g');
   v_words text[] := string_to_array(v_query, ' ');
   v_kept text[] := array(
     select w from unnest(v_words) w where w not in ('de', 'da', 'do', 'com', 'e')
   );
   v_patterns text[];
+  v_whole_words text[];
 begin
   if v_query is null or char_length(replace(v_query, ' ', '')) < 2 then
     return;
@@ -106,6 +109,8 @@ begin
     v_words := v_kept;
   end if;
   v_patterns := array(select '%' || w || '%' from unnest(v_words) w order by char_length(w) desc);
+  -- As palavras só têm letras e números, então nada nelas vira comando da expressão.
+  v_whole_words := array(select '\m' || w || 's?\M' from unnest(v_words) w);
 
   return query
   select f.id, f.name, f.preparation, f.base_unit, f.kcal, f.protein_g, f.carbs_g, f.fat_g, f.source,
@@ -119,6 +124,8 @@ begin
     and f.search_text like v_patterns[1] -- a maior palavra; o índice não atende LIKE ALL
     and f.search_text like all (v_patterns)
   order by
+    f.search_text ~ all (v_whole_words) desc, -- palavras completas antes de pedaços: "ata" não é batata
+    (f.is_common or f.owner_id is not null) desc,
     starts_with(f.search_text, v_query) desc,
     extensions.similarity(split_part(f.search_text, '|', 1), v_query) desc,
     f.name, f.preparation, f.id
@@ -210,7 +217,7 @@ revoke all on public.foods, public.food_aliases, public.food_servings from anon,
 
 create policy "le o catalogo e os proprios alimentos" on public.foods for select to authenticated
   using (owner_id is null or owner_id = (select auth.uid()));
--- search_text fica de fora: só a busca usa.
+-- search_text e is_common ficam de fora: só a busca usa.
 grant select (id, name, preparation, category, base_unit, kcal, protein_g, carbs_g, fat_g,
   source, source_code, owner_id, archived_at, created_at, updated_at) on public.foods to authenticated;
 
