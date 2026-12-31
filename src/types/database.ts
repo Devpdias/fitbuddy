@@ -47,14 +47,14 @@ isOneToOne: false
                   ]
                 },"food_servings": {
                   Row: {
-                    "amount": number,"food_id": string,"id": string,"label": string,"source": string
+                    "amount": number,"food_id": string,"id": string,"label": string,"position": number,"source": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"food_id": string,"id"?: string,"label": string,"source": string
+                    "amount": number,"food_id": string,"id"?: string,"label": string,"position"?: number,"source": string
                   }
                   Update: {
-                    "amount"?: number,"food_id"?: string,"id"?: string,"label"?: string,"source"?: string
+                    "amount"?: number,"food_id"?: string,"id"?: string,"label"?: string,"position"?: number,"source"?: string
                   }
                   Relationships: [
                     {

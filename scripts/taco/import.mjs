@@ -87,12 +87,15 @@ export function toSql(catalog) {
 }
 
 export function toServingsSql(servings, aliases) {
+  const next = new Map();
+  const servingRows = servings.map((s) => {
+    const id = foodId(s.source, s.code);
+    const position = next.get(id) ?? 0;
+    next.set(id, position + 1);
+    return [id, position, s.label, s.amount, s.reference];
+  });
   return [
-    HEADER + insert(
-      'food_servings',
-      'food_id, label, amount, source',
-      servings.map((s) => [foodId(s.source, s.code), s.label, s.amount, s.reference]),
-    ),
+    HEADER + insert('food_servings', 'food_id, position, label, amount, source', servingRows),
     insert('food_aliases', 'food_id, alias', aliases.flatMap((a) => a.aliases.map((alias) => [foodId(a.source, a.code), alias]))),
   ].join('\n');
 }

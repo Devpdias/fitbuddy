@@ -485,7 +485,6 @@
   { "source": "taco", "code": "485", "label": "1 unidade", "amount": 10, "reference": "IBGE, POF 2008-2009, p. 364" },
   { "source": "taco", "code": "488", "label": "1 unidade média", "amount": 45, "reference": "IBGE, POF 2008-2009, p. 362" },
   { "source": "taco", "code": "488", "label": "1 fatia média", "amount": 10, "reference": "IBGE, POF 2008-2009, p. 362" },
-  { "source": "taco", "code": "489", "label": "1 unidade média", "amount": 45, "reference": "IBGE, POF 2008-2009, p. 361" },
   { "source": "taco", "code": "490", "label": "1 unidade média", "amount": 50, "reference": "IBGE, POF 2008-2009, p. 362" },
   { "source": "taco", "code": "491", "label": "1 colher de sopa", "amount": 16, "reference": "IBGE, POF 2008-2009, p. 181" },
   { "source": "taco", "code": "491", "label": "1 colher de sobremesa", "amount": 11, "reference": "IBGE, POF 2008-2009, p. 181" },

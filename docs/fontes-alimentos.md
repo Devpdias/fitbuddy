@@ -51,18 +51,20 @@ Cobre três dos quatro itens que a TACO está reavaliando:
 
 - Endereço: <https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf>
 - Conferida em 31/12/2026.
-- Ficam em `scripts/taco/servings.json`: 598 medidas de 296 alimentos. Os outros ficam só em gramas.
+- Ficam em `scripts/taco/servings.json`: 597 medidas de 295 alimentos, da mais usual para a menos usual. Os outros ficam só em gramas.
 - Em "IBGE, POF 2008-2009, p. N", N é a página do arquivo PDF (1 a 545), a que se digita no leitor, e não o número impresso na folha.
 
 ### Regras
 
 - Toda quantidade está em uma linha do IBGE para o mesmo alimento, com preparo compatível: cozido com cozido, cru com cru. Nada foi estimado.
-- Cada linha do IBGE cita a referência de onde veio o peso. Quando a referência é outro alimento, a medida não entra. Exemplos: o cará usa o peso do aipim, e o bolo de coco, o do bolo branco. O mesmo vale para item cru com peso do cozido. A exceção é o ovo cru, que usa a unidade do cozido.
+- Cada linha do IBGE cita a referência de onde veio o peso. Quando ela é claramente outro alimento, a medida não entra: o cará usa o peso do aipim, e o bolo de coco, o do bolo branco. Item cru com peso do cozido também não entra, como o ovo cru.
 - Colheres, conchas e escumadeiras são cheias, como no IBGE. Quando a referência é rasa, o rótulo diz.
 - "Colher de servir" é a "colher de arroz/servir" do IBGE. O "copo" é o copo médio, de 240 ml.
 - **Bebidas:** o IBGE dá a quantidade em gramas com o mesmo número dos mililitros (240 ml = 240 g). Usamos o número da tabela, sem corrigir pela densidade.
 
 ### Aproximações do próprio IBGE
+
+Às vezes o IBGE usa o peso de um alimento ou preparo parecido. Por isso as medidas são aproximadas. Os casos que aceitamos:
 
 - **Feijões:** a linha vale para "preto, mulatinho, roxo, rosinha, etc.", com o peso do feijão branco cozido.
 - **Cortes bovinos:** bife e pedaço têm o mesmo peso em todos os cortes.

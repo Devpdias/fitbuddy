@@ -188,11 +188,20 @@ test('aliases.json: alimento do catálogo, uma entrada por alimento e nomes sem 
   }
 });
 
-test('toServingsSql: medidas e outros nomes ligados ao id do alimento', () => {
+test('toServingsSql: medidas na ordem do arquivo, contada por alimento, e outros nomes ligados ao id', () => {
+  const reference = 'IBGE, POF 2008-2009, p. 36';
   const sql = toServingsSql(
-    [{ source: 'taco', code: '1', label: '1 copo d\'água', amount: 22.5, reference: 'IBGE, POF 2008-2009, p. 36' }],
+    [
+      { source: 'taco', code: '1', label: '1 concha', amount: 140, reference },
+      { source: 'taco', code: '1', label: '1 copo d\'água', amount: 22.5, reference },
+      { source: 'usda', code: '1', label: '1 fatia', amount: 30, reference },
+    ],
     [{ source: 'usda', code: '2', aliases: ['um', 'dois'] }],
   );
-  assert.ok(sql.includes(`  ('${foodId('taco', '1')}', '1 copo d''água', 22.5, 'IBGE, POF 2008-2009, p. 36');\n`));
+  assert.ok(sql.includes([
+    `  ('${foodId('taco', '1')}', 0, '1 concha', 140, '${reference}')`,
+    `  ('${foodId('taco', '1')}', 1, '1 copo d''água', 22.5, '${reference}')`,
+    `  ('${foodId('usda', '1')}', 0, '1 fatia', 30, '${reference}');\n`,
+  ].join(',\n')));
   assert.ok(sql.includes(`  ('${foodId('usda', '2')}', 'um'),\n  ('${foodId('usda', '2')}', 'dois');\n`));
 });

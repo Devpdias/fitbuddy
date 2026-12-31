@@ -102,8 +102,9 @@ select is((select array_agg(distinct f.source_code::int) from search_foods('fil�
   array[357, 358], 'file mignon encontra a grafia da TACO');
 select ok('410' = any (array(select f.source_code from search_foods('peito de frango') s join foods f using (id))),
   'peito de frango encontra o codigo 410');
-select ok((select s.servings @> '[{"label": "1 concha média", "amount": 140}]' from search_foods('feijão carioca cozido', 1) s),
-  'feijao vem com a medida da concha');
+select is((select servings from search_foods('feijão carioca cozido', 1)),
+  '[{"label": "1 concha média", "amount": 140}, {"label": "1 colher de servir", "amount": 35}, {"label": "1 colher de sopa", "amount": 17}]'::jsonb,
+  'medidas na ordem de uso, e nao da quantidade');
 select is(pg_temp.found('zimbro frango grelhado'), array['Frango, zimbro, sem pele'], 'palavras em qualquer ordem, no nome e no preparo');
 select is(pg_temp.found('frango zimbro cozido'), '{}', 'todas as palavras precisam aparecer');
 select is(pg_temp.found('zurrapa sertao'), array['Quixaba, aguardente'], 'busca por outro nome');

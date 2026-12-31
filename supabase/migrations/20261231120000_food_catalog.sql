@@ -45,6 +45,7 @@ create table public.food_servings (
   food_id uuid not null references public.foods (id) on delete cascade,
   label text not null check (btrim(label) <> ''),
   amount numeric(6, 1) not null check (amount > 0),
+  position smallint not null default 0 check (position >= 0), -- da mais usual para a menos usual
   source text not null,
   unique (food_id, label)
 );
@@ -109,7 +110,7 @@ begin
   return query
   select f.id, f.name, f.preparation, f.base_unit, f.kcal, f.protein_g, f.carbs_g, f.fat_g, f.source,
     coalesce((
-      select jsonb_agg(jsonb_build_object('label', s.label, 'amount', s.amount) order by s.amount, s.label)
+      select jsonb_agg(jsonb_build_object('label', s.label, 'amount', s.amount) order by s.position, s.label)
       from public.food_servings s where s.food_id = f.id
     ), '[]'::jsonb)
   from public.foods f
