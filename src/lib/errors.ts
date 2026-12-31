@@ -11,6 +11,8 @@ const MESSAGES = {
   birth_date: 'O FitBuddy é para quem tem 13 anos ou mais. Confira sua data de nascimento.',
   teen_notice: 'Falta aceitar o aviso para menores de 18 anos. Volte ao primeiro passo.',
   mascot_locked: 'Esse buddy ainda está dormindo. Escolha outro por enquanto.',
+  invalid_food: 'Confira a porção e os valores. Algum número está fora do esperado.',
+  food_not_found: 'Não encontrei esse alimento. Busque de novo.',
   invalid_data: 'Algum dado não foi aceito. Confira e tente de novo.',
   unknown: 'Algo não saiu como esperado. Tente de novo daqui a pouco.',
 } as const;
@@ -51,6 +53,8 @@ const BY_MESSAGE: Record<string, AppErrorCode> = {
   birth_date_out_of_range: 'birth_date',
   teen_notice_required: 'teen_notice',
   mascot_locked: 'mascot_locked',
+  invalid_food: 'invalid_food',
+  food_not_found: 'food_not_found',
 };
 
 export function toAppError(error: unknown): AppError {

@@ -80,7 +80,7 @@ A pessoa registra a refeição pela busca ou por uma foto, que a IA analisa e el
 
 **2B. Diário**
 
-- [ ] Base TACO importada e conferida
+- [x] Base TACO importada e conferida
 - [ ] Busca com preparo e medidas caseiras
 - [ ] Alimento próprio
 - [ ] Registrar, editar, trocar e excluir nas 4 refeições
