@@ -1,0 +1,186 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+select plan(84);
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'beto@teste.local', '{"display_name":"Beto"}');
+
+-- Nomes com "zimbro" e "quixaba" não existem no catálogo real: as contagens valem com ele carregado.
+insert into foods (id, name, preparation, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code, archived_at) values
+  ('00000000-0000-0000-0001-000000000001', 'Pão, trigo, francês', null, 'g', 299.8, 7.95, 58.65, 3.1, 'taco', 'teste-1', null),
+  ('00000000-0000-0000-0001-000000000002', 'Frango, zimbro, sem pele', 'grelhado', 'g', 159.2, 32.03, 0, 2.48, 'taco', 'teste-2', null),
+  ('00000000-0000-0000-0001-000000000003', 'Quixaba, aguardente', null, 'g', 215.7, null, null, null, 'usda', 'teste-3', null),
+  ('00000000-0000-0000-0001-000000000004', 'Quixaba arquivada', null, 'g', 10, 0, 0, 0, 'taco', 'teste-4', now()),
+  ('00000000-0000-0000-0001-000000000005', 'Zimbro abacate amora', null, 'g', 10, 0, 0, 0, 'taco', 'teste-5', null),
+  ('00000000-0000-0000-0001-000000000006', 'Zimbro puro', null, 'g', 10, 0, 0, 0, 'taco', 'teste-6', null),
+  ('00000000-0000-0000-0001-000000000007', 'Doce xy zimbro', null, 'g', 10, 0, 0, 0, 'taco', 'teste-7', null),
+  ('00000000-0000-0000-0001-000000000008', 'Doce ab zimbro', null, 'g', 10, 0, 0, 0, 'taco', 'teste-8', null),
+  ('00000000-0000-0000-0001-000000000009', 'Da do quixaba', null, 'g', 10, 0, 0, 0, 'taco', 'teste-9', null);
+insert into foods (name, base_unit, kcal, source, source_code)
+  select 'Quixabinha ' || n, 'g', 10, 'taco', 'teste-lote-' || n from generate_series(1, 60) n;
+insert into food_aliases (food_id, alias) values
+  ('00000000-0000-0000-0001-000000000003', 'Zurrapa Sertão'), ('00000000-0000-0000-0001-000000000003', 'Zurrapinha');
+insert into food_servings (food_id, label, amount, source) values
+  ('00000000-0000-0000-0001-000000000002', 'filé médio', 150, 'teste'),
+  ('00000000-0000-0000-0001-000000000002', 'fatia', 40.5, 'teste');
+
+-- Regras das tabelas
+select is(private.normalize_text('  PÃO, de-Açúcar 10%_(ü)  '), 'pao de acucar 10 u', 'normaliza acento, caixa e pontuacao');
+select is(private.normalize_text(U&'Pa\0303o'), 'pao', 'normaliza acento decomposto');
+select throws_ok($$insert into foods (name, base_unit, source, source_code) values ('Repetido', 'g', 'taco', 'teste-1')$$,
+  '23505', null, 'codigo unico por fonte');
+select throws_ok($$insert into foods (name, base_unit, source) values ('Sem dono', 'g', 'user')$$,
+  '23514', null, 'alimento proprio exige dono');
+select throws_ok($$insert into foods (name, base_unit, source, owner_id)
+  values ('Com dono', 'g', 'taco', '00000000-0000-0000-0000-00000000000a')$$, '23514', null, 'catalogo nao tem dono');
+select throws_ok($$insert into food_servings (food_id, label, amount, source)
+  values ('00000000-0000-0000-0001-000000000001', 'unidade', 0, 'teste')$$, '23514', null, 'medida precisa ser positiva');
+select throws_ok($$insert into food_servings (food_id, label, amount, source)
+  values ('00000000-0000-0000-0001-000000000002', 'fatia', 30, 'teste')$$, '23505', null, 'medida nao se repete no alimento');
+
+create function pg_temp.found(p_query text) returns text[] language sql as $$
+  select array(select name from public.search_foods(p_query))
+$$;
+create function pg_temp.save(
+  p_amount numeric, p_kcal numeric, p_protein numeric default null, p_unit text default 'g', p_name text default 'Quixaba da Ana',
+  p_id uuid default '00000000-0000-0000-0002-000000000002'
+) returns void language sql as $$
+  select public.save_food(p_id, p_name, p_amount, p_unit, p_kcal, p_protein)
+$$;
+grant execute on function pg_temp.found, pg_temp.save to authenticated;
+
+-- Ana: busca
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+
+select is((select name from search_foods('pao frances') limit 1), 'Pão, trigo, francês', 'busca sem acento');
+select is((select name from search_foods('PÃO FRANCÊS') limit 1), 'Pão, trigo, francês', 'busca com maiusculas e acento');
+select ok('Pão, trigo, francês' = any (array(select name from search_foods('PÃO', 50))), 'busca por uma palavra');
+select is(pg_temp.found('zimbro frango grelhado'), array['Frango, zimbro, sem pele'], 'palavras em qualquer ordem, no nome e no preparo');
+select is(pg_temp.found('frango zimbro cozido'), '{}', 'todas as palavras precisam aparecer');
+select is(pg_temp.found('zurrapa sertao'), array['Quixaba, aguardente'], 'busca por outro nome');
+select is(pg_temp.found('zurrapinha quixaba'), array['Quixaba, aguardente'], 'junta outro nome e nome');
+select is(pg_temp.found('frango de zimbro com pele e grelhado'), array['Frango, zimbro, sem pele'], 'ignora de, com e e');
+select is(pg_temp.found('frango da zimbro do grelhado'), array['Frango, zimbro, sem pele'], 'ignora da e do');
+select is(pg_temp.found('de com zimbrada'), '{}', 'palavra que falta continua contando');
+select is((select name from search_foods('da do') limit 1), 'Da do quixaba', 'busca so com palavras ignoradas');
+select is((select count(*)::int from search_foods('%%')), 0, 'curinga nao lista tudo');
+select is((select count(*)::int from search_foods('__')), 0, 'sublinhado nao lista tudo');
+select is((select count(*)::int from search_foods('\%')), 0, 'barra nao lista tudo');
+select is(pg_temp.found('zim%puro'), array['Zimbro puro'], 'curinga no meio so separa palavras');
+select is(pg_temp.found('q'), '{}', 'uma letra nao busca');
+select is(pg_temp.found(' q. '), '{}', 'pontuacao nao conta como letra');
+select is(pg_temp.found(''), '{}', 'busca vazia nao lista nada');
+select is(pg_temp.found(null), '{}', 'busca nula nao lista nada');
+select ok(cardinality(pg_temp.found('qu')) > 0, 'duas letras ja buscam');
+select is(pg_temp.found('zimbro'),
+  array['Zimbro puro', 'Zimbro abacate amora', 'Doce ab zimbro', 'Doce xy zimbro', 'Frango, zimbro, sem pele'],
+  'ordem: comeco do nome, semelhanca, nome');
+select is((select count(*)::int from search_foods('quixabinha')), 30, 'limite padrao');
+select is((select count(*)::int from search_foods('quixabinha', 500)), 50, 'limite maximo');
+select is((select count(*)::int from search_foods('quixabinha', 0)), 1, 'limite minimo');
+select is(pg_temp.found('quixaba arquivada'), '{}', 'item arquivado do catalogo nao aparece');
+select results_eq($$select id, name, preparation, base_unit, kcal, protein_g, carbs_g, fat_g, source, servings
+  from search_foods('frango zimbro')$$,
+  $$values ('00000000-0000-0000-0001-000000000002'::uuid, 'Frango, zimbro, sem pele', 'grelhado', 'g',
+    159.2, 32.03, 0::numeric, 2.48, 'taco',
+    '[{"label":"fatia","amount":40.5},{"label":"filé médio","amount":150}]'::jsonb)$$, 'devolve nutrientes e medidas');
+select results_eq($$select protein_g, carbs_g, fat_g, servings from search_foods('quixaba aguardente')$$,
+  $$values (null::numeric, null::numeric, null::numeric, '[]'::jsonb)$$, 'dado ausente fica nulo e sem medidas vem lista vazia');
+
+-- Ana: alimento próprio
+select lives_ok($$select save_food('00000000-0000-0000-0002-000000000001', '  Granola da Ana ', 30, 'g', 150)$$, 'cria alimento proprio');
+select results_eq($$select kcal, protein_g from foods where name = 'Granola da Ana'$$,
+  $$values (500.0, null::numeric)$$, 'porcao vira 100 g e macro vazio fica nulo');
+select is((select num_nonnulls(carbs_g, fat_g) from foods where name = 'Granola da Ana'), 0, 'os outros macros vazios tambem');
+select is(pg_temp.found('granola ana'), array['Granola da Ana'], 'ana acha o proprio alimento');
+select lives_ok($$select save_food('00000000-0000-0000-0002-000000000001', 'Quixaba caseira', 50, 'ml', 40, 1, 2.5, 0)$$, 'edita com o mesmo id');
+select lives_ok($$select save_food('00000000-0000-0000-0002-000000000001', 'Quixaba caseira', 50, 'ml', 40, 1, 2.5, 0)$$, 'repetir e seguro');
+select results_eq($$select name, base_unit, kcal, protein_g, carbs_g, fat_g, source, owner_id from foods
+  where id = '00000000-0000-0000-0002-000000000001'$$,
+  $$values ('Quixaba caseira', 'ml', 80.0, 2.00, 5.00, 0.00, 'user', '00000000-0000-0000-0000-00000000000a'::uuid)$$, 'edicao gravada');
+select is(pg_temp.found('granola ana'), '{}', 'nome antigo sai da busca');
+select is(pg_temp.found('quixaba caseira'), array['Quixaba caseira'], 'nome novo entra na busca');
+
+select throws_ok('select pg_temp.save(0, 10)', '22023', 'invalid_food', 'recusa porcao zero');
+select throws_ok('select pg_temp.save(-1, 10)', '22023', 'invalid_food', 'recusa porcao negativa');
+select throws_ok('select pg_temp.save(5000.1, 10)', '22023', 'invalid_food', 'recusa porcao acima de 5000');
+select throws_ok('select pg_temp.save(null, 10)', '22023', 'invalid_food', 'porcao e obrigatoria');
+select throws_ok('select pg_temp.save(100, null)', '22023', 'invalid_food', 'calorias sao obrigatorias');
+select throws_ok('select pg_temp.save(100, -1)', '22023', 'invalid_food', 'recusa calorias negativas');
+select throws_ok('select pg_temp.save(100, 900.1)', '22023', 'invalid_food', 'recusa mais de 900 kcal por 100');
+select throws_ok('select pg_temp.save(10, 100)', '22023', 'invalid_food', 'o limite vale depois de converter');
+select throws_ok($$select pg_temp.save(100, 'NaN')$$, '22023', 'invalid_food', 'recusa o que nao e numero');
+select throws_ok('select pg_temp.save(100, 10, 100.1)', '22023', 'invalid_food', 'recusa macro acima de 100 em g');
+select throws_ok('select pg_temp.save(100, 10, -0.1)', '22023', 'invalid_food', 'recusa macro negativo');
+select throws_ok($$select pg_temp.save(100, 10, 150.1, 'ml')$$, '22023', 'invalid_food', 'recusa macro acima de 150 em ml');
+select throws_ok($$select save_food('00000000-0000-0000-0002-000000000002', 'Quixaba', 100, 'g', 10, 1, 101, 1)$$,
+  '22023', 'invalid_food', 'o limite vale para carboidrato');
+select throws_ok($$select save_food('00000000-0000-0000-0002-000000000002', 'Quixaba', 100, 'g', 10, 1, 1, 101)$$,
+  '22023', 'invalid_food', 'o limite vale para gordura');
+select throws_ok($$select pg_temp.save(100, 10, 1, 'kg')$$, '22023', 'invalid_food', 'recusa outra unidade');
+select throws_ok($$select pg_temp.save(100, 10, 1, 'g', '  ')$$, '22023', 'invalid_food', 'recusa nome vazio');
+select is((select count(*)::int from foods where id = '00000000-0000-0000-0002-000000000002'), 0, 'recusa nao grava nada');
+select lives_ok('select pg_temp.save(5000, 45000, 5000)', 'aceita os limites em g');
+select lives_ok($$select pg_temp.save(100, 0, 150, 'ml')$$, 'aceita os limites em ml');
+
+select throws_ok($$select pg_temp.save(100, 10, p_id => '00000000-0000-0000-0001-000000000001')$$,
+  '22023', 'food_not_found', 'nao edita o catalogo');
+select throws_ok($$select archive_food('00000000-0000-0000-0001-000000000001')$$, '22023', 'food_not_found', 'nao arquiva o catalogo');
+
+-- Escrita direta
+select throws_ok($$insert into foods (name, base_unit, source, owner_id)
+  values ('Direto', 'g', 'user', '00000000-0000-0000-0000-00000000000a')$$, '42501', null, 'app nao cria alimento direto');
+select throws_ok($$update foods set kcal = 1$$, '42501', null, 'app nao edita alimento direto');
+select throws_ok($$delete from foods$$, '42501', null, 'app nao apaga alimento direto');
+select throws_ok($$insert into food_aliases values ('00000000-0000-0000-0002-000000000001', 'x')$$,
+  '42501', null, 'app nao grava outros nomes');
+select throws_ok($$insert into food_servings (food_id, label, amount, source)
+  values ('00000000-0000-0000-0002-000000000001', 'x', 1, 'x')$$, '42501', null, 'app nao grava medidas');
+select throws_ok($$select search_text from foods$$, '42501', null, 'app nao le o texto de busca');
+
+-- Beto. As tabelas filhas seguem o alimento.
+reset role;
+insert into food_aliases values ('00000000-0000-0000-0002-000000000001', 'segredo');
+insert into food_servings (food_id, label, amount, source) values ('00000000-0000-0000-0002-000000000001', 'segredo', 1, 'teste');
+set local role authenticated;
+select is((select count(*)::int from food_aliases where alias = 'segredo')
+  + (select count(*)::int from food_servings where label = 'segredo'), 2, 'ana le medidas e nomes do proprio alimento');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select is((select count(*)::int from foods where owner_id is not null)
+  + (select count(*)::int from food_aliases where alias = 'segredo')
+  + (select count(*)::int from food_servings where label = 'segredo'), 0, 'beto nao le nada do alimento da ana');
+select is(pg_temp.found('quixaba caseira'), '{}', 'beto nao acha o alimento da ana');
+select throws_ok($$select pg_temp.save(100, 10, p_id => '00000000-0000-0000-0002-000000000001')$$,
+  '22023', 'food_not_found', 'beto nao edita o alimento da ana');
+select throws_ok($$select archive_food('00000000-0000-0000-0002-000000000001')$$, '22023', 'food_not_found', 'beto nao arquiva o alimento da ana');
+
+-- Ana arquiva
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select lives_ok($$select archive_food('00000000-0000-0000-0002-000000000001')$$, 'ana arquiva o proprio alimento');
+select is(pg_temp.found('quixaba caseira'), '{}', 'arquivado sai da busca');
+select throws_ok($$select pg_temp.save(100, 10, p_id => '00000000-0000-0000-0002-000000000001')$$,
+  '22023', 'food_not_found', 'nao edita alimento arquivado');
+
+-- Outros nomes trocados e apagados depois da carga
+reset role;
+update food_aliases set food_id = '00000000-0000-0000-0001-000000000006' where alias = 'Zurrapinha';
+delete from food_aliases where alias = 'Zurrapa Sertão';
+update foods set preparation = 'moido' where id = '00000000-0000-0000-0001-000000000006';
+select ok((select bool_and(f.search_text like '%da%' and f.search_text like '%do%')
+  from search_foods('da do', 50) s join foods f using (id)), 'so palavras ignoradas: todas contam');
+set local role authenticated;
+select is(pg_temp.found('zurrapinha'), array['Zimbro puro'], 'outro nome passa para o novo alimento');
+select is(pg_temp.found('zurrapa'), '{}', 'outro nome apagado sai da busca');
+select is(pg_temp.found('puro moido zurrapinha'), array['Zimbro puro'], 'preparo novo entra sem perder o outro nome');
+
+-- Visitante
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select throws_ok('select id from foods', '42501', null, 'visitante nao le alimentos');
+select throws_ok($$select search_foods('pao')$$, '42501', null, 'visitante nao busca');
+
+select * from finish();
+rollback;
