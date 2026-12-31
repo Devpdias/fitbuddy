@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(123);
+select plan(128);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana"}'),
@@ -16,14 +16,15 @@ select results_eq($$select source_code from foods
   where source <> 'user' and num_nulls(kcal, protein_g, carbs_g, fat_g) > 0$$,
   $$values ('472')$$, 'so a aguardente tem dado ausente');
 select results_eq($$select source_code::int, name, preparation, kcal, protein_g, carbs_g, fat_g from foods
-  where source = 'taco' and source_code in ('1', '53', '182', '260', '410', '472') order by 1$$,
+  where source = 'taco' and source_code in ('1', '53', '182', '260', '410', '472', '540') order by 1$$,
   $$values
     (1, 'Arroz, integral', 'cozido', 123.5, 2.59, 25.81, 1.00),
     (53, 'Pão, trigo, francês', null, 299.8, 7.95, 58.65, 3.10),
     (182, 'Banana, prata', 'crua', 98.2, 1.27, 25.96, 0.07),
     (260, 'Azeite, de oliva, extra virgem', null, 884.0, 0, 0, 100),
     (410, 'Frango, peito, sem pele', 'grelhado', 159.2, 32.03, 0, 2.48),
-    (472, 'Cana, aguardente', null, 215.7, null, null, null)$$, 'valores da TACO');
+    (472, 'Cana, aguardente', null, 215.7, null, null, null),
+    (540, 'Feijoada', null, 116.9, 8.67, 11.64, 6.48)$$, 'valores da TACO');
 select results_eq($$select source_code, name, category, kcal, protein_g, carbs_g, fat_g from foods
   where source = 'usda' order by 1$$,
   $$values
@@ -200,9 +201,13 @@ select throws_ok($$select save_food('00000000-0000-0000-0002-000000000002', 'Qui
   '22023', 'invalid_food', 'o limite vale para gordura');
 select throws_ok($$select pg_temp.save(100, 10, 1, 'kg')$$, '22023', 'invalid_food', 'recusa outra unidade');
 select throws_ok($$select pg_temp.save(100, 10, 1, 'g', '  ')$$, '22023', 'invalid_food', 'recusa nome vazio');
+select throws_ok($$select pg_temp.save(100, 10, 1, 'g', '!!!')$$, '22023', 'invalid_food', 'recusa nome so com pontuacao');
+select throws_ok($$select pg_temp.save(100, 10, 1, 'g', E'\t\n')$$, '22023', 'invalid_food', 'recusa nome so com tab e quebra de linha');
+select throws_ok($$select pg_temp.save(100, 10, 1, 'g', repeat('a', 121))$$, '22023', 'invalid_food', 'recusa nome com mais de 120 caracteres');
 select is((select count(*)::int from foods where id = '00000000-0000-0000-0002-000000000002'), 0, 'recusa nao grava nada');
 select lives_ok('select pg_temp.save(5000, 45000, 5000)', 'aceita os limites em g');
 select lives_ok($$select pg_temp.save(100, 0, 150, 'ml')$$, 'aceita os limites em ml');
+select lives_ok($$select pg_temp.save(100, 10, 1, 'g', repeat('a', 120), '00000000-0000-0000-0002-000000000003')$$, 'aceita nome de 120 caracteres');
 select lives_ok($$select pg_temp.save(100, 10, 1, 'g', 'Licor de quixaba', '00000000-0000-0000-0002-000000000003')$$, 'cria outro alimento proprio');
 select is(pg_temp.found('quixaba'),
   array['Quixaba da Ana', 'Quixaba caseira', 'Licor de quixaba', 'Quixaba, aguardente', 'Da do quixaba'],
@@ -243,6 +248,7 @@ select throws_ok($$select archive_food('00000000-0000-0000-0002-000000000001')$$
 -- Ana arquiva
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 select lives_ok($$select archive_food('00000000-0000-0000-0002-000000000001')$$, 'ana arquiva o proprio alimento');
+select lives_ok($$select archive_food('00000000-0000-0000-0002-000000000001')$$, 'arquivar de novo e seguro');
 select is(pg_temp.found('quixaba caseira'), '{}', 'arquivado sai da busca');
 select throws_ok($$select pg_temp.save(100, 10, p_id => '00000000-0000-0000-0002-000000000001')$$,
   '22023', 'food_not_found', 'nao edita alimento arquivado');

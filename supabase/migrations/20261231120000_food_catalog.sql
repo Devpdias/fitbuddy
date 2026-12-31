@@ -148,7 +148,8 @@ declare
   v_fat numeric;
 begin
   if num_nulls(p_id, v_name, p_serving_amount, v_max_macro, p_kcal) > 0
-    or char_length(v_name) not between 1 and 120
+    or char_length(v_name) > 120
+    or private.normalize_text(v_name) = '' -- sem letra nem número, a busca nunca acharia
     or p_serving_amount <= 0 or p_serving_amount > 5000
   then
     raise exception 'invalid_food' using errcode = '22023';
