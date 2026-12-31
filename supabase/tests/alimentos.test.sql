@@ -1,11 +1,35 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(84);
+select plan(90);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana"}'),
   ('00000000-0000-0000-0000-00000000000b', 'beto@teste.local', '{"display_name":"Beto"}');
+
+-- Catálogo importado, antes dos itens de teste
+select results_eq($$select source, count(*)::int from foods where source <> 'user' group by source order by source$$,
+  $$values ('taco', 593), ('usda', 3)$$, 'catalogo completo');
+select is((select count(*)::int from foods where source = 'taco' and source_code in ('450', '457', '458', '591')), 0,
+  'itens em reavaliacao ficam de fora');
+select results_eq($$select source_code from foods
+  where source <> 'user' and num_nulls(kcal, protein_g, carbs_g, fat_g) > 0$$,
+  $$values ('472')$$, 'so a aguardente tem dado ausente');
+select results_eq($$select source_code::int, name, preparation, kcal, protein_g, carbs_g, fat_g from foods
+  where source = 'taco' and source_code in ('1', '53', '182', '260', '410', '472') order by 1$$,
+  $$values
+    (1, 'Arroz, integral', 'cozido', 123.5, 2.59, 25.81, 1.00),
+    (53, 'Pão, trigo, francês', null, 299.8, 7.95, 58.65, 3.10),
+    (182, 'Banana, prata', 'crua', 98.2, 1.27, 25.96, 0.07),
+    (260, 'Azeite, de oliva, extra virgem', null, 884.0, 0, 0, 100),
+    (410, 'Frango, peito, sem pele', 'grelhado', 159.2, 32.03, 0, 2.48),
+    (472, 'Cana, aguardente', null, 215.7, null, null, null)$$, 'valores da TACO');
+select results_eq($$select source_code, name, category, kcal, protein_g, carbs_g, fat_g from foods
+  where source = 'usda' order by 1$$,
+  $$values
+    ('171285', 'Iogurte, de frutas, com baixo teor de gordura', 'Leite e derivados', 102.0, 4.37, 19.00, 1.08),
+    ('172217', 'Leite, de vaca, integral', 'Leite e derivados', 61.0, 3.15, 4.78, 3.27),
+    ('173432', 'Leite, de vaca, desnatado', 'Leite e derivados', 35.0, 3.37, 4.86, 0.18)$$, 'valores do USDA');
 
 -- Nomes com "zimbro" e "quixaba" não existem no catálogo real: as contagens valem com ele carregado.
 insert into foods (id, name, preparation, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code, archived_at) values
@@ -58,6 +82,8 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","r
 select is((select name from search_foods('pao frances') limit 1), 'Pão, trigo, francês', 'busca sem acento');
 select is((select name from search_foods('PÃO FRANCÊS') limit 1), 'Pão, trigo, francês', 'busca com maiusculas e acento');
 select ok('Pão, trigo, francês' = any (array(select name from search_foods('PÃO', 50))), 'busca por uma palavra');
+select results_eq($$select f.source_code, s.kcal from search_foods('leite integral', 1) s join foods f using (id)$$,
+  $$values ('172217', 61.0)$$, 'leite integral traz primeiro o item do USDA');
 select is(pg_temp.found('zimbro frango grelhado'), array['Frango, zimbro, sem pele'], 'palavras em qualquer ordem, no nome e no preparo');
 select is(pg_temp.found('frango zimbro cozido'), '{}', 'todas as palavras precisam aparecer');
 select is(pg_temp.found('zurrapa sertao'), array['Quixaba, aguardente'], 'busca por outro nome');

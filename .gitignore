@@ -20,3 +20,6 @@ coverage/
 *.mobileprovision
 supabase/.temp/
 supabase/.branches/
+
+# planilha oficial da TACO, baixada à parte
+scripts/taco/*.xlsx

@@ -1,0 +1,32 @@
+[
+  {
+    "fdcId": 172217,
+    "replaces": "458",
+    "name": "Leite, de vaca, integral",
+    "originalDescription": "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
+    "kcal": 61,
+    "proteinG": 3.15,
+    "carbsG": 4.78,
+    "fatG": 3.27
+  },
+  {
+    "fdcId": 173432,
+    "replaces": "457",
+    "name": "Leite, de vaca, desnatado",
+    "originalDescription": "Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)",
+    "kcal": 35,
+    "proteinG": 3.37,
+    "carbsG": 4.86,
+    "fatG": 0.18
+  },
+  {
+    "fdcId": 171285,
+    "replaces": "450",
+    "name": "Iogurte, de frutas, com baixo teor de gordura",
+    "originalDescription": "Yogurt, fruit, low fat, 10 grams protein per 8 ounce",
+    "kcal": 102,
+    "proteinG": 4.37,
+    "carbsG": 19,
+    "fatG": 1.08
+  }
+]
