@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { strToU8, zipSync } from 'fflate';
-import { buildCatalog, checkFoods, foodId, readTaco, toSql } from './import.mjs';
+import { ALIASES, buildCatalog, checkFoods, foodId, readTaco, SERVINGS, toServingsSql, toSql } from './import.mjs';
 import { parseFoods, parseValue, round, splitPreparation } from './parse.mjs';
 import { readRows } from './read-xlsx.mjs';
 
@@ -148,4 +148,51 @@ test('toSql: aspas escapadas e ausente vira null', () => {
   const sql = toSql(buildCatalog(sampleFoods()));
   assert.match(sql, new RegExp(`\\('${foodId('taco', '472')}', 'Item d''água 472', null, 'Grupo', 'g', 1, null, null, null, 'taco', '472'\\),`));
   assert.match(sql, /'usda', '171285'\);\n$/);
+});
+
+const catalogKeys = new Set(buildCatalog(sampleFoods()).map((f) => `${f.source}:${f.code}`));
+
+test('servings.json: alimento do catálogo, quantidade válida, referência e rótulo sem repetição', () => {
+  const labels = new Set();
+  for (const serving of SERVINGS) {
+    const { source, code, label, amount, reference } = serving;
+    const text = JSON.stringify(serving);
+    assert.ok(catalogKeys.has(`${source}:${code}`), text);
+    assert.match(label, /^(1|1\/2) \p{L}/u, text);
+    assert.ok(amount >= 1 && amount <= 1000, text);
+    assert.equal(amount, round(amount, 1), `o banco guarda uma casa: ${text}`);
+    const page = reference.match(/^IBGE, POF 2008-2009, p\. (\d+)$/)?.[1];
+    assert.ok(page >= 1 && page <= 545, text);
+    const key = `${source}:${code}:${label}`;
+    assert.ok(!labels.has(key), `repetido: ${text}`);
+    labels.add(key);
+  }
+});
+
+test('servings.json: pelo menos 80 alimentos, com até quatro medidas cada', () => {
+  const counts = new Map();
+  for (const { source, code } of SERVINGS) counts.set(`${source}:${code}`, (counts.get(`${source}:${code}`) ?? 0) + 1);
+  assert.ok(counts.size >= 80, String(counts.size));
+  assert.deepEqual([...counts].filter(([, count]) => count > 4), []);
+});
+
+test('aliases.json: alimento do catálogo, uma entrada por alimento e nomes sem repetição', () => {
+  const foods = new Set();
+  for (const { source, code, aliases } of ALIASES) {
+    const key = `${source}:${code}`;
+    assert.ok(catalogKeys.has(key), key);
+    assert.ok(!foods.has(key), `repetido: ${key}`);
+    foods.add(key);
+    assert.ok(aliases.length > 0 && aliases.every((alias) => alias.trim() === alias && alias !== ''), key);
+    assert.equal(new Set(aliases).size, aliases.length, key);
+  }
+});
+
+test('toServingsSql: medidas e outros nomes ligados ao id do alimento', () => {
+  const sql = toServingsSql(
+    [{ source: 'taco', code: '1', label: '1 copo d\'água', amount: 22.5, reference: 'IBGE, POF 2008-2009, p. 36' }],
+    [{ source: 'usda', code: '2', aliases: ['um', 'dois'] }],
+  );
+  assert.ok(sql.includes(`  ('${foodId('taco', '1')}', '1 copo d''água', 22.5, 'IBGE, POF 2008-2009, p. 36');\n`));
+  assert.ok(sql.includes(`  ('${foodId('usda', '2')}', 'um'),\n  ('${foodId('usda', '2')}', 'dois');\n`));
 });

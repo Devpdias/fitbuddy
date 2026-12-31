@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(90);
+select plan(98);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana"}'),
@@ -32,6 +32,16 @@ select results_eq($$select source_code, name, category, kcal, protein_g, carbs_g
     ('173432', 'Leite, de vaca, desnatado', 'Leite e derivados', 35.0, 3.37, 4.86, 0.18)$$, 'valores do USDA');
 
 -- Nomes com "zimbro" e "quixaba" não existem no catálogo real: as contagens valem com ele carregado.
+-- Medidas caseiras e outros nomes importados
+select cmp_ok((select count(distinct food_id)::int from food_servings), '>=', 80, 'pelo menos 80 alimentos com medida');
+select is((select count(*)::int from food_servings where source !~ '^IBGE, POF 2008-2009, p\. \d+$'), 0, 'toda medida cita a pagina do IBGE');
+select is((select array_agg(a.alias) from food_aliases a join foods f on f.id = a.food_id
+  where not exists (
+    select 1 from regexp_split_to_table(private.normalize_text(a.alias), ' ') w
+    where w not in ('de', 'da', 'do', 'com', 'e')
+      and strpos(concat_ws('|', private.normalize_text(f.name), private.normalize_text(f.preparation)), w) = 0
+  )), null, 'nenhum outro nome repete o que o nome ja acha');
+
 insert into foods (id, name, preparation, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code, archived_at) values
   ('00000000-0000-0000-0001-000000000001', 'Pão, trigo, francês', null, 'g', 299.8, 7.95, 58.65, 3.1, 'taco', 'teste-1', null),
   ('00000000-0000-0000-0001-000000000002', 'Frango, zimbro, sem pele', 'grelhado', 'g', 159.2, 32.03, 0, 2.48, 'taco', 'teste-2', null),
@@ -84,6 +94,16 @@ select is((select name from search_foods('PÃO FRANCÊS') limit 1), 'Pão, trigo
 select ok('Pão, trigo, francês' = any (array(select name from search_foods('PÃO', 50))), 'busca por uma palavra');
 select results_eq($$select f.source_code, s.kcal from search_foods('leite integral', 1) s join foods f using (id)$$,
   $$values ('172217', 61.0)$$, 'leite integral traz primeiro o item do USDA');
+select is((select array_agg(distinct f.source_code::int) from search_foods('aipim', 50) s join foods f using (id) where f.name = 'Mandioca'),
+  array[129, 130, 132], 'aipim encontra mandioca');
+select is((select array_agg(distinct f.source_code::int) from search_foods('macaxeira', 50) s join foods f using (id)),
+  array[129, 130, 132], 'macaxeira encontra mandioca');
+select is((select array_agg(distinct f.source_code::int) from search_foods('filé mignon') s join foods f using (id)),
+  array[357, 358], 'file mignon encontra a grafia da TACO');
+select ok('410' = any (array(select f.source_code from search_foods('peito de frango') s join foods f using (id))),
+  'peito de frango encontra o codigo 410');
+select ok((select s.servings @> '[{"label": "1 concha média", "amount": 140}]' from search_foods('feijão carioca cozido', 1) s),
+  'feijao vem com a medida da concha');
 select is(pg_temp.found('zimbro frango grelhado'), array['Frango, zimbro, sem pele'], 'palavras em qualquer ordem, no nome e no preparo');
 select is(pg_temp.found('frango zimbro cozido'), '{}', 'todas as palavras precisam aparecer');
 select is(pg_temp.found('zurrapa sertao'), array['Quixaba, aguardente'], 'busca por outro nome');

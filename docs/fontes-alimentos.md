@@ -45,14 +45,44 @@ Cobre três dos quatro itens que a TACO está reavaliando:
 - **Iogurte:** o USDA não tem o de abacaxi da TACO, por isso o nome genérico.
 - **Coco verde (591):** ficou de fora. O USDA só tem o coco maduro, que é outro alimento e já está na TACO. Usar um pelo outro daria um valor errado.
 
+## Medidas caseiras
+
+> IBGE. **Pesquisa de Orçamentos Familiares 2008-2009: Tabela de Medidas Referidas para os Alimentos Consumidos no Brasil**. Rio de Janeiro: IBGE, 2011.
+
+- Endereço: <https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf>
+- Conferida em 31/12/2026.
+- Ficam em `scripts/taco/servings.json`: 598 medidas de 296 alimentos. Os outros ficam só em gramas.
+- Em "IBGE, POF 2008-2009, p. N", N é a página do arquivo PDF (1 a 545), a que se digita no leitor, e não o número impresso na folha.
+
+### Regras
+
+- Toda quantidade está em uma linha do IBGE para o mesmo alimento, com preparo compatível: cozido com cozido, cru com cru. Nada foi estimado.
+- Cada linha do IBGE cita a referência de onde veio o peso. Quando a referência é outro alimento, a medida não entra. Exemplos: o cará usa o peso do aipim, e o bolo de coco, o do bolo branco. O mesmo vale para item cru com peso do cozido. A exceção é o ovo cru, que usa a unidade do cozido.
+- Colheres, conchas e escumadeiras são cheias, como no IBGE. Quando a referência é rasa, o rótulo diz.
+- "Colher de servir" é a "colher de arroz/servir" do IBGE. O "copo" é o copo médio, de 240 ml.
+- **Bebidas:** o IBGE dá a quantidade em gramas com o mesmo número dos mililitros (240 ml = 240 g). Usamos o número da tabela, sem corrigir pela densidade.
+
+### Aproximações do próprio IBGE
+
+- **Feijões:** a linha vale para "preto, mulatinho, roxo, rosinha, etc.", com o peso do feijão branco cozido.
+- **Cortes bovinos:** bife e pedaço têm o mesmo peso em todos os cortes.
+- **Peixes:** a linha é "peixe de mar", sem separar a espécie.
+- **Frango, peixe e porco:** alguns itens grelhados, assados ou cozidos usam o peso do mesmo alimento em outro preparo pronto. O filé de frango grelhado, por exemplo, usa o do frito.
+- **Óleos e azeites:** o peso é o de "óleo vegetal".
+- **Biscoito recheado, wafer e pastel:** a linha vale para qualquer sabor ou recheio, com o peso do de chocolate ou de carne.
+
+## Outros nomes
+
+`scripts/taco/aliases.json` guarda nomes usados no Brasil que o nome da TACO não acha na busca, como aipim e macaxeira para mandioca. São escolha nossa, não vêm da TACO nem do IBGE.
+
 ## Gerar de novo
 
 A planilha não fica no repositório. Baixe do endereço acima e rode:
 
 ```sh
-npm run taco:import -- caminho/da/planilha.xlsx          # grava a migration
+npm run taco:import -- caminho/da/planilha.xlsx          # grava as duas migrations
 npm run taco:import -- caminho/da/planilha.xlsx --check  # só compara
 node --test 'scripts/taco/*.test.mjs'                    # testes do importador
 ```
 
-Outra planilha, com hash diferente, interrompe a importação. O `id` de cada alimento vem da fonte e do código, então é sempre o mesmo.
+As medidas e os outros nomes são editados nos arquivos JSON, e o importador gera a segunda migration. Outra planilha, com hash diferente, interrompe a importação. O `id` de cada alimento vem da fonte e do código, então é sempre o mesmo.

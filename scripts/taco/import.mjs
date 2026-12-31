@@ -1,4 +1,4 @@
-// Gera a migration de alimentos a partir da planilha oficial da TACO e dos itens do USDA.
+// Gera as migrations de alimentos (planilha oficial da TACO e itens do USDA) e de medidas caseiras e outros nomes.
 // Uso: npm run taco:import -- <planilha> [--check]
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -7,8 +7,13 @@ import { parseFoods } from './parse.mjs';
 import { readRows } from './read-xlsx.mjs';
 
 const TACO_SHA256 = 'a66b8ec528daeabc63bc2b015fc9bd8c6d76b941c2fc0ed93a4311d449302d14';
-const MIGRATION = fileURLToPath(new URL('../../supabase/migrations/20261231130000_food_catalog_data.sql', import.meta.url));
-const USDA = JSON.parse(readFileSync(new URL('./usda.json', import.meta.url), 'utf8'));
+const migrationPath = (name) => fileURLToPath(new URL(`../../supabase/migrations/${name}`, import.meta.url));
+const FOODS_MIGRATION = migrationPath('20261231130000_food_catalog_data.sql');
+const SERVINGS_MIGRATION = migrationPath('20261231140000_food_servings_data.sql');
+const readJson = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+const USDA = readJson('./usda.json');
+export const SERVINGS = readJson('./servings.json');
+export const ALIASES = readJson('./aliases.json');
 const NUTRIENTS = ['kcal', 'proteinG', 'carbsG', 'fatG'];
 
 const sha256 = (data) => createHash('sha256').update(data);
@@ -66,27 +71,42 @@ function literal(value) {
   return typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 }
 
+const HEADER = '-- Gerado por scripts/taco/import.mjs. Não editar à mão. Fontes e regras em docs/fontes-alimentos.md.\n';
+
+function insert(table, columns, rows) {
+  const values = rows.map((row) => `  (${row.map(literal).join(', ')})`).join(',\n');
+  return `insert into public.${table}\n  (${columns})\nvalues\n${values};\n`;
+}
+
 export function toSql(catalog) {
-  const rows = catalog.map((f) =>
-    [foodId(f.source, f.code), f.name, f.preparation, f.category, 'g', f.kcal, f.proteinG, f.carbsG, f.fatG, f.source, f.code]
-      .map(literal)
-      .join(', '));
-  return `-- Gerado por scripts/taco/import.mjs. Não editar à mão. Fontes e regras em docs/fontes-alimentos.md.
-insert into public.foods
-  (id, name, preparation, category, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code)
-values
-${rows.map((row) => `  (${row})`).join(',\n')};
-`;
+  return HEADER + insert(
+    'foods',
+    'id, name, preparation, category, base_unit, kcal, protein_g, carbs_g, fat_g, source, source_code',
+    catalog.map((f) => [foodId(f.source, f.code), f.name, f.preparation, f.category, 'g', f.kcal, f.proteinG, f.carbsG, f.fatG, f.source, f.code]),
+  );
+}
+
+export function toServingsSql(servings, aliases) {
+  return [
+    HEADER + insert(
+      'food_servings',
+      'food_id, label, amount, source',
+      servings.map((s) => [foodId(s.source, s.code), s.label, s.amount, s.reference]),
+    ),
+    insert('food_aliases', 'food_id, alias', aliases.flatMap((a) => a.aliases.map((alias) => [foodId(a.source, a.code), alias]))),
+  ].join('\n');
 }
 
 function main(args) {
   const path = args.find((arg) => !arg.startsWith('--'));
   if (!path) throw new Error('Informe a planilha: npm run taco:import -- <planilha> [--check]');
   const catalog = buildCatalog(readTaco(path));
-  const sql = toSql(catalog);
-  if (!args.includes('--check')) writeFileSync(MIGRATION, sql);
-  else if (readFileSync(MIGRATION, 'utf8') !== sql) throw new Error('A migration está diferente do que a planilha gera.');
-  console.log(`${catalog.length} alimentos ${args.includes('--check') ? 'conferidos' : 'gravados'}.`);
+  const check = args.includes('--check');
+  for (const [file, sql] of [[FOODS_MIGRATION, toSql(catalog)], [SERVINGS_MIGRATION, toServingsSql(SERVINGS, ALIASES)]]) {
+    if (!check) writeFileSync(file, sql);
+    else if (readFileSync(file, 'utf8') !== sql) throw new Error(`Diferente do que o importador gera: ${file}`);
+  }
+  console.log(`${catalog.length} alimentos, ${SERVINGS.length} medidas e ${ALIASES.length} alimentos com outros nomes ${check ? 'conferidos' : 'gravados'}.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
