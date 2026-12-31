@@ -47,12 +47,13 @@ meals(id uuid, user_id, eaten_on date, type 'breakfast'|'lunch'|'snack'|'dinner'
 meal_items(id uuid, meal_id, user_id, food_id, quantity numeric(6,1), name, preparation, base_unit, food_source,
            kcal, protein_g, carbs_g, fat_g, origin 'search'|'custom'|'photo'|'repeat', created_at, updated_at)
   -- nutrientes por 100; chave estrangeira (meal_id, user_id) para meals (id, user_id)
+  -- food_id não pode usar on delete restrict: excluir a conta apaga em cascata alimentos e refeições
 
 add_meal_items(p_date date, p_type text, p_items jsonb) returns void   -- [{id, food_id, quantity, origin}]
 update_meal_item(p_id uuid, p_quantity numeric, p_food_id uuid default null) returns void
 delete_meal_item(p_id uuid) returns void
 diary_days(p_from date, p_to date)      -- uma linha por dia do intervalo
-recent_foods(p_limit int default 20)    -- mesmo formato de search_foods
+recent_foods(p_limit int default 20)    -- mesmo formato de search_foods, com servings por position, label
 ```
 
 `diary_days` devolve `day, item_count, kcal, protein_g, carbs_g, fat_g, missing_kcal, missing_protein, missing_carbs, missing_fat, goal_kcal, goal_protein_g, goal_carbs_g, goal_fat_g`. `missing_*` conta itens sem aquele dado. A soma ignora nulos e não arredonda.
@@ -155,15 +156,16 @@ expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
 
 **Files:**
 - Create: `app/diario/{adicionar,quantidade,criar-alimento}.tsx`, `src/features/nutrition/components/{FoodRow,QuantityPicker,SourceNote}.tsx`, `src/features/nutrition/schemas.ts`, `src/features/nutrition/selectionStore.ts`
-- Modify: `src/lib/format.ts`
-- Test: `tests/add-food.test.tsx`, `src/features/nutrition/schemas.test.ts`
+- Modify: `src/lib/format.ts`, `src/features/nutrition/hooks/useFoods.ts`
+- Test: `tests/add-food.test.tsx`, `tests/food-service.test.ts`, `src/features/nutrition/schemas.test.ts`
 
 **Interfaces produzidas:**
 - `parseDecimal(text: string): number | null` em `format.ts` ("65,5" vira 65.5; vazio ou inválido, nulo).
 - `selectionStore`: `{ food: Food | null; editing: MealItem | null; select(food); edit(item); clear() }`, limpo ao sair da conta. Evita passar o alimento inteiro pela rota.
+- `useFoodSearch` passa a dizer quando os resultados são de um texto anterior, também depois de limpar e digitar de novo. A tela não os mostra como se fossem do texto atual.
 - `SourceNote({ source })`: "Fonte: TACO, NEPA/UNICAMP", "Fonte: USDA FoodData Central" ou "Criado por você".
 
-- [ ] **Step 1:** Testes de adicionar: sem texto, mostra Recentes e Refeições; com 2 letras, os resultados com o preparo; sem resultado, "Esse eu ainda não conheço" e "Criar alimento" com o texto buscado; erro de rede não aparece como "sem resultado"; repetir refeição envia todos os itens com `origin: 'repeat'` e IDs novos.
+- [ ] **Step 1:** Testes de adicionar: sem texto, mostra Recentes e Refeições; com 2 letras, os resultados com o preparo; sem resultado, "Esse eu ainda não conheço" e "Criar alimento" com o texto buscado; erro de rede não aparece como "sem resultado"; enquanto a busca nova carrega, inclusive depois de limpar e digitar outro texto, os resultados do texto anterior vêm marcados como antigos; repetir refeição envia todos os itens com `origin: 'repeat'` e IDs novos.
 - [ ] **Step 2:** Testes de quantidade: começa na primeira medida, ou em 100; escolher "1 concha" muda gramas e nutrientes; digitar "65,5" recalcula; vazio desabilita o botão; dois toques seguidos em "Adicionar ao jantar" enviam o mesmo ID uma vez; após falha, tentar de novo usa o mesmo ID; ao editar, o botão é "Salvar", e "Trocar alimento" volta à busca e chama `update` com o novo alimento e o mesmo item.
 - [ ] **Step 3:** Testes de criar: nome, porção e energia obrigatórios; macros vazios vão nulos; "Salvar e adicionar" leva à quantidade com a porção informada; alimento próprio nos resultados pode ser editado e excluído, com confirmação.
 - [ ] **Step 4:** Rodar `npx jest add-food nutrition/schemas`. Esperado: falhas.
@@ -196,5 +198,7 @@ expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
 - [ ] **Step 3:** Marcar os itens da 2B no README, trocar as imagens da fase 2 pelas reais, registrar as decisões e atualizar as seções 10 e 12 do planejamento. Commit `docs: document food diary`.
 
 ## Depois da implementação
+
+Antes, conferir no projeto hospedado que `pg_trgm` e `unaccent` não estão instaladas ou estão no esquema `extensions`: em outro esquema, a busca falha.
 
 Aplicar as migrations no Supabase de São Paulo com `npx supabase db push`, depois das pendentes das fases 1 e 2A, só com autorização.

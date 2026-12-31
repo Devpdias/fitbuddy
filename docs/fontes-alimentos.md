@@ -51,14 +51,15 @@ Cobre três dos quatro itens que a TACO está reavaliando:
 
 - Endereço: <https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf>
 - Conferida em 31/12/2026.
-- Ficam em `scripts/taco/servings.json`: 597 medidas de 295 alimentos, da mais usual para a menos usual. Os outros ficam só em gramas.
+- Ficam em `scripts/taco/servings.json`: 594 medidas de 294 alimentos, da mais usual para a menos usual. Os outros ficam só em gramas.
 - Em "IBGE, POF 2008-2009, p. N", N é a página do arquivo PDF (1 a 545), a que se digita no leitor, e não o número impresso na folha.
 
 ### Regras
 
 - Toda quantidade está em uma linha do IBGE para o mesmo alimento, com preparo compatível: cozido com cozido, cru com cru. Nada foi estimado.
 - Cada linha do IBGE cita a referência de onde veio o peso. Quando ela é claramente outro alimento, a medida não entra: o cará usa o peso do aipim, e o bolo de coco, o do bolo branco. Item cru com peso do cozido também não entra, como o ovo cru.
-- Colheres, conchas e escumadeiras são cheias, como no IBGE. Quando a referência é rasa, o rótulo diz.
+- Também tiramos medidas que levariam a um registro errado: a fatia de lombo assado (432), de 190 g, cerca do dobro de uma fatia comum, e a colher de sobremesa de linhaça (594), de 3 g, que não combina com os 13 g da colher de sopa.
+- Colheres, conchas e escumadeiras são cheias só quando o IBGE diz. Em parte das linhas ele não informa, e usamos o peso como está. Quando a referência é rasa, o rótulo diz.
 - "Colher de servir" é a "colher de arroz/servir" do IBGE. O "copo" é o copo médio, de 240 ml.
 - **Bebidas:** o IBGE dá a quantidade em gramas com o mesmo número dos mililitros (240 ml = 240 g). Usamos o número da tabela, sem corrigir pela densidade.
 
@@ -70,12 +71,21 @@ Cobre três dos quatro itens que a TACO está reavaliando:
 - **Cortes bovinos:** bife e pedaço têm o mesmo peso em todos os cortes.
 - **Peixes:** a linha é "peixe de mar", sem separar a espécie.
 - **Frango, peixe e porco:** alguns itens grelhados, assados ou cozidos usam o peso do mesmo alimento em outro preparo pronto. O filé de frango grelhado, por exemplo, usa o do frito.
+- **Verduras e legumes:** abobrinha refogada (72) e espinafre refogado (120) usam o peso do cozido; berinjela cozida (95), o da ensopada; a colher de servir de couve refogada (116), o da couve cozida; moranga refogada (68), o de abóbora refogada, sem dizer o tipo.
+- **Camarão cozido (284):** a colher de sopa usa o peso do camarão frito.
+- **Cupim assado (353):** usa o peso de carne bovina assada, sem dizer o corte.
+- **Pão de forma integral (52):** usa o peso do pão de forma de aveia.
+- **Coxa, peito e sobrecoxa assados com pele (396, 406 e 411):** o IBGE não diz se o peso inclui osso ou pele. Pode incluir.
 - **Óleos e azeites:** o peso é o de "óleo vegetal".
 - **Biscoito recheado, wafer e pastel:** a linha vale para qualquer sabor ou recheio, com o peso do de chocolate ou de carne.
 
 ## Outros nomes
 
 `scripts/taco/aliases.json` guarda nomes usados no Brasil que o nome da TACO não acha na busca, como aipim e macaxeira para mandioca. São escolha nossa, não vêm da TACO nem do IBGE.
+
+## Alimentos comuns
+
+`scripts/taco/common.json` lista 76 alimentos na forma que se costuma comer no Brasil, como arroz tipo 1 cozido, café coado e ovo cozido. No banco, viram `is_common`, e a busca mostra esses antes dos outros. A lista é escolha nossa, não vem da TACO, e não muda nenhum valor. Para cada nome genérico, como "leite" ou "pão", ela traz só a forma ou as poucas formas que devem aparecer primeiro.
 
 ## Gerar de novo
 
@@ -84,7 +94,7 @@ A planilha não fica no repositório. Baixe do endereço acima e rode:
 ```sh
 npm run taco:import -- caminho/da/planilha.xlsx          # grava as duas migrations
 npm run taco:import -- caminho/da/planilha.xlsx --check  # só compara
-node --test 'scripts/taco/*.test.mjs'                    # testes do importador
+npm run taco:test                                        # testes do importador
 ```
 
-As medidas e os outros nomes são editados nos arquivos JSON, e o importador gera a segunda migration. Outra planilha, com hash diferente, interrompe a importação. O `id` de cada alimento vem da fonte e do código, então é sempre o mesmo.
+As medidas, os outros nomes e os alimentos comuns são editados nos arquivos JSON. O importador grava os comuns na primeira migration, com os alimentos, e o resto na segunda. Outra planilha, com hash diferente, interrompe a importação. O `id` de cada alimento vem da fonte e do código, então é sempre o mesmo.
