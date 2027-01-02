@@ -3,6 +3,8 @@
 Status: **aprovado em 28/12/2026**. O andamento de cada fase está na [trilha do README](../README.md#trilha-do-projeto).
 Data: 28/12/2026.
 
+Desde 02/01/2027 as fases seguem a numeração do prompt mestre, de 0 a 12. Os números de fase citados nas outras seções deste documento são os antigos; a seção 8 traz a correspondência.
+
 ## 1. O que existe hoje
 
 - Protótipo HTML navegável em `design/`, com cerca de 100 telas em 8 áreas, e um Design System (cores, tipografia, espaços, raios, componentes, mascotes, medalhas e movimento).
@@ -208,22 +210,27 @@ A medalha de trinta dias conta dias acumulados: pular um dia pausa a contagem, c
 
 ## 8. Fases
 
-| Fase | Entrega | Pronta quando |
-| --- | --- | --- |
-| **1. Base, conta e onboarding** | Projeto Expo, tema, componentes, navegação, Auth, onboarding, metas sugeridas, perfil básico | Conta criada, onboarding salvo, sessão mantida ao reabrir e isolamento entre dois usuários testado |
-| **2. Alimentação e Início** | 2A: ajustar a base. 2B: diário com TACO. 2C: foto com IA. Ver seção 12.8 | Registrar, editar e excluir, manualmente ou por foto, atualiza os totais |
-| **3. Água** | Registro, desfazer, histórico, meta, lembretes locais, reações do Pipo | Lembrete chega no horário e pausa ao bater a meta |
-| **4. Treinos** | Exercícios, rotinas, séries, descanso, cargas, calendário | Treino interrompido é retomado sem perda |
-| **5. Gamificação** | XP, níveis, carteira, medalhas, desafios, trilha | Testes de repetição e concorrência não duplicam prêmios |
-| **6. Mascotes e loja** | Buddies, amizade, compra, guarda-roupa | Compras simultâneas nunca deixam saldo negativo |
-| **7. Saúde e evolução** | 7 calculadoras, medidas, gráficos de semana, mês e ano | Gráficos conferem com consultas diretas ao banco |
-| **8. Lançamento** | Fila offline, código de barras, exportar e excluir conta, biometria, acessibilidade, builds | Fluxos completos em Android e iOS reais |
+| Fase | Entrega | Numeração antiga | Pronta quando |
+| --- | --- | --- | --- |
+| **0. Auditoria** | Diagnóstico e planejamento | Não havia | Entregue em 01/01/2027 |
+| **1. Fundação** | Projeto Expo, tema, componentes, navegação, RLS, ambientes, verificações automáticas | 1 | Um pull request só passa com tudo verde e o app abre em um Android real |
+| **2. Conta e perfil** | Cadastro, onboarding, metas, perfil, preferências, privacidade, excluir conta | 1, 2A e parte da 8 | Contas de 15 e de 30 anos fazem o ciclo completo, da criação à exclusão |
+| **3. Início** | Estrutura da tela com dados reais | 2 | Nenhum número da tela é fictício |
+| **4. Alimentação** | Base TACO, busca, refeições, favoritos, histórico, metas | 2B | Registrar, editar e excluir atualiza os totais em todas as telas |
+| **5. Foto com IA** | Câmera, análise, revisão e confirmação | 2C | Foto real vira refeição confirmada, e as falhas levam ao registro manual |
+| **6. Treinos** | Exercícios, rotinas, séries, descanso, cargas, calendário, recordes | 4 | Treino interrompido é retomado sem perda |
+| **7. Água** | Registro, desfazer, histórico, meta, lembretes locais, reações do Pipo | 3 | Lembrete chega no horário e pausa ao bater a meta |
+| **8. Estatísticas** | Calculadoras, medidas, gráficos, relatórios | 7 | Gráficos conferem com consultas diretas ao banco |
+| **9. Gamificação** | XP, níveis, carteira, medalhas, desafios, trilha | 5 | Testes de repetição e concorrência não duplicam prêmios |
+| **10. Buddies e loja** | Amizade, compra, guarda-roupa | 6 | Compras simultâneas nunca deixam saldo negativo |
+| **11. Adicionais** | Hábitos, planejamento de refeições, notificações, fila offline, código de barras, assistente | Parte da 8 | Cada recurso funciona de ponta a ponta |
+| **12. Auditoria final** | Segurança, desempenho, acessibilidade, lojas | 8 | Fluxos completos em Android e iOS reais |
 
-O Início nasce na fase 2 e ganha água, treino e trilha conforme cada módulo fica pronto. Seções sem módulo ainda não aparecem.
+O Início cresce junto com os módulos. Seções sem módulo ainda não aparecem.
 
 Cada fase termina com verificação de tipos, lint, testes, comparação visual com os mockups e revisão, antes da seguinte.
 
-### 8.1 Fase 1 em detalhe
+### 8.1 Fase 1 antiga em detalhe
 
 1. Criar o projeto, iniciar o git e configurar TypeScript estrito, lint e testes.
 2. Extrair os tokens, carregar Fredoka e Nunito e criar os componentes de base.
@@ -270,7 +277,7 @@ Entram depois: `expo-notifications` (fase 3), `expo-camera` (fase 2C), `expo-loc
 | --- | --- | --- |
 | Pasta do projeto | Feito: `C:\dev\fitbuddy` | Fase 1 |
 | Projeto Supabase | Feito: `fitbuddy`, São Paulo, com as migrations da fase 1 | Fase 1 |
-| Endereços de retorno do Auth | Falta cadastrar `fitbuddy://**` e `exp://**` no painel | Fase 1 |
+| Endereços de retorno do Auth | Falta cadastrar `fitbuddy://**`, `fitbuddy-teste://**` e `exp://**` no painel | Fase 1 |
 | Regra de senha no Auth | Falta exigir 8 caracteres, letras e números no painel | Fase 1 |
 | Docker Desktop | Instalado. Necessário para o Supabase local e os testes de banco | Fase 1 |
 | Aparelho de teste | Não encontrei o Android SDK. Usar um celular ou instalar o Android Studio | Fase 1 |

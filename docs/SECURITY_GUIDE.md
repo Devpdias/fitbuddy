@@ -10,7 +10,7 @@ As regras curtas estão em `.claude/rules/security.md`. Os motivos, em [decisoes
 | Funções | Públicas repassam para `private`, com `search_path` vazio e execução revogada de visitantes |
 | Sessão | Cifrada no AsyncStorage, com a chave no SecureStore. `allowBackup` desligado no Android |
 | Login | PKCE e a mesma mensagem para conta inexistente e senha errada |
-| Chaves | `src/lib/env.ts` recusa chave que começa com `sb_secret_`, mas ainda aceita uma `service_role` antiga, em JWT. O app leva só a publicável |
+| Chaves | `src/lib/env.ts` recusa chave que começa com `sb_secret_` e a `service_role` antiga, em JWT. O app leva só a publicável |
 | Menores | Idade mínima de 13 anos no app e no banco, aviso com aceite, sem estimativa de calorias nem objetivo de emagrecer até os 17 |
 
 ## Lista de auditoria
@@ -32,8 +32,7 @@ Para cada item: aprovado, reprovado, não se aplica ou não verificado.
 
 ## Pendências conhecidas
 
-- Recusar também a `service_role` em JWT em `src/lib/env.ts`.
-- Função nova em `private` ou `public` nasce executável por padrão no PostgreSQL. Toda migration que cria função precisa do `revoke` explícito de `public`, `anon` e `authenticated`.
+- Função nova em `private` ou `public` nasce executável por padrão no PostgreSQL. Toda migration que cria função precisa do `revoke` explícito de `public`, `anon` e `authenticated`. `supabase/tests/permissoes.test.sql` falha se `anon` puder executar alguma.
 - Exclusão da conta e exportação dos dados ainda não existem.
 - Termos e política de privacidade são rascunhos.
 - Metas de calorias dos 13 aos 17 anos: decidido exigir confirmação de plano feito por profissional e um piso próprio. Falta implementar, e o valor do piso precisa vir de um profissional.

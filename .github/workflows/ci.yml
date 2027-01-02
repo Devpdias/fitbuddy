@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tipos, lint e testes
+        run: npm run check
+      - name: Empacotar para Android e iOS
+        run: npx expo export --platform android --platform ios --output-dir "$RUNNER_TEMP/export"
+
+  database:
+    name: Banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Subir o Supabase local com todas as migrations
+        run: npm run db:start
+      - name: Regras do banco
+        run: npm run db:test
+      - name: Isolamento entre usuários
+        run: npm run db:isolation
+      - name: Tipos do banco em dia
+        run: |
+          npm run --silent db:types
+          git diff --exit-code src/types/database.ts

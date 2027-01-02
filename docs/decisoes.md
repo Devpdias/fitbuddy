@@ -26,3 +26,12 @@
 | 2B | O catálogo de alimentos fica no banco, com a busca no servidor | Dentro do app a busca seria mais rápida, mas o servidor não conferiria os cálculos |
 | 2B | Leite e outros itens sem valores na TACO vêm do USDA, com a fonte em cada item | Só com a TACO, a pessoa teria de cadastrar o próprio leite |
 | 2B | `Tr` (traço) e `NA` (não aplicável) da TACO viram 0; o que não tem informação fica nulo | Traço e não aplicável são quantidade desprezível ou nenhuma. Um dado ausente não pode virar zero |
+
+## Desde 02/01/2027, com a numeração nova das fases
+
+| Fase | Decisão | Motivo |
+| --- | --- | --- |
+| 1 | App de teste com nome, pacote e links próprios, definidos em `app.config.ts` | Pode ser instalado ao lado do oficial, e o link do e-mail abre o app certo |
+| 1 | O app recusa também a `service_role` no formato antigo | Só a chave `sb_secret_` era barrada |
+| 1 | Os alertas do `npm audit` ficam sem correção forçada | Em 02/01/2027, nenhum dos pacotes com falha entra no app: são usados por testes e ferramentas, ou por uma parte do `react-native-svg` que não importamos. A correção sugerida voltaria o Expo para a versão 52. Rever a cada atualização do SDK |
+| 2 | Dos 13 aos 17 anos, metas de calorias só com a confirmação de que um profissional definiu o plano, e com piso próprio. **A implementar** | Decisão de 01/01/2027, que substitui a de 30/12/2026. O valor do piso precisa da revisão de um nutricionista |
