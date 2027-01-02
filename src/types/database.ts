@@ -25,6 +25,66 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"food_aliases": {
+                  Row: {
+                    "alias": string,"food_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alias": string,"food_id": string
+                  }
+                  Update: {
+                    "alias"?: string,"food_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "food_aliases_food_id_fkey"
+      columns: ["food_id"]
+isOneToOne: false
+      referencedRelation: "foods"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"food_servings": {
+                  Row: {
+                    "amount": number,"food_id": string,"id": string,"label": string,"position": number,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"food_id": string,"id"?: string,"label": string,"position"?: number,"source": string
+                  }
+                  Update: {
+                    "amount"?: number,"food_id"?: string,"id"?: string,"label"?: string,"position"?: number,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "food_servings_food_id_fkey"
+      columns: ["food_id"]
+isOneToOne: false
+      referencedRelation: "foods"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"foods": {
+                  Row: {
+                    "archived_at": string | null,"base_unit": string,"carbs_g": number | null,"category": string | null,"created_at": string,"fat_g": number | null,"id": string,"is_common": boolean,"kcal": number | null,"name": string,"owner_id": string | null,"preparation": string | null,"protein_g": number | null,"search_text": string,"source": string,"source_code": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"base_unit": string,"carbs_g"?: number | null,"category"?: string | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"is_common"?: boolean,"kcal"?: number | null,"name": string,"owner_id"?: string | null,"preparation"?: string | null,"protein_g"?: number | null,"search_text": string,"source": string,"source_code"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"base_unit"?: string,"carbs_g"?: number | null,"category"?: string | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"is_common"?: boolean,"kcal"?: number | null,"name"?: string,"owner_id"?: string | null,"preparation"?: string | null,"protein_g"?: number | null,"search_text"?: string,"source"?: string,"source_code"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foods_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mascots": {
                   Row: {
                     "description": string,"id": string,"name": string,"role": string,"sort_order": number,"unlock_level": number | null
@@ -165,11 +225,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "complete_onboarding":
+            "archive_food":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"complete_onboarding":
 { Args: { "p_activity_level": string,"p_birth_date": string,"p_calories_kcal": number,"p_carbs_g": number,"p_dietary_preferences": (string)[],"p_fat_g": number,"p_gender_identity": string,"p_goal": string,"p_goals_source": string,"p_height_cm": number,"p_mascot_id": string,"p_protein_g": number,"p_sex": string,"p_teen_notice_version"?: string,"p_timezone": string,"p_water_ml": number,"p_weight_kg": number,"p_workouts_per_week": number }; Returns: undefined
+                           },
+"save_food":
+{ Args: { "p_base_unit": string,"p_carbs_g"?: number,"p_fat_g"?: number,"p_id": string,"p_kcal": number,"p_name": string,"p_protein_g"?: number,"p_serving_amount": number }; Returns: undefined
                            },
 "save_goals":
 { Args: { "p_calories_kcal": number,"p_carbs_g": number,"p_fat_g": number,"p_protein_g": number,"p_source"?: string,"p_water_ml": number,"p_workouts_per_week": number }; Returns: undefined
+                           },
+"search_foods":
+{ Args: { "p_limit"?: number,"p_query": string }; Returns: {
+              "base_unit": string,"carbs_g": number,"fat_g": number,"id": string,"kcal": number,"name": string,"preparation": string,"protein_g": number,"servings": Json,"source": string
+            }[]
                            },
 "set_primary_mascot":
 { Args: { "p_mascot_id": string }; Returns: undefined

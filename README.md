@@ -103,7 +103,7 @@ A pessoa registra o que comeu e vê quanto falta para as próprias metas.
   <img src="docs/imagens/prototipo-inicio.png" width="170" alt="Início com o consumo do dia">
 </p>
 
-- [ ] Base TACO importada e conferida
+- [x] Base TACO importada e conferida
 - [ ] Busca com preparo e medidas caseiras
 - [ ] Alimento próprio
 - [ ] Registrar, editar, trocar e excluir nas 4 refeições, em lanches e em refeições próprias

@@ -23,6 +23,9 @@
 | 2A | Aviso para menores de 18 anos com aceite obrigatório, gravado em `user_consents` como `teen_notice` | O banco não conclui o onboarding sem ele. A validade do aceite do próprio menor precisa ser confirmada com advogado |
 | 2A | Metas guardam a origem: `suggested`, `manual` ou `plan` | Um plano da pessoa não é trocado pela estimativa nem limitado pelo piso calculado |
 | 2A | Um número inválido continua à vista e vale nulo, mesmo ao sair do campo | Bloqueia o botão de salvar, em vez de trocar o número sozinho e gravar um valor diferente do que a pessoa digitou |
+| 2B | O catálogo de alimentos fica no banco, com a busca no servidor | Dentro do app a busca seria mais rápida, mas o servidor não conferiria os cálculos |
+| 2B | Leite e outros itens sem valores na TACO vêm do USDA, com a fonte em cada item | Só com a TACO, a pessoa teria de cadastrar o próprio leite |
+| 2B | `Tr` (traço) e `NA` (não aplicável) da TACO viram 0; o que não tem informação fica nulo | Traço e não aplicável são quantidade desprezível ou nenhuma. Um dado ausente não pode virar zero |
 
 ## Desde 02/01/2027, com a numeração nova das fases
 

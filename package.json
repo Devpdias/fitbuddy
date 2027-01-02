@@ -15,9 +15,11 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts",
-    "check": "npm run typecheck && npm run lint && npm test",
+    "check": "npm run typecheck && npm run lint && npm run taco:test && npm test",
     "web:local": "node scripts/web-local.mjs",
-    "db:isolation": "node scripts/check-isolation.mjs"
+    "db:isolation": "node scripts/check-isolation.mjs",
+    "taco:import": "node scripts/taco/import.mjs",
+    "taco:test": "node --test 'scripts/taco/*.test.mjs'"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",
@@ -61,6 +63,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
+    "fflate": "^0.8.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
     "supabase": "^3.8.0",

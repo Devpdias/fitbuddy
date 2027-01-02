@@ -1,0 +1,39 @@
+{
+  "//": "A primeira regra que casa vale. O primeiro nome é o responsável principal. Lista vazia: só a sessão principal. Lido por .claude/hooks/guard-files.mjs e quality-gate.mjs.",
+  "readOnly": ["security-auditor", "code-reviewer", "performance-engineer", "accessibility-specialist"],
+  "rules": [
+    { "path": ".claude/**", "owners": [] },
+    { "path": "design/**", "owners": [] },
+    { "path": "src/types/database.ts", "owners": [] },
+
+    { "path": "supabase/tests/**", "owners": ["database-specialist", "qa-engineer"] },
+    { "path": "supabase/functions/**", "owners": ["backend-integrator"] },
+    { "path": "supabase/**", "owners": ["database-specialist"] },
+
+    { "path": "src/ui/**/*.test.{ts,tsx}", "owners": ["qa-engineer", "ui-ux-designer"] },
+    { "path": "src/lib/**/*.test.{ts,tsx}", "owners": ["qa-engineer", "backend-integrator"] },
+    { "path": "src/features/*/services/**/*.test.{ts,tsx}", "owners": ["qa-engineer", "backend-integrator"] },
+    { "path": "**/*.test.{ts,tsx}", "owners": ["qa-engineer", "react-native-specialist"] },
+    { "path": "tests/**", "owners": ["qa-engineer"] },
+    { "path": "jest.*.js", "owners": ["qa-engineer"] },
+
+    { "path": "src/ui/**", "owners": ["ui-ux-designer"] },
+    { "path": "src/theme/**", "owners": ["ui-ux-designer"] },
+    { "path": "assets/**", "owners": ["ui-ux-designer"] },
+    { "path": "src/features/*/services/**", "owners": ["backend-integrator"] },
+    { "path": "src/lib/**", "owners": ["backend-integrator"] },
+    { "path": "src/**", "owners": ["react-native-specialist"] },
+    { "path": "app/**", "owners": ["react-native-specialist"] },
+
+    { "path": "docs/ARCHITECTURE.md", "owners": ["mobile-architect"] },
+    { "path": "docs/planejamento.md", "owners": ["mobile-architect"] },
+    { "path": "docs/DESIGN_SYSTEM.md", "owners": ["ui-ux-designer"] },
+    { "path": "docs/API_CONTRACTS.md", "owners": ["backend-integrator"] },
+    { "path": "docs/TESTING_STRATEGY.md", "owners": ["qa-engineer"] },
+    { "path": "docs/**", "owners": ["technical-writer"] },
+    { "path": "README.md", "owners": ["technical-writer"] },
+    { "path": "CLAUDE.md", "owners": ["technical-writer"] },
+
+    { "path": "**", "owners": ["devops-release-engineer"] }
+  ]
+}

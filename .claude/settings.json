@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npx jest *)",
+      "Bash(npm run db:test)",
+      "Bash(npm run db:isolation)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(node .claude/team/validate.mjs)",
+      "Bash(node .claude/team/test-hooks.mjs)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(npm install *)",
+      "Bash(npx expo install *)",
+      "Bash(eas *)",
+      "Bash(npx eas *)",
+      "Bash(npx eas-cli *)",
+      "Bash(npx supabase link *)",
+      "Bash(npx supabase db push *)",
+      "Bash(npx supabase functions deploy *)",
+      "Bash(npx supabase secrets *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Read(*.jks)",
+      "Read(*.keystore)",
+      "Read(*.p8)",
+      "Read(*.p12)",
+      "Read(*.key)",
+      "Read(*.mobileprovision)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-files.mjs"], "timeout": 15, "onFailure": "block" }]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-bash.mjs"], "timeout": 30, "onFailure": "block" }]
+      },
+      {
+        "matcher": "^mcp__(?:(?!__).)*(?:[Ss]upabase|[Vv]ercel|[Ee]xpo)(?:(?!__).)*__",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-external.mjs"], "timeout": 15, "onFailure": "block" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-file.mjs"], "timeout": 60 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "react-native-specialist|ui-ux-designer|backend-integrator|database-specialist|qa-engineer|devops-release-engineer",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/quality-gate.mjs"], "timeout": 300 }]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/quality-gate.mjs"], "timeout": 300 }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/quality-gate.mjs"], "timeout": 300 }]
+      }
+    ]
+  }
+}

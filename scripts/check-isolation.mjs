@@ -1,5 +1,6 @@
 // Confere, pela API do Supabase local, que um usuário não lê nem altera dados de outro.
 import { execSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 
@@ -56,6 +57,24 @@ check('A lê o próprio perfil', (await a.client.from('profiles').select('id').s
 check('App não marca o próprio onboarding', (await a.client.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', a.id)).error !== null);
 check('App não grava aceite de aviso', (await a.client.from('user_consents').insert({ user_id: a.id, document: 'teen_notice', version: 'teste' })).error !== null);
 check('App não libera mascote', (await a.client.from('user_mascots').insert({ user_id: a.id, mascot_id: 'balu' })).error !== null);
+
+const foodId = randomUUID();
+const food = { p_id: foodId, p_name: 'Granola da Ana', p_serving_amount: 30, p_base_unit: 'g', p_kcal: 150 };
+const readFood = (client) => client.from('foods').select('id, name, archived_at').eq('id', foodId);
+const findsFood = (result) => result.data?.some((f) => f.id === foodId);
+check('foods: A cria um alimento', (await a.client.rpc('save_food', food)).error === null);
+const search = { p_query: 'granola ana' };
+check('foods: A acha o próprio alimento', findsFood(await a.client.rpc('search_foods', search)) === true);
+const bRead = await readFood(b.client);
+check('foods: B não lê o alimento de A', !bRead.error && bRead.data.length === 0);
+const bSearch = await b.client.rpc('search_foods', search);
+check('foods: B não acha o alimento de A na busca', !bSearch.error && !findsFood(bSearch));
+check('foods: B não edita o alimento de A', (await b.client.rpc('save_food', { ...food, p_name: 'invadido' })).error?.message === 'food_not_found');
+check('foods: B não arquiva o alimento de A', (await b.client.rpc('archive_food', { p_id: foodId })).error?.message === 'food_not_found');
+check('foods: anônimo não lê', (await readFood(anon)).error?.code === '42501');
+check('foods: anônimo não busca', (await anon.rpc('search_foods', search)).error?.code === '42501');
+const aRead = await readFood(a.client);
+check('foods: A lê o próprio alimento, sem alteração', aRead.data?.[0]?.name === 'Granola da Ana' && aRead.data[0].archived_at === null);
 
 console.log(checks.map((c) => c.join(' ')).join('\n'));
 const failed = checks.filter(([r]) => r === 'FALHA').length;
