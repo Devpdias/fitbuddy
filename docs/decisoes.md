@@ -23,3 +23,12 @@
 | 2A | Aviso para menores de 18 anos com aceite obrigatório, gravado em `user_consents` como `teen_notice` | O banco não conclui o onboarding sem ele. A validade do aceite do próprio menor precisa ser confirmada com advogado |
 | 2A | Metas guardam a origem: `suggested`, `manual` ou `plan` | Um plano da pessoa não é trocado pela estimativa nem limitado pelo piso calculado |
 | 2A | Um número inválido continua à vista e vale nulo, mesmo ao sair do campo | Bloqueia o botão de salvar, em vez de trocar o número sozinho e gravar um valor diferente do que a pessoa digitou |
+
+## Desde 02/01/2027, com a numeração nova das fases
+
+| Fase | Decisão | Motivo |
+| --- | --- | --- |
+| 1 | App de teste com nome, pacote e links próprios, definidos em `app.config.ts` | Pode ser instalado ao lado do oficial, e o link do e-mail abre o app certo |
+| 1 | O app recusa também a `service_role` no formato antigo | Só a chave `sb_secret_` era barrada |
+| 1 | Os alertas do `npm audit` ficam sem correção forçada | Em 02/01/2027, nenhum dos pacotes com falha entra no app: são usados por testes e ferramentas, ou por uma parte do `react-native-svg` que não importamos. A correção sugerida voltaria o Expo para a versão 52. Rever a cada atualização do SDK |
+| 2 | Dos 13 aos 17 anos, metas de calorias só com a confirmação de que um profissional definiu o plano, e com piso próprio. **A implementar** | Decisão de 01/01/2027, que substitui a de 30/12/2026. O valor do piso precisa da revisão de um nutricionista |
