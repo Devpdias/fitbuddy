@@ -32,7 +32,7 @@ Registre o problema, a alternativa sem ela e o impacto. Pacote nativo entra com 
 
 ## Ambientes
 
-`.env.local` guarda a URL e a chave publicável, e não é versionado. Toda variável `EXPO_PUBLIC_*` fica visível no app instalado. Ainda não há perfis de build nem CI no repositório.
+`.env.local` guarda a URL e a chave publicável, e não é versionado. Toda variável `EXPO_PUBLIC_*` fica visível no app instalado. Os perfis de build estão em `eas.json`, e o CI, em `.github/workflows/ci.yml`.
 
 ## Com a equipe de agentes
 

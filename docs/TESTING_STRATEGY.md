@@ -31,7 +31,7 @@
 
 ## Lacunas
 
-- Não há teste E2E nem CI.
+- Não há teste E2E. O CI em `.github/workflows/ci.yml` roda `npm run check`, o empacotamento e os testes de banco.
 - Nenhum teste roda em aparelho Android ou iOS real.
 - Leitor de tela não é testado.
 - Sem Docker, os testes de banco não rodam. Relate como "não executado".

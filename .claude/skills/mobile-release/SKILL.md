@@ -15,7 +15,7 @@ Preparar é livre. Cada ação externa (push, tag, build na nuvem, envio às loj
 1. Árvore limpa e branch certa. `npm ci` e `npm run check`.
 2. Testes de banco no Supabase local.
 3. Auditoria do `security-auditor` e regressão do `qa-engineer` sobre o que mudou desde a última versão.
-4. Pendências de lançamento na fase 8 do README: textos legais, revisão de saúde, e-mail de produção, testes em aparelhos reais.
+4. Pendências de lançamento na fase 12 do README: textos legais, revisão de saúde, e-mail de produção, testes em aparelhos reais.
 
 Um CRITICAL ou HIGH aberto interrompe a versão.
 
@@ -25,7 +25,7 @@ Um CRITICAL ou HIGH aberto interrompe a versão.
 
 1. Compara versões nativas com `node_modules/expo/bundledNativeModules.json`.
 2. Ajusta `version`, `android.versionCode` e `ios.buildNumber`.
-3. Confere `eas.json`. Hoje o arquivo não existe: a primeira versão inclui criá-lo, com perfis de desenvolvimento, teste e produção.
+3. Confere `eas.json`. Há perfis `preview`, para teste, e `production`.
 4. Valida com `npx expo config --type public` e revisa permissões nativas e variáveis públicas.
 
 `technical-writer` escreve as notas da versão.
