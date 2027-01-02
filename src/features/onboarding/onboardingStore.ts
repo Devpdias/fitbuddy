@@ -41,6 +41,8 @@ type Resumed = {
   activity: ActivityLevel | null;
   heightCm: number | null;
   weightKg: number | null;
+  genderIdentity: string | null;
+  dietary: DietaryPreference[];
   saved: { habits: HabitGoals; energy: EnergyDraft | null } | undefined;
 };
 
@@ -96,14 +98,18 @@ export const useOnboardingStore = create<Store>((set) => ({
       const { calories, proteinG, carbsG, fatG } = goals;
       return { customHabits: habitsOf(goals), ...(state.goalMode === 'plan' ? { plan: { calories, proteinG, carbsG, fatG } } : {}) };
     }),
-  resume: ({ goal, activity, heightCm, weightKg, saved }) =>
-    set({
-      goal, activity,
+  resume: ({ goal, activity, heightCm, weightKg, genderIdentity, dietary, saved }) =>
+    set((state) => ({
+      goal, activity, dietary,
+      // O que a pessoa acabou de escrever vale mais que o salvo.
+      genderIdentity: state.genderIdentity || (genderIdentity ?? ''),
+      // Sem as duas medidas, os valores iniciais não podem virar dados dela.
+      shareBody: heightCm !== null && weightKg !== null,
       ...(heightCm ? { heightCm } : {}),
       ...(weightKg ? { weightKg } : {}),
       ...(saved ? { customHabits: saved.habits } : {}),
       ...(saved?.energy ? { plan: saved.energy, goalMode: 'plan' as const } : {}),
-    }),
+    })),
   reset: () => set(empty),
 }));
 

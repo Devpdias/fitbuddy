@@ -23,7 +23,9 @@ export default function BuddyStep() {
   const userId = useUserId();
   const client = useQueryClient();
   const mascots = useMascots();
-  const [selected, setSelected] = useState<MascotId>('miau');
+  // Quem volta aos 18 anos mantém o buddy que já tinha.
+  const [choice, setSelected] = useState<MascotId | null>(null);
+  const selected = choice ?? mascots.data?.find((m) => m.primary)?.id ?? 'miau';
 
   const finish = useMutation({
     mutationFn: async (mascot: MascotId) => {
@@ -57,7 +59,7 @@ export default function BuddyStep() {
       onNext={() => complete && finish.mutate(selected)}
     >
       <StepTitle center title="Quem vai com você?" hint="Este será seu parceiro principal. Os outros também aparecem pelo caminho." />
-      {mascots.isPending ? <ActivityIndicator color={colors.greenAction} size="large" /> : null}
+      {mascots.isPending ? <ActivityIndicator accessibilityLabel="Carregando" color={colors.greenAction} size="large" /> : null}
       {mascots.error ? (
         <>
           <InlineError message={toAppError(mascots.error).message} />

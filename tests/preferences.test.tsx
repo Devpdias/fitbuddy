@@ -79,6 +79,14 @@ describe('cartão de metas', () => {
     expect(await screen.findByText('2.100 kcal')).toBeTruthy();
   });
 
+  it('não mostra calorias se a preferência não puder ser lida', async () => {
+    service.get.mockRejectedValue(new Error('sem rede'));
+    await renderScreen(card);
+    await act(async () => {});
+    expect(screen.queryByText(/kcal/)).toBeNull();
+    expect(screen.getByText('120 g')).toBeTruthy();
+  });
+
   it('esconde só as calorias, inclusive enquanto a preferência carrega', async () => {
     let finish = (_: Preferences) => {};
     service.get.mockReturnValue(new Promise((resolve) => { finish = resolve; }));

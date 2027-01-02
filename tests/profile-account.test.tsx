@@ -11,7 +11,7 @@ import Account from '../app/perfil/conta';
 import DeleteAccount from '../app/perfil/excluir';
 import Privacy from '../app/perfil/privacidade';
 import ChangePassword from '../app/perfil/senha';
-import { renderScreen } from './helpers';
+import { newClient, renderScreen } from './helpers';
 
 jest.mock('@/features/auth/services/authService', () => ({
   authService: { changePassword: jest.fn(), deleteAccount: jest.fn(), signOut: jest.fn() },
@@ -55,7 +55,7 @@ describe('trocar a senha', () => {
     await fill();
     await press('Trocar senha');
     expect(await screen.findByText('Senha trocada!')).toBeTruthy();
-    expect(screen.getByText(/Os outros saíram da conta/)).toBeTruthy();
+    expect(screen.getByText(/Os outros vão sair da conta em até 1 hora/)).toBeTruthy();
     expect(auth.changePassword).toHaveBeenCalledWith({ email, current: 'miaufeliz26', next: 'miaufeliz27' });
   });
 
@@ -110,11 +110,13 @@ describe('excluir a conta', () => {
     expect(useSessionStore.getState().session).not.toBeNull();
   });
 
-  it('exclui uma vez só, encerra a sessão e apaga o rascunho', async () => {
+  it('exclui uma vez só, encerra a sessão e apaga o rascunho e o cache', async () => {
     useOnboardingStore.getState().set({ email, birthDate: '1999-03-14' });
     let finish = () => {};
     auth.deleteAccount.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
-    await renderScreen(<DeleteAccount />);
+    const client = newClient();
+    client.setQueryData(['profile', 'u1'], { displayName: 'Ana' });
+    await renderScreen(<DeleteAccount />, client);
     await type('Sua senha', 'miaufeliz26');
     await mark();
     const button = screen.getByRole('button', { name: 'Excluir minha conta' });
@@ -126,6 +128,7 @@ describe('excluir a conta', () => {
     await act(async () => finish());
     await waitFor(() => expect(useSessionStore.getState().session).toBeNull());
     expect(auth.deleteAccount).toHaveBeenCalledTimes(1);
+    expect(client.getQueryCache().getAll()).toHaveLength(0);
     expect(useOnboardingStore.getState()).toMatchObject({ email: null, birthDate: null });
   });
 });

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { isTeen } from '@/features/health/domain/birthDate';
 import type { Sex } from '@/features/health/domain/types';
@@ -55,7 +55,7 @@ function Editor({ profile, saved }: { profile: Profile; saved: SavedGoals }) {
     },
   });
   const submit = handleSubmit((form) =>
-    save.mutate({ ...form, weightKg: form.weightKg === saved.weightKg ? null : form.weightKg }, { onSuccess: () => goBack() }),
+    save.mutate({ ...form, weightKg: form.weightKg === saved.weightKg ? null : form.weightKg }, { onSuccess: () => { AccessibilityInfo.announceForAccessibility('Dados salvos.'); goBack(); } }),
   );
 
   return (

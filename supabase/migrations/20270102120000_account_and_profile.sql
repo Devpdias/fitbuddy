@@ -70,6 +70,9 @@ begin
   insert into public.water_goals (user_id, valid_from, goal_ml)
   values (v_user, v_today, p_water_ml)
   on conflict (user_id, valid_from) do update set goal_ml = excluded.goal_ml;
+-- Sem isto o erro leva a linha inteira, com dados de saúde, para o log do banco.
+exception when check_violation or not_null_violation or numeric_value_out_of_range then
+  raise exception 'invalid_data' using errcode = '23514';
 end $$;
 
 create function private.complete_onboarding(
@@ -93,7 +96,7 @@ begin
   update public.profiles set
     birth_date = p_birth_date, sex = p_sex,
     gender_identity = nullif(btrim(p_gender_identity), ''),
-    height_cm = p_height_cm, activity_level = p_activity_level, goal = p_goal,
+    height_cm = coalesce(p_height_cm, height_cm), activity_level = p_activity_level, goal = p_goal,
     timezone = p_timezone, onboarded_at = now()
   where id = v_user;
 
@@ -122,6 +125,9 @@ begin
   perform private.save_goals(p_calories_kcal, p_protein_g, p_carbs_g, p_fat_g,
     p_workouts_per_week, p_water_ml, p_goals_source, p_professional_confirmed);
   perform private.set_primary_mascot(p_mascot_id);
+-- Sem isto o erro leva a linha inteira, com dados de saúde, para o log do banco.
+exception when check_violation or not_null_violation or numeric_value_out_of_range then
+  raise exception 'invalid_data' using errcode = '23514';
 end $$;
 
 -- Apaga só a conta de quem chama. Os dados ligados a ela saem por cascade.
@@ -143,6 +149,11 @@ begin
         else false end
   ) then
     raise exception 'reauthentication_required' using errcode = '42501';
+  end if;
+  -- Pedidos de link por e-mail não têm ligação com o usuário. A permissão pode faltar num projeto
+  -- hospedado, e isso não pode impedir a exclusão.
+  if has_table_privilege('auth.flow_state', 'delete') then
+    delete from auth.flow_state where user_id = v_user;
   end if;
   delete from auth.users where id = v_user;
 end $$;

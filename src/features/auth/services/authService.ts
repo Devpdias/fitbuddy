@@ -81,7 +81,7 @@ export const authService = {
   /** Troca a senha e encerra as sessões dos outros aparelhos. */
   async changePassword(input: { email: string; current: string; next: string }): Promise<void> {
     await confirmPassword(input.email, input.current);
-    await run(supabase.auth.updateUser({ password: input.next }));
+    await run(supabase.auth.updateUser({ password: input.next, current_password: input.current }));
     // A senha já mudou: uma falha aqui não pode parecer que a troca deu errado.
     await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined);
   },

@@ -8,6 +8,7 @@ import { AppError } from '@/lib/errors';
 import AboutYou from '../app/onboarding/index';
 import { renderScreen } from './helpers';
 
+jest.mock('@/features/profile/services/preferencesService', () => ({ preferencesService: { get: jest.fn() } }));
 jest.mock('@/features/auth/services/authService', () => ({ authService: { signOut: jest.fn() } }));
 jest.mock('@/features/profile/services/profileService', () => ({ profileService: {} }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));

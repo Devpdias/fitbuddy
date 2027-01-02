@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(48);
+select plan(54);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana","legal_version":"v1"}'),
@@ -65,6 +65,23 @@ update profiles set onboarded_at = '2026-01-01' where id::text like '%0a';
 set local role authenticated;
 select lives_ok($$select pg_temp.onboard('plan', 'female', 165, 60)$$, 'repetir com a mesma data funciona');
 select is((select onboarded_at from profiles), now(), 'cada conclusao atualiza onboarded_at');
+select pg_temp.onboard('plan', 'female', null, null);
+select is((select height_cm from profiles), 165::numeric, 'refazer sem informar altura nao apaga a que ja existia');
+
+-- O erro do banco levaria a linha inteira para o log. O nosso não carrega nenhum valor.
+create function pg_temp.leak(p_sql text) returns text language plpgsql as $$
+declare v_message text; v_detail text; v_state text;
+begin
+  execute p_sql;
+  return 'sem erro';
+exception when others then
+  get stacked diagnostics v_message = message_text, v_detail = pg_exception_detail, v_state = returned_sqlstate;
+  return concat_ws('|', v_state, v_message, nullif(v_detail, ''));
+end $$;
+select is(pg_temp.leak($$select pg_temp.onboard('plan', 'female', 165, 900)$$), '23514|invalid_data', 'peso fora do limite nao vaza');
+select is(pg_temp.leak($$select pg_temp.onboard('plan', 'female', 99999, 60)$$), '23514|invalid_data', 'altura que nao cabe na coluna nao vaza');
+select is(pg_temp.leak($$select complete_onboarding('1995-05-10', 'female', null, 165, 60, 'moderate', 'maintain', null, null, 'miau', 2000, 96, 200, 60, 4, 1750, 'plan')$$), '23514|invalid_data', 'fuso ausente nao vaza');
+select is(pg_temp.leak($$select save_goals(90000, 96, 200, 60, 4, 1750, 'plan')$$), '23514|invalid_data', 'meta fora do limite nao vaza');
 
 -- ----------------------------------------------------- exclusão de conta
 select save_food('00000000-0000-0000-0002-00000000000a', 'Granola da Ana', 30, 'g', 150);
@@ -95,6 +112,9 @@ begin
   return query select 'food_servings', count(*) from public.food_servings where food_id::text = '00000000-0000-0000-0002-' || right(p_user::text, 12);
   return query select 'food_aliases', count(*) from public.food_aliases where food_id::text = '00000000-0000-0000-0002-' || right(p_user::text, 12);
 end $$;
+insert into auth.flow_state (id, user_id, provider_type, authentication_method) values
+  (gen_random_uuid(), '00000000-0000-0000-0000-00000000000a', 'email', 'recovery'),
+  (gen_random_uuid(), '00000000-0000-0000-0000-00000000000b', 'email', 'recovery');
 create temp table beto_before as select * from pg_temp.rows_of('00000000-0000-0000-0000-00000000000b');
 create temp table catalog_before as select count(*) as n from foods where owner_id is null;
 
@@ -152,6 +172,8 @@ select lives_ok('select public.delete_account()', 'login por senha recente apaga
 select lives_ok('select public.delete_account()', 'repetir e seguro');
 reset role;
 select is((select count(*)::int from auth.users where id::text like '00000000-%0a'), 0, 'o login da ana sai');
+select results_eq($$select right(user_id::text, 1) from auth.flow_state where user_id::text like '00000000-%'$$, array['b'],
+  'os pedidos de link da ana saem, os do beto ficam');
 select is_empty($$select tab, n from pg_temp.rows_of('00000000-0000-0000-0000-00000000000a') where n > 0$$,
   'nenhuma linha da ana fica em tabela nenhuma');
 select is((select count(*)::int from auth.users where id::text like '00000000-%0b'), 1, 'o login do beto fica');

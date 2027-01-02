@@ -112,8 +112,12 @@ it('quem fez 18 anos reencontra os próprios dados e o plano', () => {
   const energy = { calories: 2000, proteinG: 150, carbsG: 200, fatG: 65 };
   const habits = { waterMl: 2250, workoutsPerWeek: 2 };
   store().reset();
-  store().set({ birthDate: '2000-01-01', sex: 'female' });
-  store().resume({ goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, saved: { energy, habits } });
+  store().set({ birthDate: '2000-01-01', sex: 'female', genderIdentity: 'Mulher' });
+  store().resume({
+    goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, genderIdentity: 'Não binário', dietary: ['vegan'], saved: { energy, habits },
+  });
+  // O texto escrito agora vale mais que o salvo.
+  expect(store()).toMatchObject({ genderIdentity: 'Mulher', dietary: ['vegan'], shareBody: true });
   expect(store()).toMatchObject({ goal: 'care_health', activity: 'active', heightCm: 158, weightKg: 51, goalMode: 'plan' });
   store().set({ heightCm: 160, weightKg: 53 });
   expect(goals()).toEqual({ energy, habits, source: 'plan', professionalConfirmed: false });

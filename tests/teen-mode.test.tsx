@@ -45,7 +45,7 @@ beforeEach(() => {
   useSessionStore.setState({ ready: true, session: null });
 });
 
-function signIn(saved: SavedGoals, profile: { birthDate?: string; sex?: 'female'; heightCm?: number } = {}) {
+function signIn(saved: SavedGoals, profile: { birthDate?: string; sex?: 'female'; heightCm?: number; genderIdentity?: string } = {}) {
   useSessionStore.setState({ ready: true, session: { user: { id: 'u1' } } as never });
   service.getProfile.mockResolvedValue({
     id: 'u1', displayName: 'Caio', genderIdentity: null, birthDate, sex: null, heightCm: null, activity: 'moderate',
@@ -95,7 +95,8 @@ it('adulto começa informando altura e peso e pode desmarcar', async () => {
 });
 
 it('quem fez 18 anos completa os dados e reencontra o plano', async () => {
-  signIn(withPlan, { birthDate: '2000-03-14', heightCm: 158 });
+  signIn(withPlan, { birthDate: '2000-03-14', heightCm: 158, genderIdentity: 'Não binário' });
+  jest.mocked(preferencesService).get.mockResolvedValue({ ...preferences, dietary: ['gluten_free'] });
   await renderScreen(<AboutYou />);
   expect(await screen.findByText(/Você já tem 18 anos/)).toBeTruthy();
   await waitFor(() => expect(screen.getByLabelText('Data de nascimento').props.value).toBe('14/03/2000'));
@@ -103,8 +104,19 @@ it('quem fez 18 anos completa os dados e reencontra o plano', async () => {
   await fireEvent.press(screen.getByRole('radio', { name: 'Feminino' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled());
   await press('Continuar');
-  expect(store()).toMatchObject({ heightCm: 158, weightKg: 52, goal: 'build_habits' });
+  expect(store()).toMatchObject({ heightCm: 158, weightKg: 52, goal: 'build_habits', shareBody: true });
+  // O onboarding regrava estes campos: vazios, apagariam o que a pessoa já tinha salvo.
+  expect(store()).toMatchObject({ genderIdentity: 'Não binário', dietary: ['gluten_free'] });
   expect(goalSetOf(store())).toEqual({ habits, energy, source: 'plan', professionalConfirmed: false });
+});
+
+it('quem não informou o corpo antes dos 18 não recebe medidas inventadas', async () => {
+  signIn({ ...withPlan, weightKg: null }, { birthDate: '2000-03-14' });
+  await renderScreen(<AboutYou />);
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled());
+  await fireEvent.press(screen.getByRole('radio', { name: 'Feminino' }));
+  await press('Continuar');
+  expect(store().shareBody).toBe(false);
 });
 
 it('quem fez 18 anos não avança sem os dados que já tinha', async () => {

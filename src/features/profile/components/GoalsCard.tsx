@@ -12,9 +12,9 @@ const workouts = (n: number) => `${n} ${n === 1 ? 'treino' : 'treinos'}`;
 
 /** Metas do dia. O consumo entra na fase 2, com o diário de refeições. */
 export function GoalsCard({ habits, energy }: { habits: HabitGoals; energy: EnergyGoals | null }) {
-  const { data: preferences, isLoading } = usePreferences();
-  // Quem escondeu as calorias não deve vê-las nem por um instante, enquanto a preferência carrega.
-  const showCalories = preferences.showCalories && !isLoading;
+  const { data: preferences, loaded } = usePreferences();
+  // Quem escondeu as calorias não deve vê-las enquanto a preferência carrega ou se ela falhar.
+  const showCalories = preferences.showCalories && loaded;
   if (!energy) {
     return (
       <View style={[styles.card, styles.row]}>

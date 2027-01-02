@@ -39,8 +39,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
   line: { borderTopWidth: 1.5, borderColor: colors.line },
-  track: { width: 52, height: 32, borderRadius: 16, padding: 4, backgroundColor: colors.control },
-  trackOn: { backgroundColor: colors.greenAction },
+  // A borda escura dá contraste à chave desligada, que no mockup quase some no fundo.
+  track: { width: 52, height: 32, borderRadius: 16, borderWidth: 2, padding: 2, borderColor: colors.textSoft, backgroundColor: colors.control },
+  trackOn: { borderColor: colors.greenAction, backgroundColor: colors.greenAction },
   thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white },
   thumbOn: { alignSelf: 'flex-end' },
 });

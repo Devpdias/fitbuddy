@@ -40,7 +40,7 @@ export default function Home() {
         </View>
         <Mascot id={buddy?.id ?? 'miau'} state="motivating" width={128} height={140} animated label={buddy?.name} />
       </View>
-      {goals.isPending ? <ActivityIndicator color={colors.greenAction} size="large" /> : null}
+      {goals.isPending ? <ActivityIndicator accessibilityLabel="Carregando" color={colors.greenAction} size="large" /> : null}
       {goals.error ? (
         <>
           <InlineError message={toAppError(goals.error).message} />

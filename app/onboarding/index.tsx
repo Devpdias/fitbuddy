@@ -10,6 +10,7 @@ import { SEXES, type Sex } from '@/features/health/domain/types';
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { StepScreen } from '@/features/onboarding/components/StepScreen';
 import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
+import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useGoals, useProfile } from '@/features/profile/hooks/useProfile';
 import { maskBrDate, parseBrDate } from '@/lib/dates';
 import { toAppError } from '@/lib/errors';
@@ -29,7 +30,9 @@ export default function AboutYou() {
   const cameOfAge = Boolean(profile?.birthDate);
   const saved = useGoals(cameOfAge);
   // Sem os dados salvos, refazer o onboarding trocaria o plano e o peso pelos valores iniciais.
-  const missingSaved = cameOfAge && !saved.data;
+  const preferences = usePreferences();
+  const missingSaved = cameOfAge && (!saved.data || !preferences.loaded);
+  const failure = saved.error ?? preferences.error;
   // Data já salva não muda mais: o banco recusa outra.
   const known = profile?.birthDate ?? birthDate;
   const [typed, setBirth] = useState<string | null>(null);
@@ -51,23 +54,24 @@ export default function AboutYou() {
       resume({
         goal: profile.goal, activity: profile.activity, heightCm: profile.heightCm,
         weightKg: saved.data?.weightKg ?? null, saved: saved.data,
+        genderIdentity: profile.genderIdentity, dietary: preferences.data.dietary,
       });
     }
     router.push('/onboarding/objetivo');
   };
 
   return (
-    <StepScreen step={1} action="Continuar" onNext={next} loading={missingSaved && saved.isPending} disabled={missingSaved} gap={24}>
+    <StepScreen step={1} action="Continuar" onNext={next} loading={missingSaved && !failure} disabled={missingSaved} gap={24}>
       <View style={styles.row}>
         <Mascot id="miau" state="motivating" width={92} height={103} />
         <Bubble>{cameOfAge
           ? 'Você já tem 18 anos! Me conta mais um pouquinho para montar suas novas metas?'
           : `Oi, ${name ?? 'tudo bem'}! Me conta um pouquinho sobre você?`}</Bubble>
       </View>
-      {missingSaved && saved.error ? (
+      {missingSaved && failure ? (
         <View style={styles.group}>
-          <InlineError message={toAppError(saved.error).message} />
-          <Button kind="secondary" title="Tentar de novo" loading={saved.isFetching} onPress={() => saved.refetch()} />
+          <InlineError message={toAppError(failure).message} />
+          <Button kind="secondary" title="Tentar de novo" loading={saved.isFetching} onPress={() => { saved.refetch(); preferences.refetch(); }} />
         </View>
       ) : null}
       <View style={styles.group}>

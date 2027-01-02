@@ -21,7 +21,7 @@ export default function ChangePassword() {
   return (
     <Screen header={header} footer={<Button title="Voltar para Conta" onPress={() => goBack()} />}>
       <Message state="celebrating" title="Senha trocada!">
-        Você continua neste aparelho. Os outros saíram da conta e vão pedir a senha nova.
+        Você continua neste aparelho. Os outros vão sair da conta em até 1 hora e pedir a senha nova.
       </Message>
     </Screen>
   );
@@ -39,7 +39,7 @@ function Form({ onDone }: { onDone: () => void }) {
   const submit = handleSubmit((form) =>
     change.mutate({ current: form.current, next: form.password }, {
       onSuccess: () => {
-        AccessibilityInfo.announceForAccessibility('Senha trocada. Os outros aparelhos saíram da conta.');
+        AccessibilityInfo.announceForAccessibility('Senha trocada. Os outros aparelhos vão sair da conta em até 1 hora.');
         onDone();
       },
       onError: (error) => {

@@ -1,5 +1,5 @@
-import { useState, type ComponentRef, type Ref } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useEffect, useState, type ComponentRef, type Ref } from 'react';
+import { AccessibilityInfo, Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, fonts, radius } from '@/theme/tokens';
 
@@ -27,13 +27,14 @@ export function Field({ label, icon, suffix, error, password = false, ref, ...in
         <TextInput
           ref={ref}
           accessibilityLabel={suffix ? `${label}, em ${suffix}` : label}
+          accessibilityHint={error}
           placeholderTextColor={colors.textSoft}
           maxFontSizeMultiplier={1.4}
           secureTextEntry={password && !visible}
           {...input}
           style={styles.input}
         />
-        {suffix ? <Txt variant="label" color={colors.textSoft} style={styles.suffix} importantForAccessibility="no">{suffix}</Txt> : null}
+        {suffix ? <Txt variant="label" color={colors.textSoft} style={styles.suffix} importantForAccessibility="no" accessibilityElementsHidden>{suffix}</Txt> : null}
         {password ? (
           <IconButton icon="eye" label={visible ? 'Ocultar senha' : 'Mostrar senha'} onPress={() => setVisible(!visible)} />
         ) : null}
@@ -44,6 +45,10 @@ export function Field({ label, icon, suffix, error, password = false, ref, ...in
 }
 
 export function InlineError({ message }: { message: string }) {
+  // accessibilityLiveRegion só existe no Android.
+  useEffect(() => {
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
   return (
     <View style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Icon name="info" size={16} color={colors.error} />

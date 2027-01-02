@@ -28,7 +28,7 @@ describe('changePassword', () => {
   it('confere a atual, troca e encerra só as outras sessões', async () => {
     await change();
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@exemplo.com', password: 'atual123' });
-    expect(auth.updateUser).toHaveBeenCalledWith({ password: 'nova1234' });
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: 'nova1234', current_password: 'atual123' });
     expect(auth.signOut.mock.calls).toEqual([[{ scope: 'others' }]]);
   });
 

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
@@ -43,7 +43,7 @@ export default function PersonalGoals({ teenFloor = TEEN_CALORIE_FLOOR }: Props)
           <InlineError message={toAppError(saved.error).message} />
           <Button kind="secondary" title="Tentar de novo" onPress={() => saved.refetch()} />
         </>
-      ) : <ActivityIndicator color={colors.greenAction} size="large" />}
+      ) : <ActivityIndicator accessibilityLabel="Carregando" color={colors.greenAction} size="large" />}
     </Screen>
   );
 }
@@ -87,7 +87,7 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
           {save.error ? <InlineError message={toAppError(save.error).message} /> : null}
           <Button
             title="Salvar metas" disabled={!ready} loading={save.isPending}
-            onPress={() => save.mutate({ habits: habitsOf(goals), energy, source, professionalConfirmed: teen && energy !== null && confirmed }, { onSuccess: () => goBack() })}
+            onPress={() => save.mutate({ habits: habitsOf(goals), energy, source, professionalConfirmed: teen && energy !== null && confirmed }, { onSuccess: () => { AccessibilityInfo.announceForAccessibility('Metas salvas.'); goBack(); } })}
           />
         </>
       }
