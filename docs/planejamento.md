@@ -277,7 +277,7 @@ Entram depois: `expo-notifications` (fase 3), `expo-camera` (fase 2C), `expo-loc
 | Serviço de e-mail (SMTP) | O envio padrão do Supabase é limitado e não serve para produção | Antes do lançamento |
 | Termos e Política de Privacidade | Textos não existem | Antes do lançamento |
 | Conta Expo (EAS) e Apple Developer | iOS não compila no Windows. O EAS compila na nuvem | Primeiro teste em iOS |
-| Base de alimentos | TACO, 4ª edição. Falta obter a planilha oficial | Fase 2B |
+| Base de alimentos | TACO, 4ª edição, com complemento do USDA e medidas do IBGE. Fontes conferidas no [desenho da 2B](superpowers/specs/2026-12-31-fase-2b-diario-design.md) | Fase 2B |
 | IA para fotos | Em espera. Opções open source na seção 12.10 | Fase 2C |
 | Artes | `sad`, cenários e roupas em outras poses e mascotes | Fase 6 |
 
