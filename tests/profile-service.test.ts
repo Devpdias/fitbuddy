@@ -96,10 +96,10 @@ describe('profileService', () => {
   });
 
   it('traduz a recusa de calorias para menores', async () => {
-    rpc.mockResolvedValue({ data: null, error: { code: '22023', message: 'teen_calories_unavailable' } } as never);
+    rpc.mockResolvedValue({ data: null, error: { code: '22023', message: 'teen_calories_below_floor' } } as never);
     await expect(profileService.saveGoals({
       habits: { waterMl: 2000, workoutsPerWeek: 3 }, energy: null, source: 'plan', professionalConfirmed: true,
-    })).rejects.toMatchObject({ code: 'teen_calories_unavailable' });
+    })).rejects.toMatchObject({ code: 'teen_calories_below_floor' });
   });
 });
 

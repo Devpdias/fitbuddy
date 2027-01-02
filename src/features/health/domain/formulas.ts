@@ -38,11 +38,11 @@ export const GOAL_LIMITS = {
 } as const;
 
 /**
- * Menor meta de calorias aceita dos 13 aos 17 anos. null = ainda não definida por um
- * nutricionista, e sem ela o app não aceita calorias nessa idade.
+ * Menor meta de calorias aceita dos 13 aos 17 anos. Por ora é o mínimo geral do app:
+ * falta um nutricionista definir o valor para essa idade.
  * O banco decide, em private.teen_calorie_floor(). Mude os dois juntos.
  */
-export const TEEN_CALORIE_FLOOR: number | null = null;
+export const TEEN_CALORIE_FLOOR: number = GOAL_LIMITS.calories.min;
 
 /** Menor proteína que a estimativa sugere. Um plano próprio pode ter menos. */
 const MIN_SUGGESTED_PROTEIN = 50;

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { GoalModePicker } from '@/features/health/components/GoalModePicker';
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
-import { ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
+import { NutritionistAdvice, ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
 import { GOAL_LIMITS, TEEN_CALORIE_FLOOR, basalMetabolicRate, calorieFloor } from '@/features/health/domain/formulas';
 import { DIETARY_PREFERENCES, type DietaryPreference } from '@/features/health/domain/types';
 import { dietaryLabels } from '@/features/health/labels';
@@ -18,7 +18,7 @@ import { Bubble } from '@/ui/Bubble';
 import { ChoiceTile } from '@/ui/Choice';
 import { Txt } from '@/ui/Txt';
 
-type Props = { teenFloor?: number | null };
+type Props = { teenFloor?: number };
 
 export default function GoalsStep({ teenFloor = TEEN_CALORIE_FLOOR }: Props) {
   const draft = useOnboardingStore();
@@ -32,15 +32,16 @@ export default function GoalsStep({ teenFloor = TEEN_CALORIE_FLOOR }: Props) {
   // O piso calculado vale para a estimativa. O plano da pessoa segue só o limite geral.
   const minCalories = canEstimate(draft) && goalMode === 'estimate'
     ? calorieFloor(basalMetabolicRate({ ...draft, age: ageOn(draft.birthDate, toIsoDate(new Date())) }))
-    : Math.max(GOAL_LIMITS.calories.min, adult ? 0 : teenFloor ?? 0);
+    : Math.max(GOAL_LIMITS.calories.min, adult ? 0 : teenFloor);
 
   return (
     <StepScreen step={4} action="Combinado!" disabled={!goalSetOf(draft, undefined, teenFloor)} onBack={router.back} onNext={() => router.push('/onboarding/buddy')}>
       <StepTitle title="Suas metas" hint="Escolha como quer começar. Dá para mudar depois." />
-      <GoalModePicker teen={!adult} canEstimate={canEstimate(draft)} teenFloor={teenFloor} value={goalMode} onChange={(mode) => set({ goalMode: mode })} />
+      <GoalModePicker teen={!adult} canEstimate={canEstimate(draft)} value={goalMode} onChange={(mode) => set({ goalMode: mode })} />
       {goals && goalMode === 'none' ? <HabitGoalsEditor value={goals} onChange={draft.setGoals} /> : null}
       {goals && goalMode !== 'none' ? (
         <>
+          {adult ? null : <NutritionistAdvice />}
           <GoalsEditor key={goalMode} value={goals} onChange={draft.setGoals} minCalories={minCalories} weightKg={adult && draft.shareBody ? draft.weightKg : undefined} />
           {adult ? null : (
             <ProfessionalConfirmation checked={professionalConfirmed} onChange={(v) => set({ professionalConfirmed: v })} />

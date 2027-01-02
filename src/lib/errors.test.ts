@@ -6,7 +6,6 @@ it.each([
   [{ code: '22023', message: 'teen_notice_required' }, 'teen_notice'],
   [{ code: 'P0001', message: 'mascot_locked' }, 'mascot_locked'],
   [{ code: '22023', message: 'professional_plan_required' }, 'professional_plan_required'],
-  [{ code: '22023', message: 'teen_calories_unavailable' }, 'teen_calories_unavailable'],
   [{ code: '22023', message: 'teen_calories_below_floor' }, 'teen_calories_below_floor'],
   [{ code: '22023', message: 'birth_date_locked' }, 'birth_date_locked'],
   [{ code: '42501', message: 'reauthentication_required' }, 'reauthentication_required'],

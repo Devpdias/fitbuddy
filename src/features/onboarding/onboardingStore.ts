@@ -143,13 +143,13 @@ export function goalsDraftOf(draft: Draft, today = toIsoDate(new Date())): Goals
 }
 
 /** Metas prontas para gravar, ou null se ainda falta algo. */
-export function goalSetOf(draft: Draft, today?: string, teenFloor: number | null = TEEN_CALORIE_FLOOR): GoalSet | null {
+export function goalSetOf(draft: Draft, today?: string, teenFloor = TEEN_CALORIE_FLOOR): GoalSet | null {
   const goals = goalsDraftOf(draft, today);
   if (!goals) return null;
   const energy = energyOf(goals);
   if (!energy && draft.goalMode !== 'none') return null;
   const teenPlan = energy !== null && isTeen(draft.birthDate);
-  if (teenPlan && (teenFloor === null || energy.calories < teenFloor || !draft.professionalConfirmed)) return null;
+  if (teenPlan && (energy.calories < teenFloor || !draft.professionalConfirmed)) return null;
   const edited = draft.goalMode === 'estimate' ? draft.customGoals : draft.customHabits;
   return {
     habits: habitsOf(goals), energy,

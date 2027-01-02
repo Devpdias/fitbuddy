@@ -42,7 +42,6 @@ O service converte as falhas do Supabase em `AppError`. Resposta fora do formato
 | `mascot_locked` | `mascot_locked` |
 | `birth_date_locked` | `birth_date_locked` |
 | `professional_plan_required` | `professional_plan_required` |
-| `teen_calories_unavailable` | `teen_calories_unavailable` |
 | `teen_calories_below_floor` | `teen_calories_below_floor` |
 | `reauthentication_required` | `reauthentication_required` |
 | `goal_not_allowed`, `estimate_not_allowed`, `adult_data_required`, `birth_date_required`, `invalid_timezone`, `invalid_data` | `invalid_data` |

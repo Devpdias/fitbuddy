@@ -36,7 +36,7 @@ const noPlan: SavedGoals = { habits, energy: null, source: 'suggested', professi
 const withPlan: SavedGoals = { habits, energy, source: 'plan', professionalConfirmed: true, weightKg: 52 };
 /** Gravadas antes de a confirmação do profissional existir. */
 const oldPlan: SavedGoals = { ...withPlan, professionalConfirmed: false };
-// Número só de teste: o piso real ainda não foi definido.
+// Número só de teste, diferente do mínimo geral, para provar que o piso próprio é usado.
 const teenFloor = 1900;
 
 beforeEach(() => {
@@ -178,11 +178,15 @@ describe('metas pessoais', () => {
     await waitFor(() => expect(saved()).toEqual({ habits: { waterMl: 2000, workoutsPerWeek: 4 }, energy: null, source: 'manual', professionalConfirmed: false }));
   });
 
-  it('sem piso definido, menor não adiciona plano e vê o motivo', async () => {
+  it('menor vê a recomendação do nutricionista ao informar calorias', async () => {
     signIn(noPlan);
     await renderScreen(<PersonalGoals />);
-    expect(await screen.findByText('Metas de calorias para menores de 18 anos ainda não estão disponíveis no app.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Adicionar meu plano' })).toBeNull();
+    const advice = /Recomendamos verificar com um nutricionista quantas calorias/;
+    expect(await screen.findByText('Água')).toBeTruthy();
+    expect(screen.queryByText(advice)).toBeNull();
+    await press('Adicionar meu plano');
+    expect(screen.getByText(advice)).toBeTruthy();
+    expect(screen.getByLabelText('Energia em kcal')).toBeTruthy();
   });
 
   it('menor com calorias antigas sem confirmação vê e salva só água e treinos', async () => {
@@ -220,11 +224,22 @@ describe('metas pessoais', () => {
     await fireEvent.press(confirmation);
     expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
     await type('Energia em kcal', '2000');
-    await fireEvent.press(confirmation);
     expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
     await fireEvent.press(confirmation);
     await press('Salvar metas');
     await waitFor(() => expect(saved()).toEqual({ habits, energy, source: 'plan', professionalConfirmed: true }));
+  });
+
+  it('mudar as calorias de um plano já confirmado pede nova confirmação; mudar a água, não', async () => {
+    signIn(withPlan);
+    await renderScreen(<PersonalGoals />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Aumentar Água' }));
+    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeEnabled();
+    await type('Energia em kcal', '1300');
+    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Um nutricionista ou médico definiu este plano comigo' }));
+    await press('Salvar metas');
+    await waitFor(() => expect(saved()).toMatchObject({ energy: { calories: 1300 }, professionalConfirmed: true }));
   });
 
   it('menor pode voltar a acompanhar só água e treinos', async () => {

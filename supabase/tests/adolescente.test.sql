@@ -55,8 +55,8 @@ select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'sug
   '22023', 'estimate_not_allowed', 'menor nao recebe estimativa de calorias');
 select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'plan')$$,
   '22023', 'professional_plan_required', 'no onboarding, plano sem confirmacao e recusado');
-select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'plan', null, true)$$,
-  '22023', 'teen_calories_unavailable', 'no onboarding, sem piso definido nem plano confirmado passa');
+select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 1199, 'plan', null, true)$$,
+  '22023', 'teen_calories_below_floor', 'no onboarding, abaixo do minimo e recusado mesmo com plano confirmado');
 select is((select onboarded_at from profiles), null, 'recusas nao deixam o onboarding pronto');
 -- Um dia antes dos 18: ainda vale a regra de menor.
 select lives_ok($$select pg_temp.teen(pg_temp.years(18) + 1, 'build_habits', null, 'suggested')$$,
@@ -82,7 +82,7 @@ select lives_ok($$insert into body_measurements (user_id, measured_on, weight_kg
 select is((select weight_kg from body_measurements), 50.0, 'e le o que gravou');
 update profiles set sex = 'male', height_cm = 170;
 
--- save_goals sem piso definido, na ordem das regras
+-- save_goals, na ordem das regras
 select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'suggested', true)$$,
   '22023', 'estimate_not_allowed', 'estimativa nao passa nem confirmada');
 select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'manual', true)$$,
@@ -95,15 +95,14 @@ select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan',
   '22023', 'professional_plan_required', 'confirmacao falsa, recusa');
 select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan', null)$$,
   '22023', 'professional_plan_required', 'confirmacao nula conta como nao');
-select throws_ok($$select public.save_goals(4500, 120, 280, 65, 3, 2000, 'plan', true)$$,
-  '22023', 'teen_calories_unavailable', 'sem piso, nenhum valor passa');
+select lives_ok($$select public.save_goals(1200, 120, 280, 65, 3, 2000, 'plan', true)$$, 'com a confirmacao, o minimo e aceito');
 select throws_ok($$select private.teen_calorie_floor()$$, '42501', null, 'app nao chama a funcao do piso');
 select lives_ok($$select public.save_goals(null, null, null, null, 3, 2000, 'manual', true)$$, 'so agua e treinos nao pede plano');
 select is((select professional_confirmed from user_goals), false, 'sem calorias, a confirmacao nao e gravada');
 
--- Com piso. 2000 é um número qualquer para o teste, não uma recomendação; o rollback desfaz.
+-- Com outro piso. 2000 é um número qualquer para o teste, não uma recomendação; o rollback desfaz.
 reset role;
-select is(private.teen_calorie_floor(), null, 'o piso real ainda nao foi definido');
+select is(private.teen_calorie_floor(), 1200, 'o piso em uso e o minimo geral do app');
 create or replace function private.teen_calorie_floor()
 returns integer language sql immutable set search_path = '' as 'select 2000';
 set local role authenticated;

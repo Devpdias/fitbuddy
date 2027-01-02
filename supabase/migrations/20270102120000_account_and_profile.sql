@@ -5,11 +5,11 @@ alter table public.user_goals add column professional_confirmed boolean not null
 -- Sem isto um menor mudaria a própria idade. Só complete_onboarding grava a data.
 revoke update (birth_date) on public.profiles from authenticated;
 
--- Menor meta de calorias aceita dos 13 aos 17 anos. Nulo = nenhum profissional definiu o valor,
--- e sem ele menores não gravam calorias. O app repete o valor em TEEN_CALORIE_FLOOR.
+-- Menor meta de calorias aceita dos 13 aos 17 anos. Por ora é o mínimo geral do app:
+-- falta um nutricionista definir o valor para essa idade. O app repete o valor em TEEN_CALORIE_FLOOR.
 create function private.teen_calorie_floor()
 returns integer language sql immutable set search_path = '' as $$
-  select null::integer
+  select 1200
 $$;
 
 -- Ganham um parâmetro: sem apagar as antigas, a chamada ficaria ambígua.
@@ -45,8 +45,6 @@ begin
         raise exception 'estimate_not_allowed' using errcode = '22023';
       elsif p_professional_confirmed is not true then
         raise exception 'professional_plan_required' using errcode = '22023';
-      elsif v_floor is null then
-        raise exception 'teen_calories_unavailable' using errcode = '22023';
       elsif p_calories_kcal < v_floor then
         raise exception 'teen_calories_below_floor' using errcode = '22023';
       end if;

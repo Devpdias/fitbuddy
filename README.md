@@ -75,13 +75,13 @@ A pessoa cria a conta, conta um pouco sobre si, informa o próprio plano ou rece
 - [x] As 4 metas editáveis: calorias, proteínas, carboidratos e gorduras
 - [x] Perfil básico: ver dados, ajustar metas e objetivo, sair da conta
 - [x] Idade mínima de 13 anos e aviso com aceite obrigatório para menores de 18
-- [x] Dos 13 aos 17 anos, metas de calorias bloqueadas sem plano de profissional e sem piso definido
+- [x] Dos 13 aos 17 anos, campo de calorias com recomendação de nutricionista e confirmação do plano
 - [x] Confirmar a senha no cadastro
 - [x] Sexo, altura e peso opcionais para quem usa o próprio plano
 - [x] Editar dados, trocar de buddy e trocar a senha
 - [x] Preferências e privacidade
 - [x] Excluir a conta pelo app
-- [ ] Piso de calorias dos 13 aos 17 anos definido por nutricionista, para liberar o plano nessa idade
+- [ ] Mínimo de calorias dos 13 aos 17 anos definido por nutricionista, no lugar do mínimo geral
 - [ ] Notificações, junto com os primeiros lembretes
 - [ ] Termos de uso e Política de privacidade
 - [ ] Cadastro e link do e-mail testados em celular real

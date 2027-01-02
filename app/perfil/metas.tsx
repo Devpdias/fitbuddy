@@ -5,7 +5,7 @@ import { AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet, View } fro
 
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
-import { ProfessionalConfirmation, TeenPlanUnavailable } from '@/features/health/components/TeenPlan';
+import { NutritionistAdvice, ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
 import { isTeen } from '@/features/health/domain/birthDate';
 import {
   GOAL_LIMITS, NO_ENERGY, TEEN_CALORIE_FLOOR, basalMetabolicRate, calorieFloor, energyInUse, energyOf, habitsOf, suggestGoals,
@@ -28,7 +28,7 @@ import { Txt } from '@/ui/Txt';
 
 const header = <Header title="Metas pessoais" onBack={() => goBack()} />;
 
-type Props = { teenFloor?: number | null };
+type Props = { teenFloor?: number };
 
 export default function PersonalGoals({ teenFloor = TEEN_CALORIE_FLOOR }: Props) {
   const profile = useProfile().data;
@@ -49,7 +49,7 @@ export default function PersonalGoals({ teenFloor = TEEN_CALORIE_FLOOR }: Props)
 }
 
 type Edition = { goals: GoalsDraft; tracksEnergy: boolean; source: GoalSource; confirmed: boolean };
-type EditorProps = { profile: Profile; goal: Goal; birthDate: string; saved: SavedGoals; teenFloor: number | null };
+type EditorProps = { profile: Profile; goal: Goal; birthDate: string; saved: SavedGoals; teenFloor: number };
 
 function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
   const save = useSaveGoals();
@@ -70,12 +70,16 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
   const body: BodyProfile | null = !teen && sex && heightCm && activity && saved.weightKg
     ? { sex, heightCm, activity, goal, weightKg: saved.weightKg, age: ageOn(birthDate, toIsoDate(new Date())) }
     : null;
-  const minCalories = body && source !== 'plan' ? calorieFloor(basalMetabolicRate(body)) : Math.max(GOAL_LIMITS.calories.min, teen ? teenFloor ?? 0 : 0);
+  const minCalories = body && source !== 'plan' ? calorieFloor(basalMetabolicRate(body)) : Math.max(GOAL_LIMITS.calories.min, teen ? teenFloor : 0);
 
   const energy = tracksEnergy ? energyOf(goals) : null;
-  const allowed = !teen || (teenFloor !== null && confirmed && energy !== null && energy.calories >= teenFloor);
+  const allowed = !teen || (confirmed && energy !== null && energy.calories >= teenFloor);
   const ready = edited !== null && (!tracksEnergy || (energy !== null && allowed));
-  const change = (next: GoalsDraft) => setEdited({ ...current, goals: next, source: source === 'plan' ? 'plan' : 'manual' });
+  const change = (next: GoalsDraft) => {
+    // A confirmação vale para os números que o profissional definiu, não para os novos.
+    const sameEnergy = (['calories', 'proteinG', 'carbsG', 'fatG'] as const).every((key) => next[key] === goals[key]);
+    setEdited({ ...current, goals: next, source: source === 'plan' ? 'plan' : 'manual', confirmed: confirmed && sameEnergy });
+  };
   const label = goalLabels[goal];
 
   return (
@@ -104,14 +108,14 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
         </Pressable>
       </View>
       {source === 'plan' ? <Txt variant="small">Metas do seu plano. Troque quando ele mudar.</Txt> : null}
+      {teen && tracksEnergy ? <NutritionistAdvice /> : null}
       {tracksEnergy
         ? <GoalsEditor value={goals} onChange={change} minCalories={minCalories} weightKg={body?.weightKg} />
         : <HabitGoalsEditor value={goals} onChange={change} />}
       {teen && tracksEnergy ? (
         <ProfessionalConfirmation checked={confirmed} onChange={(v) => setEdited({ ...current, confirmed: v })} />
       ) : null}
-      {teen && teenFloor === null ? <TeenPlanUnavailable /> : null}
-      {source === 'plan' || (teen && teenFloor === null) ? null : (
+      {source === 'plan' ? null : (
         <Button kind="secondary" title="Adicionar meu plano" onPress={() => setEdited({ goals: { ...goals, ...NO_ENERGY }, tracksEnergy: true, source: 'plan', confirmed: false })} />
       )}
       {body ? (

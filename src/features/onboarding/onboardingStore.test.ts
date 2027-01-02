@@ -75,7 +75,7 @@ it('altura e peso vêm marcados só para adultos', () => {
 });
 
 describe('dos 13 aos 17', () => {
-  it('o plano só vale com piso definido, acima dele e confirmado', () => {
+  it('o plano só vale confirmado e a partir do piso', () => {
     store().set({ birthDate, teenNotice: true });
     store().set({ goalMode: 'plan' });
     store().setGoals({ calories: 2000, proteinG: 150, carbsG: 200, fatG: 65, waterMl: 2000, workoutsPerWeek: 3 });
@@ -83,7 +83,6 @@ describe('dos 13 aos 17', () => {
     store().set({ professionalConfirmed: true });
     expect(goalSetOf(store(), undefined, 1900)?.professionalConfirmed).toBe(true);
     expect(goalSetOf(store(), undefined, 2050)).toBeNull();
-    expect(goalSetOf(store(), undefined, null)).toBeNull();
   });
 
   it('descarta sexo, objetivo de emagrecer e a estimativa ao informar a idade', () => {

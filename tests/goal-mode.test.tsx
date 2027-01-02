@@ -93,21 +93,25 @@ describe('dos 13 aos 17', () => {
     expect(goalSetOf(store())).toEqual({ habits: { waterMl: 1750, workoutsPerWeek: 4 }, energy: null, source: 'suggested', professionalConfirmed: false });
   });
 
-  it('sem piso definido, não oferece o próprio plano e explica', async () => {
+  it('recomenda o nutricionista e deixa informar as calorias', async () => {
     await renderScreen(<GoalsStep />);
-    expect(screen.queryByText('Já tenho um plano')).toBeNull();
-    expect(screen.getByText('Metas de calorias para menores de 18 anos ainda não estão disponíveis no app.')).toBeTruthy();
-    await choose(/Começar sem metas de calorias/);
+    await choose(/Já tenho um plano/);
+    expect(screen.getByText(/Recomendamos verificar com um nutricionista quantas calorias/)).toBeTruthy();
+    await typePlan();
+    await type('Energia em kcal', '1150');
+    await confirm();
+    expect(button('Combinado!')).toBeDisabled();
+    await type('Energia em kcal', '1200');
     expect(button('Combinado!')).toBeEnabled();
+    expect(goalSetOf(store())).toMatchObject({ energy: { calories: 1200 }, source: 'plan', professionalConfirmed: true });
   });
 
-  // Número só de teste: o piso real ainda não foi definido.
+  // Número só de teste, diferente do mínimo geral, para provar que o piso próprio é usado.
   const teenFloor = 1900;
   const confirm = () => fireEvent.press(screen.getByRole('checkbox', { name: 'Um nutricionista ou médico definiu este plano comigo' }));
 
   it('com piso, só avança com a confirmação do profissional', async () => {
     await renderScreen(<GoalsStep teenFloor={teenFloor} />);
-    expect(screen.queryByText(/ainda não estão disponíveis/)).toBeNull();
     await choose(/Já tenho um plano/);
     await typePlan();
     expect(button('Combinado!')).toBeDisabled();

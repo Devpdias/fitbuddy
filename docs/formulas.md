@@ -29,8 +29,8 @@ São estimativas para adultos saudáveis. Não são diagnóstico nem prescriçã
 As fórmulas acima valem só para adultos.
 
 - **Sem estimativa de calorias.** O banco recusa uma estimativa nessa idade.
-- **Calorias e macros só com plano de profissional.** A pessoa confirma que um nutricionista ou médico definiu o plano, e a meta precisa respeitar um piso próprio.
-- **O piso ainda não foi definido**, e por isso o app e o banco não aceitam metas de calorias nessa idade. Até lá, a pessoa usa água e treinos. O valor precisa vir de um nutricionista e entra em dois lugares: `private.teen_calorie_floor()`, por uma migration nova, e `TEEN_CALORIE_FLOOR`.
+- **Calorias e macros só com plano de profissional.** O app recomenda verificar com um nutricionista quantas calorias consumir por dia e oferece o campo para informar o valor. Para salvar, a pessoa confirma que um nutricionista ou médico definiu o plano.
+- **Mínimo de 1.200 kcal, o mesmo do app inteiro.** Ele não foi pensado para essa idade e pode ser pouco para um adolescente. O valor próprio precisa vir de um nutricionista e entra em dois lugares: `private.teen_calorie_floor()`, por uma migration nova, e `TEEN_CALORIE_FLOOR`.
 - **Metas antigas sem confirmação** ficam guardadas, mas o app não as usa.
 - **Sem o objetivo de perder peso**, também recusado no banco.
 - **Altura e peso opcionais.** Sexo biológico não é perguntado, porque nada o usa ainda.
