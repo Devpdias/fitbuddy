@@ -31,7 +31,7 @@ A lista completa está no arquivo. Os verdes claros são para preenchimento; tex
 | Estrutura | `Screen`, `Header`, `ListRow` |
 | Texto e ícone | `Txt`, `Icon` |
 | Ação | `Button`, `IconButton` |
-| Formulário | `Field`, `FormField`, `InlineError`, `Checkbox`, `ChoiceTile`, `ChoiceCard`, `Stepper`, `NumberStepper`, `SliderCard` |
+| Formulário | `Field`, `FormField`, `InlineError`, `Checkbox`, `SwitchRow`, `ChoiceTile`, `ChoiceCard`, `Stepper`, `NumberStepper`, `SliderCard` |
 | Retorno | `Message`, `Bubble`, `ProgressBar` |
 
 Os mascotes usam `Mascot`, em `src/features/mascots`.

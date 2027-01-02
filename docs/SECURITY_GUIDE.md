@@ -11,7 +11,9 @@ As regras curtas estão em `.claude/rules/security.md`. Os motivos, em [decisoes
 | Sessão | Cifrada no AsyncStorage, com a chave no SecureStore. `allowBackup` desligado no Android |
 | Login | PKCE e a mesma mensagem para conta inexistente e senha errada |
 | Chaves | `src/lib/env.ts` recusa chave que começa com `sb_secret_` e a `service_role` antiga, em JWT. O app leva só a publicável |
-| Menores | Idade mínima de 13 anos no app e no banco, aviso com aceite, sem estimativa de calorias nem objetivo de emagrecer até os 17 |
+| Exclusão da conta | Pela própria pessoa, com a senha digitada até 5 minutos antes, conferida no banco. Apaga todas as linhas dela |
+| Dados de saúde em erros | `complete_onboarding` e `save_goals` trocam o erro do PostgreSQL, que levaria a linha inteira para o log, por `invalid_data` |
+| Menores | Idade mínima de 13 anos no app e no banco, aviso com aceite, sem estimativa de calorias nem objetivo de emagrecer até os 17. Meta de calorias nessa idade fica bloqueada até existir um piso. Data de nascimento não muda depois do onboarding |
 
 ## Lista de auditoria
 
@@ -33,9 +35,15 @@ Para cada item: aprovado, reprovado, não se aplica ou não verificado.
 ## Pendências conhecidas
 
 - Função nova em `private` ou `public` nasce executável por padrão no PostgreSQL. Toda migration que cria função precisa do `revoke` explícito de `public`, `anon` e `authenticated`. `supabase/tests/permissoes.test.sql` falha se `anon` puder executar alguma.
-- Exclusão da conta e exportação dos dados ainda não existem.
+- Exportação dos dados ainda não existe (fase 8).
+- O servidor aceita trocar a senha sem a atual. O app já pede e envia a senha atual; falta ligar a exigência no painel do Supabase e conferir se `/nova-senha` continua funcionando.
+- O registro de auditoria do Supabase Auth guarda o e-mail depois da exclusão. Falta decidir o prazo e citar na política de privacidade.
+- Em `delete_account`, a limpeza de `auth.flow_state` é pulada se o projeto hospedado não der permissão. Conferir no remoto.
+- Se a resposta da exclusão se perder na rede, tentar de novo mostra senha errada, embora a conta já não exista.
+- A idade informada no cadastro não trava a do primeiro passo do onboarding.
+- O fuso horário pode ser alterado pela API e adianta a maioridade em até um dia.
 - Termos e política de privacidade são rascunhos.
-- Metas de calorias dos 13 aos 17 anos: decidido exigir confirmação de plano feito por profissional e um piso próprio. Falta implementar, e o valor do piso precisa vir de um profissional.
+- Metas de calorias dos 13 aos 17 anos: a regra está no app e no banco, mas o valor do piso precisa vir de um nutricionista. Até lá, ficam bloqueadas.
 - A forma de autorização do responsável depende de um advogado.
 
 ## Se um segredo vazar

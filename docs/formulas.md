@@ -26,17 +26,20 @@ São estimativas para adultos saudáveis. Não são diagnóstico nem prescriçã
 
 ## Dos 13 aos 17 anos
 
-A experiência é completa: calorias, macros, altura e peso ficam disponíveis. O que muda é o que o app sugere, porque as fórmulas acima valem só para adultos.
+As fórmulas acima valem só para adultos.
 
-- **Sem estimativa de calorias.** A pessoa informa o próprio plano ou começa só com água e treinos. O banco recusa uma estimativa nessa idade.
+- **Sem estimativa de calorias.** O banco recusa uma estimativa nessa idade.
+- **Calorias e macros só com plano de profissional.** A pessoa confirma que um nutricionista ou médico definiu o plano, e a meta precisa respeitar um piso próprio.
+- **O piso ainda não foi definido**, e por isso o app e o banco não aceitam metas de calorias nessa idade. Até lá, a pessoa usa água e treinos. O valor precisa vir de um nutricionista e entra em dois lugares: `private.teen_calorie_floor()`, por uma migration nova, e `TEEN_CALORIE_FLOOR`.
+- **Metas antigas sem confirmação** ficam guardadas, mas o app não as usa.
 - **Sem o objetivo de perder peso**, também recusado no banco.
 - **Altura e peso opcionais.** Sexo biológico não é perguntado, porque nada o usa ainda.
 - **Água:** 1,75 L por dia como ponto de partida, ajustável. Valor proposto, a revisar com um profissional.
 - **Treinos:** a mesma sugestão por nível de atividade dos adultos.
-- **Aos 18 anos:** a pessoa volta ao onboarding para completar os dados e reencontra o plano que já usava.
+- **Aos 18 anos:** a pessoa volta ao onboarding para completar os dados. Plano, buddy, identidade de gênero, altura e preferências alimentares são mantidos.
 
 ## Plano próprio
 
-As quatro metas (energia, proteína, carboidratos e gorduras) são editáveis separadamente, em qualquer idade. Se as calorias dos macros (4, 4 e 9 kcal por grama) ficarem mais de 10% longe da meta de energia, o app avisa e deixa salvar. Adultos também podem pedir para ajustar carboidratos e gorduras.
+As quatro metas (energia, proteína, carboidratos e gorduras) são editáveis separadamente. Quem tem 18 anos ou mais e usa o próprio plano pode deixar sexo, altura e peso em branco; sem os três, o app não oferece estimativa. Se as calorias dos macros (4, 4 e 9 kcal por grama) ficarem mais de 10% longe da meta de energia, o app avisa e deixa salvar. Adultos também podem pedir para ajustar carboidratos e gorduras.
 
 O banco confere apenas faixas gerais (1.200 a 4.500 kcal, por exemplo). O piso pela taxa basal é aplicado no app e só na estimativa. O plano da pessoa segue as faixas gerais.

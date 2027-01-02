@@ -8,9 +8,9 @@ Toda tabela tem RLS. Cada pessoa só vê as próprias linhas, e o visitante não
 
 | Tabela | O app pode |
 | --- | --- |
-| `profiles` | Ler. Atualizar nome, nascimento, sexo, identidade de gênero, altura, atividade, objetivo e fuso |
+| `profiles` | Ler. Atualizar nome, sexo, identidade de gênero, altura, atividade, objetivo e fuso |
 | `user_preferences` | Ler. Atualizar mostrar calorias, sons, menos movimento, dicas e preferências alimentares |
-| `user_consents` | Ler |
+| `user_consents` | Ler, em Privacidade |
 | `user_goals`, `water_goals` | Ler. Gravação só por RPC |
 | `body_measurements` | Ler, criar, editar e apagar |
 | `mascots` | Ler (catálogo comum) |
@@ -20,15 +20,16 @@ Toda tabela tem RLS. Cada pessoa só vê as próprias linhas, e o visitante não
 
 | Função | Efeito | Service |
 | --- | --- | --- |
-| `complete_onboarding` | Grava perfil, aceite, metas, peso e mascote numa transação. Pode ser repetida | `onboardingService.complete` |
-| `save_goals` | Grava as metas do dia, com origem `suggested`, `manual` ou `plan` | `profileService.saveGoals` |
-| `set_primary_mascot` | Troca o mascote principal, se estiver liberado | Ainda sem service |
+| `complete_onboarding` | Grava perfil, aceite, metas, peso e mascote numa transação. Pode ser repetida. Altura ausente mantém a que existe. A data de nascimento só é aceita na primeira conclusão | `onboardingService.complete` |
+| `save_goals` | Grava as metas do dia, com origem `suggested`, `manual` ou `plan`. `p_professional_confirmed` só é gravado para menores de 18 anos | `profileService.saveGoals` |
+| `set_primary_mascot` | Troca o mascote principal, se estiver liberado | `mascotService.setPrimary` |
+| `delete_account` | Apaga a conta e tudo que depende dela. Exige login com senha nos últimos 5 minutos | `authService.deleteAccount` |
 
 Os tipos gerados não dizem quais parâmetros aceitam nulo. Use `nullable`, de `src/lib/rpc.ts`.
 
 ## Autenticação
 
-Supabase Auth com e-mail e senha, fluxo PKCE. Os links voltam para `/confirmar` e `/nova-senha`, e `authService` troca o código pela sessão. Sair vale só para o aparelho.
+Supabase Auth com e-mail e senha, fluxo PKCE. Os links voltam para `/confirmar` e `/nova-senha`, e `authService` troca o código pela sessão. Sair vale só para o aparelho. Trocar a senha e excluir a conta pedem a senha atual: o service entra de novo com ela antes de continuar. A troca encerra as sessões dos outros aparelhos, que podem continuar abertos até o token vencer, em até 1 hora.
 
 ## Erros
 
@@ -39,7 +40,12 @@ O service converte as falhas do Supabase em `AppError`. Resposta fora do formato
 | `birth_date_out_of_range` | `birth_date` |
 | `teen_notice_required` | `teen_notice` |
 | `mascot_locked` | `mascot_locked` |
-| `goal_not_allowed`, `estimate_not_allowed`, `adult_data_required`, `invalid_timezone` | `invalid_data` |
+| `birth_date_locked` | `birth_date_locked` |
+| `professional_plan_required` | `professional_plan_required` |
+| `teen_calories_unavailable` | `teen_calories_unavailable` |
+| `teen_calories_below_floor` | `teen_calories_below_floor` |
+| `reauthentication_required` | `reauthentication_required` |
+| `goal_not_allowed`, `estimate_not_allowed`, `adult_data_required`, `birth_date_required`, `invalid_timezone`, `invalid_data` | `invalid_data` |
 
 Erro novo no banco entra em `src/lib/errors.ts` na mesma entrega.
 
