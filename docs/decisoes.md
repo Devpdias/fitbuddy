@@ -34,4 +34,11 @@
 | 1 | App de teste com nome, pacote e links próprios, definidos em `app.config.ts` | Pode ser instalado ao lado do oficial, e o link do e-mail abre o app certo |
 | 1 | O app recusa também a `service_role` no formato antigo | Só a chave `sb_secret_` era barrada |
 | 1 | Os alertas do `npm audit` ficam sem correção forçada | Em 02/01/2027, nenhum dos pacotes com falha entra no app: são usados por testes e ferramentas, ou por uma parte do `react-native-svg` que não importamos. A correção sugerida voltaria o Expo para a versão 52. Rever a cada atualização do SDK |
-| 2 | Dos 13 aos 17 anos, metas de calorias só com a confirmação de que um profissional definiu o plano, e com piso próprio. **A implementar** | Decisão de 01/01/2027, que substitui a de 30/12/2026. O valor do piso precisa da revisão de um nutricionista |
+| 2 | Dos 13 aos 17 anos, metas de calorias só com a confirmação de que um profissional definiu o plano, e com piso próprio | Decisão de 01/01/2027, que substitui a de 30/12/2026. O valor do piso precisa da revisão de um nutricionista |
+| 2 | Dos 13 aos 17 anos, o app estima as calorias e o mínimo de cada pessoa por sexo, idade, altura e peso, e deixa editar | Decisão de 02/01/2027, no lugar de não estimar nessa idade. Usa a equação oficial da faixa etária, sem déficit. Editar pede a confirmação do profissional |
+| 2 | O aviso de que as calorias são estimadas e devem ser confirmadas com um nutricionista fica visível em todas as idades | Decisão de 02/01/2027. O cálculo varia de pessoa para pessoa |
+| 2 | Sexo, altura e peso são opcionais para quem usa o próprio plano | Só a estimativa precisa deles |
+| 2 | A data de nascimento não muda depois do onboarding | Trocar a data contornaria as proteções por idade |
+| 2 | Excluir a conta pede a senha, conferida no banco, no lugar da confirmação por e-mail do mockup | Ainda não há serviço de e-mail para pessoas de fora da equipe, e a senha impede que um aparelho aberto apague a conta |
+| 2 | Medidas do corpo além do peso ficam para a fase 8 | Dependem do histórico e dos gráficos |
+| 2 | Preferências sem efeito ainda, como sons e notificações, não aparecem | Não mostrar botão sem função |

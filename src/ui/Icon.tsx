@@ -22,6 +22,10 @@ const icons = {
   food: <Path d="M7 3v7a2.500 2.500 0 0 1-5 0V3M4.500 3v18M17 21v-7h-3V8c0-3 1.500-5 3-5Z" transform="translate(2 0)" />,
   dumbbell: <Path d="M7 12h10M6 7v10M18 7v10M3 9.500v5M21 9.500v5" />,
   trophy: <Path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5H4c0 3 1 5 3.500 5M17 5h3c0 3-1 5-3.500 5M12 14v4M8 21h8M9.500 18h5V21h-5Z" />,
+  pencil: <Path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500" />,
+  ruler: <Path d="m3 16.500 13.500-13.500 4.500 4.500L7.500 21ZM7 12.500l2 2M10 9.500l2 2M13 6.500l2 2" />,
+  sliders: <><Path d="M3 8h9M18 8h3M3 16h3M12 16h9" /><Circle cx={15} cy={8} r={2.5} /><Circle cx={9} cy={16} r={2.5} /></>,
+  shield: <><Path d="M12 3.500 19.500 6v5.500c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V6Z" /><Path d="m9 12 2.200 2.200L15.200 10" /></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof icons;

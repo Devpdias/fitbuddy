@@ -9,5 +9,8 @@ export const GOALS = ['lose_weight', 'maintain', 'gain_muscle', 'build_habits', 
 export const TEEN_GOALS: readonly Goal[] = ['maintain', 'gain_muscle', 'build_habits', 'care_health'];
 export type Goal = (typeof GOALS)[number];
 
+export const DIETARY_PREFERENCES = ['vegetarian', 'vegan', 'lactose_free', 'gluten_free'] as const;
+export type DietaryPreference = (typeof DIETARY_PREFERENCES)[number];
+
 /** Plano próprio, estimativa (só adultos) ou só água e treinos (só menores de 18). */
 export type GoalMode = 'plan' | 'estimate' | 'none';

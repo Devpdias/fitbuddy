@@ -8,6 +8,7 @@ import { Txt } from './Txt';
 const kinds = {
   primary: { bg: colors.greenAction, fg: colors.white, shadow: `0px 4px 0px ${colors.greenActionShadow}` },
   secondary: { bg: colors.greenMist, fg: colors.greenText, shadow: `0px 3px 0px ${colors.greenMistShadow}` },
+  danger: { bg: colors.error, fg: colors.white, shadow: undefined },
   text: { bg: 'transparent', fg: colors.greenText, shadow: undefined },
 } as const;
 

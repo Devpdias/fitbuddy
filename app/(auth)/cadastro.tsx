@@ -24,7 +24,7 @@ import { Txt } from '@/ui/Txt';
 export default function SignUp() {
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { name: '', email: '', password: '', birthDate: '', accepted: false, teenAccepted: false },
+    defaultValues: { name: '', email: '', password: '', confirmation: '', birthDate: '', accepted: false, teenAccepted: false },
   });
   const password = useWatch({ control, name: 'password' });
 
@@ -76,6 +76,7 @@ export default function SignUp() {
         <FormField control={control} name="password" label="Senha" icon="lock" password autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
         <PasswordStrength password={password} />
       </View>
+      <FormField control={control} name="confirmation" label="Repita a senha" icon="lock" password autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
       <Controller
         control={control}
         name="accepted"

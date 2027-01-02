@@ -1,6 +1,10 @@
 import type { ImageSource } from 'expo-image';
 
-import type { Goal } from './domain/types';
+import type { DietaryPreference, Goal } from './domain/types';
+
+export const dietaryLabels: Record<DietaryPreference, string> = {
+  vegetarian: 'Vegetariana', vegan: 'Vegana', lactose_free: 'Sem lactose', gluten_free: 'Sem glúten',
+};
 
 type GoalLabel = { title: string; hint: string; image: ImageSource | number };
 

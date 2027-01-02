@@ -135,14 +135,14 @@ isOneToOne: false
                   ]
                 },"user_goals": {
                   Row: {
-                    "calories_kcal": number | null,"carbs_g": number | null,"created_at": string,"fat_g": number | null,"id": string,"protein_g": number | null,"source": string,"updated_at": string,"user_id": string,"valid_from": string,"workouts_per_week": number
+                    "calories_kcal": number | null,"carbs_g": number | null,"created_at": string,"fat_g": number | null,"id": string,"professional_confirmed": boolean,"protein_g": number | null,"source": string,"updated_at": string,"user_id": string,"valid_from": string,"workouts_per_week": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "calories_kcal"?: number | null,"carbs_g"?: number | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"protein_g"?: number | null,"source": string,"updated_at"?: string,"user_id": string,"valid_from": string,"workouts_per_week": number
+                    "calories_kcal"?: number | null,"carbs_g"?: number | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"professional_confirmed"?: boolean,"protein_g"?: number | null,"source": string,"updated_at"?: string,"user_id": string,"valid_from": string,"workouts_per_week": number
                   }
                   Update: {
-                    "calories_kcal"?: number | null,"carbs_g"?: number | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"protein_g"?: number | null,"source"?: string,"updated_at"?: string,"user_id"?: string,"valid_from"?: string,"workouts_per_week"?: number
+                    "calories_kcal"?: number | null,"carbs_g"?: number | null,"created_at"?: string,"fat_g"?: number | null,"id"?: string,"professional_confirmed"?: boolean,"protein_g"?: number | null,"source"?: string,"updated_at"?: string,"user_id"?: string,"valid_from"?: string,"workouts_per_week"?: number
                   }
                   Relationships: [
                     {
@@ -229,13 +229,16 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: undefined
                            },
 "complete_onboarding":
-{ Args: { "p_activity_level": string,"p_birth_date": string,"p_calories_kcal": number,"p_carbs_g": number,"p_dietary_preferences": (string)[],"p_fat_g": number,"p_gender_identity": string,"p_goal": string,"p_goals_source": string,"p_height_cm": number,"p_mascot_id": string,"p_protein_g": number,"p_sex": string,"p_teen_notice_version"?: string,"p_timezone": string,"p_water_ml": number,"p_weight_kg": number,"p_workouts_per_week": number }; Returns: undefined
+{ Args: { "p_activity_level": string,"p_birth_date": string,"p_calories_kcal": number,"p_carbs_g": number,"p_dietary_preferences": (string)[],"p_fat_g": number,"p_gender_identity": string,"p_goal": string,"p_goals_source": string,"p_height_cm": number,"p_mascot_id": string,"p_professional_confirmed"?: boolean,"p_protein_g": number,"p_sex": string,"p_teen_notice_version"?: string,"p_timezone": string,"p_water_ml": number,"p_weight_kg": number,"p_workouts_per_week": number }; Returns: undefined
+                           },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "save_food":
 { Args: { "p_base_unit": string,"p_carbs_g"?: number,"p_fat_g"?: number,"p_id": string,"p_kcal": number,"p_name": string,"p_protein_g"?: number,"p_serving_amount": number }; Returns: undefined
                            },
 "save_goals":
-{ Args: { "p_calories_kcal": number,"p_carbs_g": number,"p_fat_g": number,"p_protein_g": number,"p_source"?: string,"p_water_ml": number,"p_workouts_per_week": number }; Returns: undefined
+{ Args: { "p_calories_kcal": number,"p_carbs_g": number,"p_fat_g": number,"p_professional_confirmed"?: boolean,"p_protein_g": number,"p_source"?: string,"p_water_ml": number,"p_workouts_per_week": number }; Returns: undefined
                            },
 "search_foods":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: {

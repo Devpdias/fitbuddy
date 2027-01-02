@@ -404,7 +404,7 @@ Diário, foto, calorias, macros, treinos, peso, gráficos, buddies, desafios, me
 
 | Cuidado | Motivo |
 | --- | --- |
-| Metas do próprio plano. A estimativa automática só entra com uma fórmula para adolescentes, revisada por profissional | As fórmulas atuais são para adultos |
+| Metas do próprio plano ou estimativa com a equação oficial da idade, desde 02/01/2027 ([fórmulas](formulas.md)). Falta a revisão de um profissional | As fórmulas de adultos não servem para essa idade |
 | O app não sugere déficit de calorias nem emagrecimento | Nessa fase, restringir sem acompanhamento traz risco |
 | IMC por idade e sexo, não pelas faixas de adulto | A interpretação muda durante o crescimento |
 | Sem publicidade, perfil público ou venda de dados | Proteção de dados |

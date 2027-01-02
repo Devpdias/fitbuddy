@@ -15,13 +15,12 @@ export const onboardingService = {
     const goals = goalSetOf(draft);
     if (!goals) throw new AppError('invalid_data');
     const teen = isTeen(draft.birthDate);
-    const withBody = !teen || draft.shareBody;
     const { error } = await supabase.rpc('complete_onboarding', {
       p_birth_date: draft.birthDate,
-      p_sex: nullable(teen ? null : draft.sex),
+      p_sex: nullable(draft.sex),
       p_gender_identity: draft.genderIdentity,
-      p_height_cm: nullable(withBody ? draft.heightCm : null),
-      p_weight_kg: nullable(withBody ? draft.weightKg : null),
+      p_height_cm: nullable(draft.shareBody ? draft.heightCm : null),
+      p_weight_kg: nullable(draft.shareBody ? draft.weightKg : null),
       p_activity_level: draft.activity,
       p_goal: draft.goal,
       p_timezone: getCalendars()[0]?.timeZone ?? 'America/Sao_Paulo',
@@ -34,6 +33,7 @@ export const onboardingService = {
       p_workouts_per_week: goals.habits.workoutsPerWeek,
       p_water_ml: goals.habits.waterMl,
       p_goals_source: goals.source,
+      p_professional_confirmed: goals.professionalConfirmed,
       ...(teen ? { p_teen_notice_version: TEEN_NOTICE_VERSION } : {}),
     });
     if (error) throw toAppError(error);

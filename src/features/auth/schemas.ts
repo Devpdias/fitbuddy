@@ -23,14 +23,20 @@ const birthDate = z.string().transform((text, ctx) => {
   return z.NEVER;
 });
 
+const samePassword = (form: { password: string; confirmation: string }) => form.password === form.confirmation;
+const mismatch = { path: ['confirmation'], message: 'As duas senhas precisam ser iguais.' };
+
 export const signUpSchema = z.object({
   name: z.string().trim().min(1, 'Conta pra gente como te chamar.').max(60, 'Use até 60 letras.'),
   email,
   password: passwordSchema,
+  confirmation: z.string(),
   birthDate,
   accepted: z.boolean().refine(Boolean, 'Para criar a conta, é preciso aceitar os termos.'),
   teenAccepted: z.boolean(),
-}).refine((form) => !isTeen(form.birthDate) || form.teenAccepted, { path: ['teenAccepted'], message: TEEN_NOTICE_ERROR });
+})
+  .refine((form) => !isTeen(form.birthDate) || form.teenAccepted, { path: ['teenAccepted'], message: TEEN_NOTICE_ERROR })
+  .refine(samePassword, mismatch);
 export type SignUpForm = z.infer<typeof signUpSchema>;
 
 export const signInSchema = z.object({ email, password: z.string().min(1, 'Digite sua senha.') });
@@ -41,10 +47,7 @@ export type RecoverForm = z.infer<typeof recoverSchema>;
 
 export const newPasswordSchema = z
   .object({ password: passwordSchema, confirmation: z.string() })
-  .refine((v) => v.password === v.confirmation, {
-    path: ['confirmation'],
-    message: 'As duas senhas precisam ser iguais.',
-  });
+  .refine(samePassword, mismatch);
 export type NewPasswordForm = z.infer<typeof newPasswordSchema>;
 
 /** De 0 a 4, para as quatro barrinhas do cadastro. */

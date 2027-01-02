@@ -6,11 +6,13 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { ReduceMotion, ReducedMotionConfig } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSessionListener } from '@/features/auth/hooks/useSessionListener';
 import { useSessionStore } from '@/features/auth/sessionStore';
 import { ProfileError } from '@/features/profile/components/ProfileError';
+import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { queryClient } from '@/lib/queryClient';
 import { colors, motion } from '@/theme/tokens';
@@ -40,6 +42,7 @@ function Navigation() {
   });
   const { ready, session } = useSessionStore();
   const profile = useProfile();
+  const { reduceMotion } = usePreferences().data;
 
   const signedIn = session !== null;
   let target: Phase | null = null; // null = ainda descobrindo
@@ -62,28 +65,31 @@ function Navigation() {
   if (failed) return <ProfileError error={profile.error} onRetry={() => profile.refetch()} />;
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        animation: 'slide_from_right',
-        animationDuration: motion.screen,
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
-      <Stack.Screen name="index" />
-      <Stack.Protected guard={phase === 'home'}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="perfil" />
-      </Stack.Protected>
-      <Stack.Protected guard={phase === 'onboarding'}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
-      <Stack.Protected guard={phase === 'signedOut'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Screen name="confirmar" />
-      <Stack.Screen name="nova-senha" />
-      <Stack.Screen name="legal/[doc]" />
-    </Stack>
+    <>
+      <ReducedMotionConfig mode={reduceMotion ? ReduceMotion.Always : ReduceMotion.System} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: reduceMotion ? 'none' : 'slide_from_right',
+          animationDuration: motion.screen,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Protected guard={phase === 'home'}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="perfil" />
+        </Stack.Protected>
+        <Stack.Protected guard={phase === 'onboarding'}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={phase === 'signedOut'}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Screen name="confirmar" />
+        <Stack.Screen name="nova-senha" />
+        <Stack.Screen name="legal/[doc]" />
+      </Stack>
+    </>
   );
 }

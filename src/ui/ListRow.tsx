@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors } from '@/theme/tokens';
 
@@ -17,8 +17,10 @@ export function ListRow({ icon, title, value, first = false, onPress }: Props) {
       style={({ pressed }) => [styles.row, !first && styles.line, pressed && styles.pressed]}
     >
       <Icon name={icon} color={colors.greenText} />
-      <Txt variant="strong" style={styles.title}>{title}</Txt>
-      {value ? <Txt variant="small" style={styles.value} numberOfLines={1}>{value}</Txt> : null}
+      <View style={styles.content}>
+        <Txt variant="strong">{title}</Txt>
+        {value ? <Txt variant="small" style={styles.value}>{value}</Txt> : null}
+      </View>
       {onPress ? <Icon name="next" size={20} color={colors.textSoft} /> : null}
     </Pressable>
   );
@@ -28,6 +30,7 @@ const styles = StyleSheet.create({
   row: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
   line: { borderTopWidth: 1.5, borderColor: colors.line },
   pressed: { opacity: 0.6 },
-  title: { flexGrow: 1 },
+  // Com fonte ampliada, o valor desce para a linha de baixo em vez de ser cortado.
+  content: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 14 },
   value: { flexShrink: 1 },
 });

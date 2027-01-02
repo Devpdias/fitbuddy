@@ -31,4 +31,10 @@ export const mascotService = {
       }];
     });
   },
+
+  /** O banco recusa um mascote ainda bloqueado. */
+  async setPrimary(id: MascotId): Promise<void> {
+    const { error } = await supabase.rpc('set_primary_mascot', { p_mascot_id: id });
+    if (error) throw toAppError(error);
+  },
 };
