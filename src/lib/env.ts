@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
+import { isSecretKey } from './env-keys';
+
 const schema = z.object({
   supabaseUrl: z.url(),
   supabaseKey: z
     .string()
     .min(20)
-    .refine((key) => !key.startsWith('sb_secret_'), 'Use a chave publicável, nunca a secreta.'),
+    .refine((key) => !isSecretKey(key), 'Use a chave publicável, nunca a secreta.'),
 });
 
 const parsed = schema.safeParse({
