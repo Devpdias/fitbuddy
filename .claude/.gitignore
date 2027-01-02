@@ -1,0 +1,4 @@
+# configuração e dados só desta máquina
+settings.local.json
+agent-memory-local/
+worktrees/
