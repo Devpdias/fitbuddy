@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(30);
+select plan(32);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@teste.local', '{"display_name":"Ana","legal_version":"v1"}'),
@@ -46,6 +46,9 @@ select is((select weight_kg from body_measurements), 60.0, 'peso inicial gravado
 select is((select string_agg(mascot_id, ',') from user_mascots where is_primary), 'pipo', 'um unico principal');
 
 select throws_ok($$update profiles set onboarded_at = null$$, '42501', null, 'app nao altera onboarded_at');
+select throws_ok($$update profiles set birth_date = '1990-01-01'$$, '42501', null, 'app nao altera a data de nascimento');
+select lives_ok($$update profiles set display_name = display_name, sex = sex, gender_identity = gender_identity,
+  height_cm = height_cm, activity_level = activity_level, goal = goal, timezone = timezone$$, 'os outros campos continuam editaveis');
 select throws_ok($$insert into user_mascots values ('00000000-0000-0000-0000-00000000000a', 'balu')$$,
   '42501', null, 'app nao desbloqueia mascote');
 select throws_ok($$insert into user_goals (user_id, valid_from, calories_kcal, protein_g, carbs_g, fat_g, workouts_per_week, source)

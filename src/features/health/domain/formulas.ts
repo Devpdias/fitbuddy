@@ -37,6 +37,13 @@ export const GOAL_LIMITS = {
   workouts: { min: 1, max: 7, step: 1 },
 } as const;
 
+/**
+ * Menor meta de calorias aceita dos 13 aos 17 anos. null = ainda não definida por um
+ * nutricionista, e sem ela o app não aceita calorias nessa idade.
+ * O banco decide, em private.teen_calorie_floor(). Mude os dois juntos.
+ */
+export const TEEN_CALORIE_FLOOR: number | null = null;
+
 /** Menor proteína que a estimativa sugere. Um plano próprio pode ter menos. */
 const MIN_SUGGESTED_PROTEIN = 50;
 const KCAL = { protein: 4, carbs: 4, fat: 9 };
@@ -89,12 +96,23 @@ export const GOAL_SOURCES = ['suggested', 'manual', 'plan'] as const;
 export type GoalSource = (typeof GOAL_SOURCES)[number];
 
 /** Metas prontas para gravar. Sem energia, a pessoa acompanha só água e treinos. */
-export type GoalSet = { habits: HabitGoals; energy: EnergyGoals | null; source: GoalSource };
+export type GoalSet = {
+  habits: HabitGoals;
+  energy: EnergyGoals | null;
+  source: GoalSource;
+  /** Menor de 18 anos confirmou que um profissional definiu o plano. */
+  professionalConfirmed: boolean;
+};
 
 /** As quatro metas de energia, ou null se faltar alguma. */
 export function energyOf({ calories, proteinG, carbsG, fatG }: EnergyDraft): EnergyGoals | null {
   if (calories === null || proteinG === null || carbsG === null || fatG === null) return null;
   return { calories, proteinG, carbsG, fatG };
+}
+
+/** Calorias de menor de 18 anos só contam com a confirmação do profissional. */
+export function energyInUse(saved: Pick<GoalSet, 'energy' | 'professionalConfirmed'>, teen: boolean): EnergyGoals | null {
+  return teen && !saved.professionalConfirmed ? null : saved.energy;
 }
 
 export function habitsOf({ waterMl, workoutsPerWeek }: HabitGoals): HabitGoals {

@@ -10,6 +10,7 @@ import { mascotArt, type MascotId } from '@/features/mascots/registry';
 import { StepScreen, StepTitle } from '@/features/onboarding/components/StepScreen';
 import { goalSetOf, isComplete, isTeenComplete, useOnboardingStore } from '@/features/onboarding/onboardingStore';
 import { onboardingService } from '@/features/onboarding/services/onboardingService';
+import { preferencesKeys } from '@/features/profile/hooks/usePreferences';
 import { profileKeys } from '@/features/profile/hooks/useProfile';
 import { toAppError } from '@/lib/errors';
 import { colors } from '@/theme/tokens';
@@ -29,8 +30,9 @@ export default function BuddyStep() {
       if (isComplete(draft) || isTeenComplete(draft)) await onboardingService.complete(draft, mascot);
     },
     onSuccess: async () => {
-      // Quem fez 18 anos ainda tem as metas antigas no cache.
+      // Quem fez 18 anos ainda tem as metas e as preferências antigas no cache.
       client.removeQueries({ queryKey: profileKeys.goals(userId) });
+      client.removeQueries({ queryKey: preferencesKeys.all(userId) });
       await client.invalidateQueries({ queryKey: mascotKeys.list(userId) });
       // Ao recarregar o perfil, os guardas de rota abrem o início.
       await client.invalidateQueries({ queryKey: profileKeys.profile(userId) });

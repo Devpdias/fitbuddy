@@ -1,13 +1,14 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(33);
+select plan(55);
 
--- Caio aceitou o aviso no cadastro; Davi ainda não.
+-- Caio e Gil aceitaram o aviso no cadastro; Davi ainda não.
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000c', 'caio@teste.local', '{"display_name":"Caio","legal_version":"v1","teen_notice_version":"v1"}'),
   ('00000000-0000-0000-0000-00000000000d', 'davi@teste.local', '{"display_name":"Davi"}'),
-  ('00000000-0000-0000-0000-00000000000e', 'eva@teste.local', '{"display_name":"Eva"}');
+  ('00000000-0000-0000-0000-00000000000e', 'eva@teste.local', '{"display_name":"Eva"}'),
+  ('00000000-0000-0000-0000-00000000000f', 'gil@teste.local', '{"display_name":"Gil","teen_notice_version":"v1"}');
 
 select is((select count(*)::int from user_consents where user_id::text like '%0c' and document = 'teen_notice'), 1,
   'cadastro grava o aceite do aviso');
@@ -20,12 +21,12 @@ create function pg_temp.years(p int) returns date language sql as $$
   select (pg_temp.today() - make_interval(years => p))::date
 $$;
 -- Menor sem dados do corpo.
-create function pg_temp.teen(p_birth date, p_goal text, p_kcal int, p_source text, p_notice text default null)
+create function pg_temp.teen(p_birth date, p_goal text, p_kcal int, p_source text, p_notice text default null, p_confirmed boolean default false)
 returns void language sql as $$
   select public.complete_onboarding(p_birth, null, ' ', null, null, 'moderate', p_goal,
     'America/Sao_Paulo', array['vegetarian'], 'pipo',
     p_kcal, case when p_kcal is null then null else 150 end, case when p_kcal is null then null else 200 end,
-    case when p_kcal is null then null else 65 end, 4, 1750, p_source, p_notice)
+    case when p_kcal is null then null else 65 end, 4, 1750, p_source, p_notice, p_confirmed)
 $$;
 create function pg_temp.full_data(p_birth date, p_notice text default null) returns void language sql as $$
   select public.complete_onboarding(p_birth, 'female', ' ', 165, 60, 'moderate', 'maintain',
@@ -52,32 +53,87 @@ select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'lose_weight', null, '
   '22023', 'goal_not_allowed', 'menor nao escolhe perder peso');
 select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'suggested')$$,
   '22023', 'estimate_not_allowed', 'menor nao recebe estimativa de calorias');
-select lives_ok($$select pg_temp.teen(pg_temp.years(13), 'build_habits', null, 'suggested')$$, 'aceita quem faz 13 anos hoje');
+select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'plan')$$,
+  '22023', 'professional_plan_required', 'no onboarding, plano sem confirmacao e recusado');
+select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'plan', null, true)$$,
+  '22023', 'teen_calories_unavailable', 'no onboarding, sem piso definido nem plano confirmado passa');
+select is((select onboarded_at from profiles), null, 'recusas nao deixam o onboarding pronto');
+-- Um dia antes dos 18: ainda vale a regra de menor.
+select lives_ok($$select pg_temp.teen(pg_temp.years(18) + 1, 'build_habits', null, 'suggested')$$,
+  'quem faz 18 amanha conclui sem calorias');
 select is((select num_nonnulls(calories_kcal, protein_g, carbs_g, fat_g) from user_goals), 0, 'sem plano, sem meta de energia');
 select is((select num_nonnulls(sex, height_cm) from profiles) + (select count(*)::int from body_measurements), 0,
   'dados do corpo sao opcionais e nada entra no lugar');
-select lives_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'plan')$$, 'aceita manter o peso, com o proprio plano');
-select is((select array[calories_kcal, protein_g, carbs_g, fat_g] from user_goals), array[2000, 150, 200, 65], 'plano gravado');
-select is((select source from user_goals), 'plan', 'origem do plano gravada');
-select lives_ok($$select pg_temp.teen(pg_temp.years(15), 'gain_muscle', null, 'suggested')$$, 'aceita ganhar musculos');
-select lives_ok($$select pg_temp.teen(pg_temp.years(15), 'care_health', null, 'suggested')$$, 'aceita cuidar da saude');
+select lives_ok($$select pg_temp.teen(pg_temp.years(18) + 1, 'maintain', null, 'suggested')$$, 'aceita manter o peso');
+select lives_ok($$select pg_temp.teen(pg_temp.years(18) + 1, 'gain_muscle', null, 'suggested')$$, 'aceita ganhar musculos');
+select lives_ok($$select pg_temp.teen(pg_temp.years(18) + 1, 'care_health', null, 'suggested')$$, 'aceita cuidar da saude');
 select throws_ok($$update profiles set goal = 'lose_weight'$$, '22023', 'goal_not_allowed', 'nao troca para perder peso');
 
-select lives_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan')$$, 'menor edita o proprio plano');
-select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'suggested')$$,
-  '22023', 'estimate_not_allowed', 'nem ao salvar as metas a estimativa passa');
-select throws_ok($$select public.save_goals(2200, 120, null, 65, 3, 2000, 'plan')$$, '23514', null, 'recusa metas pela metade');
-select lives_ok($$select public.save_goals(null, null, null, null, 3, 2000)$$, 'menor volta a so agua e treinos');
+-- A idade não muda para escapar das regras
+select throws_ok($$update profiles set birth_date = '1990-01-01'$$, '42501', null, 'menor nao edita a data de nascimento');
+select throws_ok($$select pg_temp.full_data('1990-01-01')$$,
+  '22023', 'birth_date_locked', 'nem repetindo o onboarding com outra data');
+select throws_ok($$select pg_temp.full_data(null)$$, '22023', 'birth_date_locked', 'nem com a data vazia');
+select is((select birth_date from profiles), pg_temp.years(18) + 1, 'a data continua a mesma');
+
+-- Dados do corpo são opcionais, mas aceitos. Com eles, um adulto poderia ter estimativa: o menor continua sem.
 select lives_ok($$insert into body_measurements (user_id, measured_on, weight_kg)
   values ('00000000-0000-0000-0000-00000000000c', current_date, 50)$$, 'menor grava o proprio peso');
 select is((select weight_kg from body_measurements), 50.0, 'e le o que gravou');
+update profiles set sex = 'male', height_cm = 170;
 
--- Fez 18 anos
-select throws_ok($$select pg_temp.teen(pg_temp.years(18), 'maintain', 2000, 'plan')$$,
-  '22023', 'adult_data_required', 'adulto informa sexo, altura e peso');
-select lives_ok($$select pg_temp.full_data(pg_temp.years(18))$$, 'aos 18 completa os dados');
-select throws_ok($$select public.save_goals(null, null, null, null, 3, 2000)$$,
+-- save_goals sem piso definido, na ordem das regras
+select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'suggested', true)$$,
+  '22023', 'estimate_not_allowed', 'estimativa nao passa nem confirmada');
+select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'manual', true)$$,
+  '22023', 'estimate_not_allowed', 'ajuste manual tambem nao');
+select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, null, true)$$,
+  '22023', 'estimate_not_allowed', 'nem origem vazia');
+select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan')$$,
+  '22023', 'professional_plan_required', 'sem informar a confirmacao, recusa');
+select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan', false)$$,
+  '22023', 'professional_plan_required', 'confirmacao falsa, recusa');
+select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan', null)$$,
+  '22023', 'professional_plan_required', 'confirmacao nula conta como nao');
+select throws_ok($$select public.save_goals(4500, 120, 280, 65, 3, 2000, 'plan', true)$$,
+  '22023', 'teen_calories_unavailable', 'sem piso, nenhum valor passa');
+select throws_ok($$select private.teen_calorie_floor()$$, '42501', null, 'app nao chama a funcao do piso');
+select lives_ok($$select public.save_goals(null, null, null, null, 3, 2000, 'manual', true)$$, 'so agua e treinos nao pede plano');
+select is((select professional_confirmed from user_goals), false, 'sem calorias, a confirmacao nao e gravada');
+
+-- Com piso. 2000 é um número qualquer para o teste, não uma recomendação; o rollback desfaz.
+reset role;
+select is(private.teen_calorie_floor(), null, 'o piso real ainda nao foi definido');
+create or replace function private.teen_calorie_floor()
+returns integer language sql immutable set search_path = '' as 'select 2000';
+set local role authenticated;
+select throws_ok($$select public.save_goals(1999, 120, 280, 65, 3, 2000, 'plan', true)$$,
+  '22023', 'teen_calories_below_floor', 'abaixo do piso, recusa');
+select throws_ok($$select public.save_goals(2000, 120, 280, 65, 3, 2000, 'plan', null)$$,
+  '22023', 'professional_plan_required', 'com piso, a confirmacao continua obrigatoria');
+select throws_ok($$select public.save_goals(2000, 120, null, 65, 3, 2000, 'plan', true)$$, '23514', null, 'recusa metas pela metade');
+select lives_ok($$select public.save_goals(2000, 120, 280, 65, 3, 2000, 'plan', true)$$, 'igual ao piso, aceita');
+select results_eq($$select calories_kcal, protein_g, carbs_g, fat_g, source, professional_confirmed from user_goals$$,
+  $$values (2000, 120, 280, 65, 'plan', true)$$, 'plano e confirmacao gravados');
+select lives_ok($$select public.save_goals(null, null, null, null, 3, 2000)$$, 'menor volta a so agua e treinos');
+select is((select professional_confirmed from user_goals), false, 'e a confirmacao sai junto');
+
+-- Gil: 13 anos hoje, com o plano já no onboarding
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000f","role":"authenticated"}';
+select lives_ok($$select pg_temp.teen(pg_temp.years(13), 'build_habits', 2000, 'plan', null, true)$$, 'aceita quem faz 13 anos hoje');
+select is((select professional_confirmed from user_goals), true, 'o onboarding repassa a confirmacao');
+
+-- Caio faz 18 anos hoje
+reset role;
+update profiles set birth_date = pg_temp.years(18) where id::text like '%0c';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select throws_ok($$select pg_temp.teen(pg_temp.years(18), 'maintain', 2000, 'suggested')$$,
+  '22023', 'adult_data_required', 'para a estimativa, adulto informa sexo, altura e peso');
+select throws_ok($$select public.save_goals(null, null, null, null, 3, 2000, 'plan')$$,
   '22023', 'adult_data_required', 'adulto mantem a meta de calorias');
+select lives_ok($$select public.save_goals(1999, 120, 280, 65, 3, 2000, 'plan', true)$$, 'aos 18 o piso de menor nao vale mais');
+select is((select professional_confirmed from user_goals), false, 'adulto nao grava a confirmacao');
 
 -- Eva: adulta
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000e","role":"authenticated"}';

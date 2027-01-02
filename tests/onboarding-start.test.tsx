@@ -43,6 +43,18 @@ it('mostra o erro quando a saída falha', async () => {
   expect(await screen.findByText('Algo não saiu como esperado. Tente de novo daqui a pouco.')).toBeTruthy();
 });
 
+it('adulto precisa responder o sexo, e pode preferir não informar', async () => {
+  useOnboardingStore.getState().set({ birthDate: '1999-03-14' });
+  await renderScreen(<AboutYou />);
+  await press('Continuar');
+  expect(screen.getByText('Escolha uma opção para continuar.')).toBeTruthy();
+  expect(router.push).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Prefiro não informar' }));
+  await press('Continuar');
+  expect(router.push).toHaveBeenCalledWith('/onboarding/objetivo');
+  expect(useOnboardingStore.getState()).toMatchObject({ sex: null, sexUndisclosed: true });
+});
+
 describe('aviso para menores de 18 anos', () => {
   const birthDate = `${new Date().getFullYear() - 15}-01-01`;
   const notice = () => screen.queryByRole('checkbox', { name: /meu responsável está de acordo/ });

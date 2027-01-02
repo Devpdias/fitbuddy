@@ -20,26 +20,18 @@ const options: { level: ActivityLevel; title: string; hint: string }[] = [
 export default function BodyStep() {
   const { birthDate, heightCm, weightKg, shareBody, activity, set } = useOnboardingStore();
   const teen = isTeen(birthDate);
-  const sliders = (
-    <>
-      <SliderCard label="Altura" unit="cm" value={heightCm} min={teen ? 120 : 130} max={210} step={1} onChange={(v) => set({ heightCm: v })} />
-      <SliderCard label="Peso" unit="kg" value={weightKg} min={teen ? 30 : 35} max={160} step={0.5} decimals={1} onChange={(v) => set({ weightKg: v })} />
-    </>
-  );
   return (
     <StepScreen step={3} action="Continuar" gap={18} disabled={!activity} onBack={router.back} onNext={() => router.push('/onboarding/metas')}>
-      {teen ? (
+      {teen
+        ? <StepTitle title="Como é a sua semana?" hint="Para sugerir um ritmo que caiba na sua rotina." />
+        : <StepTitle title="Suas medidas de hoje" hint="É só o ponto de partida. Um valor aproximado já serve." />}
+      <Checkbox label="Quero informar minha altura e meu peso (opcional)" checked={shareBody} onChange={(v) => set({ shareBody: v })} />
+      {shareBody ? (
         <>
-          <StepTitle title="Como é a sua semana?" hint="Para sugerir um ritmo que caiba na sua rotina." />
-          <Checkbox label="Quero informar minha altura e meu peso (opcional)" checked={shareBody} onChange={(v) => set({ shareBody: v })} />
-          {shareBody ? sliders : null}
+          <SliderCard label="Altura" unit="cm" value={heightCm} min={teen ? 120 : 130} max={210} step={1} onChange={(v) => set({ heightCm: v })} />
+          <SliderCard label="Peso" unit="kg" value={weightKg} min={teen ? 30 : 35} max={160} step={0.5} decimals={1} onChange={(v) => set({ weightKg: v })} />
         </>
-      ) : (
-        <>
-          <StepTitle title="Suas medidas de hoje" hint="É só o ponto de partida. Um valor aproximado já serve." />
-          {sliders}
-        </>
-      )}
+      ) : null}
       <View style={styles.group}>
         <Txt variant="strong">Quanto você se movimenta?</Txt>
         <View style={styles.row} accessibilityRole="radiogroup">

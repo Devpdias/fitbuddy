@@ -59,6 +59,25 @@ describe('18 anos ou mais', () => {
   });
 });
 
+describe('18 anos ou mais sem os dados da estimativa', () => {
+  const answers = { birthDate: '1999-03-14', goal: 'maintain', activity: 'moderate', weightKg: 70 } as const;
+
+  it.each([
+    ['sexo', { sexUndisclosed: true }],
+    ['altura e peso', { sex: 'male', shareBody: false }],
+  ] as const)('sem %s, só aceita o próprio plano e explica por quê', async (_, missing) => {
+    store().set({ ...answers, ...missing });
+    await renderScreen(<GoalsStep />);
+    expect(screen.queryByRole('radio', { name: /Quero uma estimativa/ })).toBeNull();
+    expect(screen.getByText(/Para fazer uma estimativa, precisamos/)).toBeTruthy();
+    await choose(/Já tenho um plano/);
+    await typePlan();
+    await fireEvent.press(button('Combinado!'));
+    expect(router.push).toHaveBeenCalledWith('/onboarding/buddy');
+    expect(goalSetOf(store())).toMatchObject({ source: 'plan', energy: plan, professionalConfirmed: false });
+  });
+});
+
 describe('dos 13 aos 17', () => {
   beforeEach(() => {
     store().set({ birthDate: `${new Date().getFullYear() - 15}-01-01`, teenNotice: true });
@@ -71,16 +90,52 @@ describe('dos 13 aos 17', () => {
     await choose(/Começar sem metas de calorias/);
     expect(screen.getByText('Água')).toBeTruthy();
     expect(screen.queryByText('Energia')).toBeNull();
-    expect(goalSetOf(store())).toEqual({ habits: { waterMl: 1750, workoutsPerWeek: 4 }, energy: null, source: 'suggested' });
+    expect(goalSetOf(store())).toEqual({ habits: { waterMl: 1750, workoutsPerWeek: 4 }, energy: null, source: 'suggested', professionalConfirmed: false });
+  });
+
+  it('sem piso definido, não oferece o próprio plano e explica', async () => {
+    await renderScreen(<GoalsStep />);
+    expect(screen.queryByText('Já tenho um plano')).toBeNull();
+    expect(screen.getByText('Metas de calorias para menores de 18 anos ainda não estão disponíveis no app.')).toBeTruthy();
+    await choose(/Começar sem metas de calorias/);
+    expect(button('Combinado!')).toBeEnabled();
+  });
+
+  // Número só de teste: o piso real ainda não foi definido.
+  const teenFloor = 1900;
+  const confirm = () => fireEvent.press(screen.getByRole('checkbox', { name: 'Um nutricionista ou médico definiu este plano comigo' }));
+
+  it('com piso, só avança com a confirmação do profissional', async () => {
+    await renderScreen(<GoalsStep teenFloor={teenFloor} />);
+    expect(screen.queryByText(/ainda não estão disponíveis/)).toBeNull();
+    await choose(/Já tenho um plano/);
+    await typePlan();
+    expect(button('Combinado!')).toBeDisabled();
+    await confirm();
+    expect(button('Combinado!')).toBeEnabled();
+    expect(goalSetOf(store(), undefined, teenFloor)).toMatchObject({ energy: plan, professionalConfirmed: true });
+  });
+
+  it('com piso, recusa calorias abaixo dele', async () => {
+    await renderScreen(<GoalsStep teenFloor={teenFloor} />);
+    await choose(/Já tenho um plano/);
+    await typePlan();
+    await confirm();
+    await type('Energia em kcal', '1850');
+    expect(screen.getByText('1.900 a 4.500')).toBeTruthy();
+    expect(button('Combinado!')).toBeDisabled();
   });
 
   it('aceita o próprio plano e não o perde ao trocar de opção', async () => {
-    await renderScreen(<GoalsStep />);
+    await renderScreen(<GoalsStep teenFloor={teenFloor} />);
     await choose(/Já tenho um plano/);
     await typePlan();
+    await confirm();
     await choose(/Começar sem metas de calorias/);
     await fireEvent.press(button('Aumentar Água'));
     await choose(/Já tenho um plano/);
-    expect(goalSetOf(store())).toEqual({ habits: { waterMl: 2000, workoutsPerWeek: 4 }, energy: plan, source: 'plan' });
+    expect(goalSetOf(store(), undefined, teenFloor)).toEqual({
+      habits: { waterMl: 2000, workoutsPerWeek: 4 }, energy: plan, source: 'plan', professionalConfirmed: true,
+    });
   });
 });

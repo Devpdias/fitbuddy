@@ -3,13 +3,14 @@ import { router } from 'expo-router';
 
 import { useSessionStore } from '@/features/auth/sessionStore';
 import { goalSetOf, useOnboardingStore } from '@/features/onboarding/onboardingStore';
+import { preferencesService } from '@/features/profile/services/preferencesService';
 import { profileService, type SavedGoals } from '@/features/profile/services/profileService';
 
 import Home from '../app/(tabs)/inicio';
 import AboutYou from '../app/onboarding/index';
 import BodyStep from '../app/onboarding/medidas';
 import GoalStep from '../app/onboarding/objetivo';
-import ProfileScreen from '../app/perfil/index';
+import PersonalData from '../app/perfil/dados';
 import PersonalGoals from '../app/perfil/metas';
 import ChangeGoal from '../app/perfil/objetivo';
 import { renderScreen } from './helpers';
@@ -19,9 +20,11 @@ jest.mock('@/features/mascots/services/mascotService', () => ({ mascotService: {
 jest.mock('@/features/profile/services/profileService', () => ({
   profileService: { getProfile: jest.fn(), getGoals: jest.fn(), saveGoals: jest.fn() },
 }));
+jest.mock('@/features/profile/services/preferencesService', () => ({ preferencesService: { get: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), canGoBack: jest.fn() }, Redirect: () => null }));
 
 const service = jest.mocked(profileService);
+const preferences = { showCalories: true, reduceMotion: false, buddyTips: true, dietary: [] };
 const birthDate = `${new Date().getFullYear() - 15}-01-01`;
 const store = () => useOnboardingStore.getState();
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -29,8 +32,12 @@ const type = (label: string, text: string) => fireEvent.changeText(screen.getByL
 
 const habits = { waterMl: 1750, workoutsPerWeek: 4 };
 const energy = { calories: 2000, proteinG: 150, carbsG: 200, fatG: 65 };
-const noPlan: SavedGoals = { habits, energy: null, source: 'suggested', weightKg: null };
-const withPlan: SavedGoals = { habits, energy, source: 'plan', weightKg: 52 };
+const noPlan: SavedGoals = { habits, energy: null, source: 'suggested', professionalConfirmed: false, weightKg: null };
+const withPlan: SavedGoals = { habits, energy, source: 'plan', professionalConfirmed: true, weightKg: 52 };
+/** Gravadas antes de a confirmação do profissional existir. */
+const oldPlan: SavedGoals = { ...withPlan, professionalConfirmed: false };
+// Número só de teste: o piso real ainda não foi definido.
+const teenFloor = 1900;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -41,11 +48,12 @@ beforeEach(() => {
 function signIn(saved: SavedGoals, profile: { birthDate?: string; sex?: 'female'; heightCm?: number } = {}) {
   useSessionStore.setState({ ready: true, session: { user: { id: 'u1' } } as never });
   service.getProfile.mockResolvedValue({
-    id: 'u1', displayName: 'Caio', birthDate, sex: null, heightCm: null, activity: 'moderate',
+    id: 'u1', displayName: 'Caio', genderIdentity: null, birthDate, sex: null, heightCm: null, activity: 'moderate',
     goal: 'build_habits', onboarded: true, createdAt: '2026-01-01T00:00:00Z', ...profile,
   });
   service.getGoals.mockResolvedValue(saved);
   service.saveGoals.mockResolvedValue();
+  jest.mocked(preferencesService).get.mockResolvedValue(preferences);
 }
 const saved = () => service.saveGoals.mock.calls[0]?.[0];
 
@@ -77,16 +85,26 @@ describe('onboarding dos 13 aos 17', () => {
   });
 });
 
+it('adulto começa informando altura e peso e pode desmarcar', async () => {
+  store().set({ birthDate: '1999-03-14' });
+  await renderScreen(<BodyStep />);
+  expect(screen.getByText('Peso')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Quero informar minha altura e meu peso (opcional)' }));
+  expect(screen.queryByText('Peso')).toBeNull();
+  expect(store().shareBody).toBe(false);
+});
+
 it('quem fez 18 anos completa os dados e reencontra o plano', async () => {
   signIn(withPlan, { birthDate: '2000-03-14', heightCm: 158 });
   await renderScreen(<AboutYou />);
   expect(await screen.findByText(/Você já tem 18 anos/)).toBeTruthy();
   await waitFor(() => expect(screen.getByLabelText('Data de nascimento').props.value).toBe('14/03/2000'));
+  expect(screen.getByLabelText('Data de nascimento').props.editable).toBe(false);
   await fireEvent.press(screen.getByRole('radio', { name: 'Feminino' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled());
   await press('Continuar');
   expect(store()).toMatchObject({ heightCm: 158, weightKg: 52, goal: 'build_habits' });
-  expect(goalSetOf(store())).toEqual({ habits, energy, source: 'plan' });
+  expect(goalSetOf(store())).toEqual({ habits, energy, source: 'plan', professionalConfirmed: false });
 });
 
 it('quem fez 18 anos não avança sem os dados que já tinha', async () => {
@@ -111,6 +129,13 @@ describe('dentro do app', () => {
     expect(screen.getByLabelText('Proteína: 150 gramas')).toBeTruthy();
   });
 
+  it('calorias antigas sem confirmação não aparecem no início do menor', async () => {
+    signIn(oldPlan);
+    await renderScreen(<Home />);
+    expect(await screen.findByText('1,75 L')).toBeTruthy();
+    expect(screen.queryByText(/kcal/)).toBeNull();
+  });
+
   it('sem plano, o início mostra só água e treinos', async () => {
     signIn(noPlan);
     await renderScreen(<Home />);
@@ -118,10 +143,10 @@ describe('dentro do app', () => {
     expect(screen.queryByText(/kcal/)).toBeNull();
   });
 
-  it('o perfil mostra o peso informado', async () => {
+  it('os dados físicos mostram o peso informado', async () => {
     signIn(withPlan);
-    await renderScreen(<ProfileScreen />);
-    expect(await screen.findByText('52,0 kg')).toBeTruthy();
+    await renderScreen(<PersonalData />);
+    expect(await screen.findByDisplayValue('52,0')).toBeTruthy();
   });
 
   it('não deixa trocar para emagrecer', async () => {
@@ -138,22 +163,56 @@ describe('metas pessoais', () => {
     await renderScreen(<PersonalGoals />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Aumentar Água' }));
     await press('Salvar metas');
-    await waitFor(() => expect(saved()).toEqual({ habits: { waterMl: 2000, workoutsPerWeek: 4 }, energy: null, source: 'manual' }));
+    await waitFor(() => expect(saved()).toEqual({ habits: { waterMl: 2000, workoutsPerWeek: 4 }, energy: null, source: 'manual', professionalConfirmed: false }));
   });
 
-  it('menor adiciona o próprio plano, sem estimativa', async () => {
+  it('sem piso definido, menor não adiciona plano e vê o motivo', async () => {
     signIn(noPlan);
     await renderScreen(<PersonalGoals />);
+    expect(await screen.findByText('Metas de calorias para menores de 18 anos ainda não estão disponíveis no app.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Adicionar meu plano' })).toBeNull();
+  });
+
+  it('menor com calorias antigas sem confirmação vê e salva só água e treinos', async () => {
+    signIn(oldPlan);
+    await renderScreen(<PersonalGoals />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Aumentar Água' }));
+    expect(screen.queryByText('Energia')).toBeNull();
+    expect(screen.queryByText(/Metas do seu plano/)).toBeNull();
+    await press('Salvar metas');
+    await waitFor(() => expect(saved()).toEqual({
+      habits: { waterMl: 2000, workoutsPerWeek: 4 }, energy: null, source: 'manual', professionalConfirmed: false,
+    }));
+  });
+
+  it.each([[true, 1], [false, 0]])('falas dos buddies: %s', async (buddyTips, count) => {
+    signIn(noPlan);
+    jest.mocked(preferencesService).get.mockResolvedValue({ ...preferences, buddyTips });
+    await renderScreen(<PersonalGoals />);
+    expect(await screen.findByText('Água')).toBeTruthy();
+    await waitFor(() => expect(screen.queryAllByText(/Meta boa é a que cabe na sua vida/)).toHaveLength(count));
+  });
+
+  it('com piso, menor adiciona o próprio plano confirmado, sem estimativa', async () => {
+    signIn(noPlan);
+    await renderScreen(<PersonalGoals teenFloor={teenFloor} />);
     expect(await screen.findByText('Água')).toBeTruthy();
     expect(screen.queryByText('Recalcular com meus dados')).toBeNull();
     await press('Adicionar meu plano');
     expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
-    await type('Energia em kcal', '2000');
+    await type('Energia em kcal', '1850');
     await type('Proteína em g', '150');
     await type('Carboidratos em g', '200');
     await type('Gorduras em g', '65');
+    const confirmation = screen.getByRole('checkbox', { name: 'Um nutricionista ou médico definiu este plano comigo' });
+    await fireEvent.press(confirmation);
+    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
+    await type('Energia em kcal', '2000');
+    await fireEvent.press(confirmation);
+    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
+    await fireEvent.press(confirmation);
     await press('Salvar metas');
-    await waitFor(() => expect(saved()).toEqual({ habits, energy, source: 'plan' }));
+    await waitFor(() => expect(saved()).toEqual({ habits, energy, source: 'plan', professionalConfirmed: true }));
   });
 
   it('menor pode voltar a acompanhar só água e treinos', async () => {
@@ -161,7 +220,7 @@ describe('metas pessoais', () => {
     await renderScreen(<PersonalGoals />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Acompanhar só água e treinos' }));
     await press('Salvar metas');
-    await waitFor(() => expect(saved()).toEqual({ habits, energy: null, source: 'manual' }));
+    await waitFor(() => expect(saved()).toEqual({ habits, energy: null, source: 'manual', professionalConfirmed: false }));
   });
 
   const adult = { birthDate: '1999-03-14', sex: 'female', heightCm: 165 } as const;
@@ -171,7 +230,7 @@ describe('metas pessoais', () => {
     await renderScreen(<PersonalGoals />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Aumentar Proteína' }));
     await press('Salvar metas');
-    await waitFor(() => expect(saved()).toEqual({ habits, energy: { ...energy, proteinG: 152 }, source: 'plan' }));
+    await waitFor(() => expect(saved()).toEqual({ habits, energy: { ...energy, proteinG: 152 }, source: 'plan', professionalConfirmed: false }));
   });
 
   it('adulto recalcula com os próprios dados', async () => {
@@ -194,7 +253,7 @@ describe('metas pessoais', () => {
     await type('Carboidratos em g', '200');
     await type('Gorduras em g', '65');
     await press('Salvar metas');
-    await waitFor(() => expect(saved()).toEqual({ habits, energy: { ...energy, calories: 1300 }, source: 'plan' }));
+    await waitFor(() => expect(saved()).toEqual({ habits, energy: { ...energy, calories: 1300 }, source: 'plan', professionalConfirmed: false }));
   });
 
   it('recalcular troca o que estava sendo digitado', async () => {

@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { isTeen } from '@/features/health/domain/birthDate';
+import { energyInUse } from '@/features/health/domain/formulas';
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { usePrimaryMascot } from '@/features/mascots/hooks/useMascots';
 import { Avatar } from '@/features/profile/components/Avatar';
@@ -15,7 +17,8 @@ import { Screen } from '@/ui/Screen';
 import { Txt } from '@/ui/Txt';
 
 export default function Home() {
-  const name = useProfile().data?.displayName.split(' ')[0] ?? '';
+  const profile = useProfile().data;
+  const name = profile?.displayName.split(' ')[0] ?? '';
   const buddy = usePrimaryMascot();
   const goals = useGoals();
 
@@ -44,7 +47,7 @@ export default function Home() {
           <Button kind="secondary" title="Tentar de novo" onPress={() => goals.refetch()} />
         </>
       ) : null}
-      {goals.data ? <GoalsCard habits={goals.data.habits} energy={goals.data.energy} /> : null}
+      {goals.data && profile ? <GoalsCard habits={goals.data.habits} energy={energyInUse(goals.data, isTeen(profile.birthDate))} /> : null}
       <Button kind="secondary" title="Ajustar metas" onPress={() => router.push('/perfil/metas')} />
     </Screen>
   );

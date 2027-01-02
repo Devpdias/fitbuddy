@@ -9,28 +9,31 @@ import { Txt } from './Txt';
 
 type Props = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   label: string;
-  icon: IconName;
+  icon?: IconName;
+  /** Unidade mostrada no fim do campo. */
+  suffix?: string;
   error?: string;
   password?: boolean;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
-export function Field({ label, icon, error, password = false, ref, ...input }: Props) {
+export function Field({ label, icon, suffix, error, password = false, ref, ...input }: Props) {
   const [visible, setVisible] = useState(false);
   return (
     <View style={styles.wrap}>
       <Txt variant="label">{label}</Txt>
       <View style={[styles.box, error ? styles.boxError : null]}>
-        <Icon name={icon} size={20} color={colors.textSoft} />
+        {icon ? <Icon name={icon} size={20} color={colors.textSoft} /> : null}
         <TextInput
           ref={ref}
-          accessibilityLabel={label}
+          accessibilityLabel={suffix ? `${label}, em ${suffix}` : label}
           placeholderTextColor={colors.textSoft}
           maxFontSizeMultiplier={1.4}
           secureTextEntry={password && !visible}
           {...input}
           style={styles.input}
         />
+        {suffix ? <Txt variant="label" color={colors.textSoft} style={styles.suffix} importantForAccessibility="no">{suffix}</Txt> : null}
         {password ? (
           <IconButton icon="eye" label={visible ? 'Ocultar senha' : 'Mostrar senha'} onPress={() => setVisible(!visible)} />
         ) : null}
@@ -60,6 +63,7 @@ const styles = StyleSheet.create({
     flex: 1, minWidth: 0, paddingVertical: 10, fontFamily: fonts.bold, fontSize: 17, color: colors.text,
     outlineWidth: 0,
   },
+  suffix: { paddingRight: 8 },
   error: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   errorText: { flex: 1, fontFamily: fonts.bold },
 });

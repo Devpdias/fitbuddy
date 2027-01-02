@@ -57,6 +57,7 @@ describe('cadastro', () => {
     await type('Como podemos te chamar?', 'João');
     await type('E-mail', 'joao@email.com');
     await type('Senha', 'miaufeliz26');
+    await type('Repita a senha', 'miaufeliz26');
     await type('Data de nascimento', '14031999');
   };
 
@@ -67,6 +68,16 @@ describe('cadastro', () => {
     await fireEvent.press(screen.getByRole('checkbox'));
     await press('Criar conta');
     expect(await screen.findByText('O FitBuddy é para quem tem 13 anos ou mais.')).toBeTruthy();
+    expect(service.signUp).not.toHaveBeenCalled();
+  });
+
+  it('não cria a conta quando as senhas são diferentes', async () => {
+    await renderScreen(<SignUp />);
+    await fill();
+    await type('Repita a senha', 'miaufeliz27');
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await press('Criar conta');
+    expect(await screen.findByText('As duas senhas precisam ser iguais.')).toBeTruthy();
     expect(service.signUp).not.toHaveBeenCalled();
   });
 

@@ -5,11 +5,16 @@ import { formatNumber } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/tokens';
 import { Txt } from '@/ui/Txt';
 
+import { usePreferences } from '../hooks/usePreferences';
+
 const liters = (ml: number) => `${formatNumber(ml / 1000, ml % 1000 ? 2 : 0)} L`;
 const workouts = (n: number) => `${n} ${n === 1 ? 'treino' : 'treinos'}`;
 
 /** Metas do dia. O consumo entra na fase 2, com o diário de refeições. */
 export function GoalsCard({ habits, energy }: { habits: HabitGoals; energy: EnergyGoals | null }) {
+  const { data: preferences, isLoading } = usePreferences();
+  // Quem escondeu as calorias não deve vê-las nem por um instante, enquanto a preferência carrega.
+  const showCalories = preferences.showCalories && !isLoading;
   if (!energy) {
     return (
       <View style={[styles.card, styles.row]}>
@@ -27,7 +32,7 @@ export function GoalsCard({ habits, energy }: { habits: HabitGoals; energy: Ener
     <View style={styles.card}>
       <View>
         <Txt style={styles.label} color={colors.text}>Meta diária</Txt>
-        <Txt style={styles.calories} color={colors.text}>{`${formatNumber(energy.calories)} kcal`}</Txt>
+        {showCalories ? <Txt style={styles.calories} color={colors.text}>{`${formatNumber(energy.calories)} kcal`}</Txt> : null}
       </View>
       <View style={styles.row}>
         {macros.map(([name, grams, color]) => (

@@ -3,25 +3,25 @@ import { StyleSheet, View } from 'react-native';
 
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { usePrimaryMascot } from '@/features/mascots/hooks/useMascots';
-import { Avatar } from '@/features/profile/components/Avatar';
-import { useGoals, useProfile } from '@/features/profile/hooks/useProfile';
-import { ageOn, toIsoDate } from '@/lib/dates';
-import { formatMonthYear, formatNumber } from '@/lib/format';
+import { EditAvatar } from '@/features/profile/components/EditAvatar';
+import { QueryState } from '@/features/profile/components/QueryState';
+import { useProfile } from '@/features/profile/hooks/useProfile';
+import { formatMonthYear } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/tokens';
 import { ListRow } from '@/ui/ListRow';
 import { Header, Screen, goBack } from '@/ui/Screen';
 import { Txt } from '@/ui/Txt';
 
 export default function ProfileScreen() {
-  const profile = useProfile().data;
-  const weight = useGoals().data?.weightKg;
+  const { data: profile, error, refetch } = useProfile();
   const buddy = usePrimaryMascot();
-  if (!profile) return null;
+  const header = <Header title="Perfil" onBack={() => goBack()} />;
+  if (!profile) return <Screen header={header}><QueryState error={error} onRetry={() => refetch()} /></Screen>;
 
   return (
-    <Screen header={<Header title="Perfil" onBack={() => goBack()} />}>
+    <Screen header={header}>
       <View style={styles.person}>
-        <Avatar size={128} />
+        <EditAvatar onPress={() => router.push('/perfil/dados')} />
         <Txt variant="title" center>{profile.displayName}</Txt>
         <Txt center style={styles.since}>{`Com o FitBuddy desde ${formatMonthYear(profile.createdAt)}`}</Txt>
       </View>
@@ -35,11 +35,11 @@ export default function ProfileScreen() {
         </View>
       ) : null}
       <View>
-        {profile.birthDate ? <ListRow first icon="calendar" title="Idade" value={`${ageOn(profile.birthDate, toIsoDate(new Date()))} anos`} /> : null}
-        {profile.heightCm ? <ListRow icon="user" title="Altura" value={`${formatNumber(profile.heightCm)} cm`} /> : null}
-        {weight ? <ListRow icon="user" title="Peso" value={`${formatNumber(weight, 1)} kg`} /> : null}
-        <ListRow icon="target" title="Metas pessoais" onPress={() => router.push('/perfil/metas')} />
+        <ListRow first icon="target" title="Metas pessoais" onPress={() => router.push('/perfil/metas')} />
+        <ListRow icon="ruler" title="Dados físicos" onPress={() => router.push('/perfil/dados')} />
+        <ListRow icon="sliders" title="Preferências" onPress={() => router.push('/perfil/preferencias')} />
         <ListRow icon="lock" title="Conta" onPress={() => router.push('/perfil/conta')} />
+        <ListRow icon="shield" title="Privacidade" onPress={() => router.push('/perfil/privacidade')} />
       </View>
     </Screen>
   );
