@@ -114,11 +114,11 @@ describe('seus dados', () => {
     await waitFor(() => expect(service.updateProfile).toHaveBeenCalledWith('u1', expect.objectContaining({ sex: null, heightCm: null, weightKg: null })));
   });
 
-  it('menor de 18 não vê o sexo e pode deixar o corpo vazio', async () => {
+  it('menor de 18 pode informar o sexo ou deixar o corpo vazio', async () => {
     service.getProfile.mockResolvedValue(teen);
     service.getGoals.mockResolvedValue({ ...goals, energy: null, weightKg: null });
     await open();
-    expect(screen.queryByText('Sexo biológico')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Prefiro não informar' })).toBeTruthy();
     await save();
     await waitFor(() => expect(service.updateProfile).toHaveBeenCalledWith('u1', expect.objectContaining({ sex: null, heightCm: null, weightKg: null })));
   });

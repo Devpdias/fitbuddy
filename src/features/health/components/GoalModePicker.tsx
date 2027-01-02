@@ -13,11 +13,11 @@ const none: Option = { title: 'Começar sem metas de calorias', hint: 'Só água
 const plan = (hint: string): Option => ({ title: 'Já tenho um plano', hint, image: require('@assets/icons/maca.svg') });
 
 const adultOptions: [GoalMode, Option][] = [['plan', plan('Vou informar minhas metas')], ['estimate', estimate]];
-const teenOptions: [GoalMode, Option][] = [['plan', plan('Feito com um profissional')], ['none', none]];
+const teenOptions: [GoalMode, Option][] = [['plan', plan('Feito com um profissional')], ['estimate', estimate], ['none', none]];
 
 type Props = {
   teen: boolean;
-  /** Adulto informou sexo, altura e peso. */
+  /** Informou sexo, altura e peso. */
   canEstimate: boolean;
   value: GoalMode | null;
   onChange: (mode: GoalMode) => void;
@@ -31,7 +31,7 @@ export function GoalModePicker({ teen, canEstimate, value, onChange }: Props) {
           <ChoiceCard key={mode} {...option} selected={value === mode} onPress={() => onChange(mode)} />
         ))}
       </View>
-      {!teen && !canEstimate ? (
+      {!canEstimate ? (
         <Txt variant="small">Para fazer uma estimativa, precisamos do seu sexo biológico, da altura e do peso. Se quiser, volte e informe.</Txt>
       ) : null}
     </View>

@@ -46,7 +46,7 @@ export default function AboutYou() {
 
   const next = () => {
     setTried(true);
-    if (missingSaved || error || (teen ? !teenNotice : !sex && !sexUndisclosed)) return;
+    if (missingSaved || error || (teen && !teenNotice) || (!sex && !sexUndisclosed)) return;
     const date = parseBrDate(birth);
     const first = birthDate !== date;
     set({ birthDate: date });
@@ -88,19 +88,17 @@ export default function AboutYou() {
           error={tried && !teenNotice ? TEEN_NOTICE_ERROR : undefined}
         />
       ) : null}
-      {teen ? null : (
-        <View style={styles.group}>
-          <Txt variant="label">Sexo biológico</Txt>
-          <Txt variant="small">Usamos só para calcular suas metas de energia.</Txt>
-          <View style={styles.options} accessibilityRole="radiogroup">
-            {SEXES.map((option) => (
-              <ChoiceTile key={option} style={styles.half} title={sexLabel[option]} selected={sex === option} onPress={() => set({ sex: option })} />
-            ))}
-            <ChoiceTile style={styles.whole} title="Prefiro não informar" selected={sexUndisclosed} onPress={() => set({ sexUndisclosed: true })} />
-          </View>
-          {tried && !sex && !sexUndisclosed ? <InlineError message="Escolha uma opção para continuar." /> : null}
+      <View style={styles.group}>
+        <Txt variant="label">Sexo biológico</Txt>
+        <Txt variant="small">Usamos só para calcular suas metas de energia.</Txt>
+        <View style={styles.options} accessibilityRole="radiogroup">
+          {SEXES.map((option) => (
+            <ChoiceTile key={option} style={styles.half} title={sexLabel[option]} selected={sex === option} onPress={() => set({ sex: option })} />
+          ))}
+          <ChoiceTile style={styles.whole} title="Prefiro não informar" selected={sexUndisclosed} onPress={() => set({ sexUndisclosed: true })} />
         </View>
-      )}
+        {tried && !sex && !sexUndisclosed ? <InlineError message="Escolha uma opção para continuar." /> : null}
+      </View>
       <Field
         label="Como você se identifica? (opcional)" icon="user" placeholder="Escreva como preferir" maxLength={60}
         value={genderIdentity} onChangeText={(text) => set({ genderIdentity: text })}

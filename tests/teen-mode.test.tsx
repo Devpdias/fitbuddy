@@ -36,8 +36,6 @@ const noPlan: SavedGoals = { habits, energy: null, source: 'suggested', professi
 const withPlan: SavedGoals = { habits, energy, source: 'plan', professionalConfirmed: true, weightKg: 52 };
 /** Gravadas antes de a confirmação do profissional existir. */
 const oldPlan: SavedGoals = { ...withPlan, professionalConfirmed: false };
-// Número só de teste, diferente do mínimo geral, para provar que o piso próprio é usado.
-const teenFloor = 1900;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -45,7 +43,7 @@ beforeEach(() => {
   useSessionStore.setState({ ready: true, session: null });
 });
 
-function signIn(saved: SavedGoals, profile: { birthDate?: string; sex?: 'female'; heightCm?: number; genderIdentity?: string } = {}) {
+function signIn(saved: SavedGoals, profile: { birthDate?: string; sex?: 'female' | 'male'; heightCm?: number; genderIdentity?: string } = {}) {
   useSessionStore.setState({ ready: true, session: { user: { id: 'u1' } } as never });
   service.getProfile.mockResolvedValue({
     id: 'u1', displayName: 'Caio', genderIdentity: null, birthDate, sex: null, heightCm: null, activity: 'moderate',
@@ -58,10 +56,12 @@ function signIn(saved: SavedGoals, profile: { birthDate?: string; sex?: 'female'
 const saved = () => service.saveGoals.mock.calls[0]?.[0];
 
 describe('onboarding dos 13 aos 17', () => {
-  it('não pergunta o sexo e segue adiante', async () => {
+  it('pergunta o sexo, que é opcional, e segue adiante', async () => {
     store().set({ birthDate, teenNotice: true });
     await renderScreen(<AboutYou />);
-    expect(screen.queryByText('Sexo biológico')).toBeNull();
+    await press('Continuar');
+    expect(screen.getByText('Escolha uma opção para continuar.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Prefiro não informar' }));
     await press('Continuar');
     expect(router.push).toHaveBeenCalledWith('/onboarding/objetivo');
   });
@@ -209,25 +209,41 @@ describe('metas pessoais', () => {
     await waitFor(() => expect(screen.queryAllByText(/Meta boa é a que cabe na sua vida/)).toHaveLength(count));
   });
 
-  it('com piso, menor adiciona o próprio plano confirmado, sem estimativa', async () => {
+  it('menor adiciona o próprio plano confirmado', async () => {
     signIn(noPlan);
-    await renderScreen(<PersonalGoals teenFloor={teenFloor} />);
+    await renderScreen(<PersonalGoals />);
     expect(await screen.findByText('Água')).toBeTruthy();
     expect(screen.queryByText('Recalcular com meus dados')).toBeNull();
+    expect(screen.getByText(/Para uma estimativa, informe sexo biológico/)).toBeTruthy();
     await press('Adicionar meu plano');
-    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
-    await type('Energia em kcal', '1850');
+    await type('Energia em kcal', '2000');
     await type('Proteína em g', '150');
     await type('Carboidratos em g', '200');
     await type('Gorduras em g', '65');
-    const confirmation = screen.getByRole('checkbox', { name: 'Um nutricionista ou médico definiu este plano comigo' });
-    await fireEvent.press(confirmation);
     expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
-    await type('Energia em kcal', '2000');
-    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeDisabled();
-    await fireEvent.press(confirmation);
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Um nutricionista ou médico definiu este plano comigo' }));
     await press('Salvar metas');
     await waitFor(() => expect(saved()).toEqual({ habits, energy, source: 'plan', professionalConfirmed: true }));
+  });
+
+  it('com as medidas, menor calcula a estimativa e salva sem confirmação', async () => {
+    signIn({ ...noPlan, weightKg: 45 }, { sex: 'female', heightCm: 155 });
+    await renderScreen(<PersonalGoals />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Recalcular com meus dados' }));
+    expect(screen.getByText('Este valor é uma estimativa')).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /nutricionista ou médico/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Aumentar Água' }));
+    await press('Salvar metas');
+    await waitFor(() => expect(saved()).toMatchObject({ source: 'suggested', professionalConfirmed: false, habits: { waterMl: 2000 } }));
+  });
+
+  it('se o mínimo subiu com o crescimento, explica e deixa recalcular', async () => {
+    signIn({ ...noPlan, energy, source: 'suggested', weightKg: 60 }, { sex: 'male', heightCm: 170 });
+    await renderScreen(<PersonalGoals />);
+    expect(await screen.findByText(/Com seus dados atuais, o mínimo é/)).toBeTruthy();
+    await press('Recalcular com meus dados');
+    expect(screen.queryByText(/Com seus dados atuais, o mínimo é/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Salvar metas' })).toBeEnabled();
   });
 
   it('mudar as calorias de um plano já confirmado pede nova confirmação; mudar a água, não', async () => {

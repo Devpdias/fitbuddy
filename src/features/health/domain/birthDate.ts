@@ -14,7 +14,7 @@ export function birthDateError(text: string, today: IsoDate = toIsoDate(new Date
   return undefined;
 }
 
-/** Até os 17, o app não estima calorias nem sugere emagrecer: as fórmulas valem só para adultos. */
+/** Até os 17, a estimativa usa outra fórmula, o app não sugere emagrecer e um plano próprio pede confirmação. */
 export function isTeen(birthDate: IsoDate | null | undefined, today: IsoDate = toIsoDate(new Date())): boolean {
   return Boolean(birthDate) && ageOn(birthDate!, today) < ADULT_AGE;
 }

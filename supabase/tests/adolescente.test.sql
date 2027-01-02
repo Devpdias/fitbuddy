@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(55);
+select plan(63);
 
 -- Caio e Gil aceitaram o aviso no cadastro; Davi ainda não.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -52,7 +52,7 @@ select throws_ok($$select pg_temp.teen((pg_temp.years(13) + 1), 'build_habits', 
 select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'lose_weight', null, 'suggested')$$,
   '22023', 'goal_not_allowed', 'menor nao escolhe perder peso');
 select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'suggested')$$,
-  '22023', 'estimate_not_allowed', 'menor nao recebe estimativa de calorias');
+  '22023', 'estimate_not_allowed', 'sem dados do corpo, menor nao tem estimativa');
 select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 2000, 'plan')$$,
   '22023', 'professional_plan_required', 'no onboarding, plano sem confirmacao e recusado');
 select throws_ok($$select pg_temp.teen(pg_temp.years(15), 'maintain', 1199, 'plan', null, true)$$,
@@ -81,39 +81,46 @@ select lives_ok($$insert into body_measurements (user_id, measured_on, weight_kg
   values ('00000000-0000-0000-0000-00000000000c', current_date, 50)$$, 'menor grava o proprio peso');
 select is((select weight_kg from body_measurements), 50.0, 'e le o que gravou');
 update profiles set sex = 'male', height_cm = 170;
+reset role;
 
--- save_goals, na ordem das regras
-select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'suggested', true)$$,
-  '22023', 'estimate_not_allowed', 'estimativa nao passa nem confirmada');
-select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'manual', true)$$,
-  '22023', 'estimate_not_allowed', 'ajuste manual tambem nao');
-select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, null, true)$$,
-  '22023', 'estimate_not_allowed', 'nem origem vazia');
+-- Mínimo por pessoa: contas à mão com as equações publicadas, as mesmas de formulas.test.ts
+select is(private.teen_calorie_floor('male', 15, 170, 55), 2550, 'minimo de menino de 15 anos');
+select is(private.teen_calorie_floor('female', 13, 155, 45), 1850, 'minimo de menina de 13 anos');
+select is(private.teen_calorie_floor('male', 13, 106, 56.7), 1700, '1749,995 nao chega a 1750, igual ao app');
+select is(private.teen_calorie_floor('male', 17, 170, null), 1200, 'sem o peso, vale o minimo geral');
+select is(private.teen_calorie_floor(null, 17, 170, 50), 1200, 'sem o sexo, tambem');
+select is(private.teen_calorie_floor('male', 17, 250, 350), 4500, 'nunca passa do teto');
+set local role authenticated;
+
+-- save_goals, na ordem das regras. Caio tem 17 anos, 170 cm e 50 kg: mínimo de 2500.
+select lives_ok($$select public.save_goals(2700, 135, 337, 90, 3, 2000, 'suggested')$$, 'com os dados, a estimativa dispensa a confirmacao');
+select is((select professional_confirmed from user_goals), false, 'e nao conta como plano de profissional');
+select lives_ok($$select public.save_goals(2700, 135, 337, 90, 3, 2000, 'suggested', true)$$, 'confirmacao enviada com a estimativa');
+select is((select professional_confirmed from user_goals), false, 'tambem nao e gravada');
+select throws_ok($$select public.save_goals(2499, 120, 280, 65, 3, 2000, 'suggested')$$,
+  '22023', 'teen_calories_below_floor', 'estimativa abaixo do minimo da pessoa e recusada');
+select throws_ok($$select public.save_goals(2700, 120, 280, 65, 3, 2000, 'manual')$$,
+  '22023', 'professional_plan_required', 'mudar a estimativa pede o profissional');
+select throws_ok($$select public.save_goals(2700, 120, 280, 65, 3, 2000, null)$$,
+  '22023', 'professional_plan_required', 'origem vazia nao escapa da confirmacao');
 select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan')$$,
   '22023', 'professional_plan_required', 'sem informar a confirmacao, recusa');
 select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan', false)$$,
   '22023', 'professional_plan_required', 'confirmacao falsa, recusa');
 select throws_ok($$select public.save_goals(2200, 120, 280, 65, 3, 2000, 'plan', null)$$,
   '22023', 'professional_plan_required', 'confirmacao nula conta como nao');
-select lives_ok($$select public.save_goals(1200, 120, 280, 65, 3, 2000, 'plan', true)$$, 'com a confirmacao, o minimo e aceito');
-select throws_ok($$select private.teen_calorie_floor()$$, '42501', null, 'app nao chama a funcao do piso');
+select throws_ok($$select private.teen_calorie_floor('male', 15, 170, 55)$$, '42501', null, 'app nao chama a funcao do piso');
 select lives_ok($$select public.save_goals(null, null, null, null, 3, 2000, 'manual', true)$$, 'so agua e treinos nao pede plano');
 select is((select professional_confirmed from user_goals), false, 'sem calorias, a confirmacao nao e gravada');
 
--- Com outro piso. 2000 é um número qualquer para o teste, não uma recomendação; o rollback desfaz.
-reset role;
-select is(private.teen_calorie_floor(), 1200, 'o piso em uso e o minimo geral do app');
-create or replace function private.teen_calorie_floor()
-returns integer language sql immutable set search_path = '' as 'select 2000';
-set local role authenticated;
-select throws_ok($$select public.save_goals(1999, 120, 280, 65, 3, 2000, 'plan', true)$$,
+select throws_ok($$select public.save_goals(2499, 120, 280, 65, 3, 2000, 'plan', true)$$,
   '22023', 'teen_calories_below_floor', 'abaixo do piso, recusa');
-select throws_ok($$select public.save_goals(2000, 120, 280, 65, 3, 2000, 'plan', null)$$,
+select throws_ok($$select public.save_goals(2500, 120, 280, 65, 3, 2000, 'plan', null)$$,
   '22023', 'professional_plan_required', 'com piso, a confirmacao continua obrigatoria');
-select throws_ok($$select public.save_goals(2000, 120, null, 65, 3, 2000, 'plan', true)$$, '23514', null, 'recusa metas pela metade');
-select lives_ok($$select public.save_goals(2000, 120, 280, 65, 3, 2000, 'plan', true)$$, 'igual ao piso, aceita');
+select throws_ok($$select public.save_goals(2500, 120, null, 65, 3, 2000, 'plan', true)$$, '23514', null, 'recusa metas pela metade');
+select lives_ok($$select public.save_goals(2500, 120, 280, 65, 3, 2000, 'plan', true)$$, 'igual ao piso, aceita');
 select results_eq($$select calories_kcal, protein_g, carbs_g, fat_g, source, professional_confirmed from user_goals$$,
-  $$values (2000, 120, 280, 65, 'plan', true)$$, 'plano e confirmacao gravados');
+  $$values (2500, 120, 280, 65, 'plan', true)$$, 'plano e confirmacao gravados');
 select lives_ok($$select public.save_goals(null, null, null, null, 3, 2000)$$, 'menor volta a so agua e treinos');
 select is((select professional_confirmed from user_goals), false, 'e a confirmacao sai junto');
 

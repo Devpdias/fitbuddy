@@ -67,6 +67,7 @@ describe('aviso para menores de 18 anos', () => {
     expect(screen.getByText('Para continuar, leia o aviso e confirme com seu responsável.')).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
     await fireEvent.press(notice()!);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Prefiro não informar' }));
     await press('Continuar');
     expect(router.push).toHaveBeenCalledWith('/onboarding/objetivo');
     expect(useOnboardingStore.getState().teenNotice).toBe(true);
@@ -76,6 +77,7 @@ describe('aviso para menores de 18 anos', () => {
     useOnboardingStore.getState().set({ birthDate, teenNotice: true });
     await renderScreen(<AboutYou />);
     expect(notice()).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Feminino' }));
     await press('Continuar');
     expect(router.push).toHaveBeenCalledWith('/onboarding/objetivo');
   });

@@ -17,7 +17,7 @@ export const onboardingService = {
     const teen = isTeen(draft.birthDate);
     const { error } = await supabase.rpc('complete_onboarding', {
       p_birth_date: draft.birthDate,
-      p_sex: nullable(teen ? null : draft.sex),
+      p_sex: nullable(draft.sex),
       p_gender_identity: draft.genderIdentity,
       p_height_cm: nullable(draft.shareBody ? draft.heightCm : null),
       p_weight_kg: nullable(draft.shareBody ? draft.weightKg : null),

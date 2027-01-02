@@ -5,11 +5,15 @@ alter table public.user_goals add column professional_confirmed boolean not null
 -- Sem isto um menor mudaria a própria idade. Só complete_onboarding grava a data.
 revoke update (birth_date) on public.profiles from authenticated;
 
--- Menor meta de calorias aceita dos 13 aos 17 anos. Por ora é o mínimo geral do app:
--- falta um nutricionista definir o valor para essa idade. O app repete o valor em TEEN_CALORIE_FLOOR.
-create function private.teen_calorie_floor()
+-- Menor meta de calorias aceita dos 13 aos 17 anos: o gasto estimado de um dia parado (EER, categoria
+-- inativa, Dietary Reference Intakes for Energy, 2023). Sem sexo, altura ou peso, vale o mínimo geral:
+-- greatest ignora o nulo. O app repete a conta em personalCalorieFloor.
+create function private.teen_calorie_floor(p_sex text, p_age integer, p_height_cm numeric, p_weight_kg numeric)
 returns integer language sql immutable set search_path = '' as $$
-  select 1200
+  select least(4500, greatest(1200, floor((case p_sex
+    when 'male' then -447.51 + 3.68 * p_age + 13.01 * p_height_cm + 13.15 * p_weight_kg + case when p_age < 14 then 25 else 20 end
+    when 'female' then 55.59 - 22.25 * p_age + 8.43 * p_height_cm + 17.07 * p_weight_kg + case when p_age < 14 then 30 else 20 end
+  end) / 50) * 50))::integer
 $$;
 
 -- Ganham um parâmetro: sem apagar as antigas, a chamada ficaria ambígua.
@@ -23,16 +27,20 @@ create function private.save_goals(
 declare
   v_user uuid := private.require_user();
   v_today date := private.user_today(v_user);
-  v_floor integer := private.teen_calorie_floor();
+  v_floor integer;
   v_teen boolean;
   v_has_body boolean;
 begin
   select private.is_teen(p.birth_date, p.timezone),
-    num_nulls(p.sex, p.height_cm) = 0 and exists (
-      select 1 from public.body_measurements m where m.user_id = p.id and m.weight_kg is not null
-    )
-  into v_teen, v_has_body
-  from public.profiles p where p.id = v_user and p.birth_date is not null;
+    num_nulls(p.sex, p.height_cm, w.weight_kg) = 0,
+    private.teen_calorie_floor(p.sex, extract(year from age(v_today, p.birth_date))::integer, p.height_cm, w.weight_kg)
+  into v_teen, v_has_body, v_floor
+  from public.profiles p
+  left join lateral (
+    select m.weight_kg from public.body_measurements m
+    where m.user_id = p.id and m.weight_kg is not null order by m.measured_on desc limit 1
+  ) w on true
+  where p.id = v_user and p.birth_date is not null;
 
   -- Sem a data de nascimento não dá para saber qual regra vale.
   if v_teen is null then
@@ -41,9 +49,10 @@ begin
 
   if v_teen then
     if p_calories_kcal is not null then
-      if p_source is distinct from 'plan' then
+      if p_source = 'suggested' and not v_has_body then
         raise exception 'estimate_not_allowed' using errcode = '22023';
-      elsif p_professional_confirmed is not true then
+      -- Só a estimativa dispensa o profissional. Um ajuste nela já é outro número.
+      elsif p_source is distinct from 'suggested' and p_professional_confirmed is not true then
         raise exception 'professional_plan_required' using errcode = '22023';
       elsif p_calories_kcal < v_floor then
         raise exception 'teen_calories_below_floor' using errcode = '22023';
@@ -58,7 +67,7 @@ begin
   insert into public.user_goals
     (user_id, valid_from, calories_kcal, protein_g, carbs_g, fat_g, workouts_per_week, source, professional_confirmed)
   values (v_user, v_today, p_calories_kcal, p_protein_g, p_carbs_g, p_fat_g, p_workouts_per_week, p_source,
-    v_teen and p_calories_kcal is not null)
+    v_teen and p_calories_kcal is not null and p_source is distinct from 'suggested')
   on conflict (user_id, valid_from) do update set
     calories_kcal = excluded.calories_kcal, protein_g = excluded.protein_g,
     carbs_g = excluded.carbs_g, fat_g = excluded.fat_g,

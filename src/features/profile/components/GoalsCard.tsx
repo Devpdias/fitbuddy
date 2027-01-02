@@ -11,7 +11,7 @@ const liters = (ml: number) => `${formatNumber(ml / 1000, ml % 1000 ? 2 : 0)} L`
 const workouts = (n: number) => `${n} ${n === 1 ? 'treino' : 'treinos'}`;
 
 /** Metas do dia. O consumo entra na fase 2, com o diário de refeições. */
-export function GoalsCard({ habits, energy }: { habits: HabitGoals; energy: EnergyGoals | null }) {
+export function GoalsCard({ habits, energy, estimated }: { habits: HabitGoals; energy: EnergyGoals | null; estimated: boolean }) {
   const { data: preferences, loaded } = usePreferences();
   // Quem escondeu as calorias não deve vê-las enquanto a preferência carrega ou se ela falhar.
   const showCalories = preferences.showCalories && loaded;
@@ -47,6 +47,9 @@ export function GoalsCard({ habits, energy }: { habits: HabitGoals; energy: Ener
       </View>
       <Txt style={styles.extra} color={colors.text}>
         {`${liters(habits.waterMl)} de água por dia · ${workouts(habits.workoutsPerWeek)} por semana`}
+      </Txt>
+      <Txt style={styles.extra} color={colors.text}>
+        {estimated ? 'Metas estimadas. O correto é confirmar com um nutricionista.' : 'Confirme suas metas com um nutricionista.'}
       </Txt>
     </View>
   );

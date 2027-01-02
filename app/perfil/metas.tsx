@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { CalorieNotice } from '@/features/health/components/CalorieNotice';
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
-import { NutritionistAdvice, ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
+import { ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
 import { isTeen } from '@/features/health/domain/birthDate';
 import {
-  GOAL_LIMITS, NO_ENERGY, TEEN_CALORIE_FLOOR, basalMetabolicRate, calorieFloor, energyInUse, energyOf, habitsOf, suggestGoals,
+  GOAL_LIMITS, NO_ENERGY, energyInUse, energyOf, habitsOf, personalCalorieFloor, sameEnergy, suggestGoals,
   type BodyProfile, type GoalSource, type GoalsDraft,
 } from '@/features/health/domain/formulas';
 import type { Goal } from '@/features/health/domain/types';
@@ -19,6 +20,7 @@ import { useGoals, useProfile, useSaveGoals } from '@/features/profile/hooks/use
 import type { Profile, SavedGoals } from '@/features/profile/services/profileService';
 import { ageOn, toIsoDate } from '@/lib/dates';
 import { toAppError } from '@/lib/errors';
+import { formatNumber } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/tokens';
 import { Bubble } from '@/ui/Bubble';
 import { Button } from '@/ui/Button';
@@ -28,13 +30,11 @@ import { Txt } from '@/ui/Txt';
 
 const header = <Header title="Metas pessoais" onBack={() => goBack()} />;
 
-type Props = { teenFloor?: number };
-
-export default function PersonalGoals({ teenFloor = TEEN_CALORIE_FLOOR }: Props) {
+export default function PersonalGoals() {
   const profile = useProfile().data;
   const saved = useGoals();
   if (profile?.goal && profile.birthDate && saved.data) {
-    return <Editor profile={profile} goal={profile.goal} birthDate={profile.birthDate} saved={saved.data} teenFloor={teenFloor} />;
+    return <Editor profile={profile} goal={profile.goal} birthDate={profile.birthDate} saved={saved.data} />;
   }
   return (
     <Screen header={header}>
@@ -49,9 +49,9 @@ export default function PersonalGoals({ teenFloor = TEEN_CALORIE_FLOOR }: Props)
 }
 
 type Edition = { goals: GoalsDraft; tracksEnergy: boolean; source: GoalSource; confirmed: boolean };
-type EditorProps = { profile: Profile; goal: Goal; birthDate: string; saved: SavedGoals; teenFloor: number };
+type EditorProps = { profile: Profile; goal: Goal; birthDate: string; saved: SavedGoals };
 
-function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
+function Editor({ profile, goal, birthDate, saved }: EditorProps) {
   const save = useSaveGoals();
   const { buddyTips } = usePreferences().data;
   const [edited, setEdited] = useState<Edition | null>(null);
@@ -65,20 +65,22 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
   };
   const { goals, tracksEnergy, source, confirmed } = current;
 
-  // Só adultos têm estimativa de calorias.
   const { sex, heightCm, activity } = profile;
-  const body: BodyProfile | null = !teen && sex && heightCm && activity && saved.weightKg
+  const body: BodyProfile | null = sex && heightCm && activity && saved.weightKg
     ? { sex, heightCm, activity, goal, weightKg: saved.weightKg, age: ageOn(birthDate, toIsoDate(new Date())) }
     : null;
-  const minCalories = body && source !== 'plan' ? calorieFloor(basalMetabolicRate(body)) : Math.max(GOAL_LIMITS.calories.min, teen ? teenFloor : 0);
+  // O plano de um adulto segue só o limite geral.
+  const minCalories = body && (teen || source !== 'plan') ? personalCalorieFloor(body) : GOAL_LIMITS.calories.min;
+  const needsProfessional = teen && source !== 'suggested';
 
   const energy = tracksEnergy ? energyOf(goals) : null;
-  const allowed = !teen || (confirmed && energy !== null && energy.calories >= teenFloor);
+  const allowed = !teen || ((confirmed || !needsProfessional) && energy !== null && energy.calories >= minCalories);
   const ready = edited !== null && (!tracksEnergy || (energy !== null && allowed));
   const change = (next: GoalsDraft) => {
     // A confirmação vale para os números que o profissional definiu, não para os novos.
-    const sameEnergy = (['calories', 'proteinG', 'carbsG', 'fatG'] as const).every((key) => next[key] === goals[key]);
-    setEdited({ ...current, goals: next, source: source === 'plan' ? 'plan' : 'manual', confirmed: confirmed && sameEnergy });
+    const same = sameEnergy(next, goals);
+    const edit = source === 'plan' || (teen && tracksEnergy && same) ? source : 'manual';
+    setEdited({ ...current, goals: next, source: edit, confirmed: confirmed && same });
   };
   const label = goalLabels[goal];
 
@@ -91,7 +93,7 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
           {save.error ? <InlineError message={toAppError(save.error).message} /> : null}
           <Button
             title="Salvar metas" disabled={!ready} loading={save.isPending}
-            onPress={() => save.mutate({ habits: habitsOf(goals), energy, source, professionalConfirmed: teen && energy !== null && confirmed }, { onSuccess: () => { AccessibilityInfo.announceForAccessibility('Metas salvas.'); goBack(); } })}
+            onPress={() => save.mutate({ habits: habitsOf(goals), energy, source, professionalConfirmed: needsProfessional && energy !== null && confirmed }, { onSuccess: () => { AccessibilityInfo.announceForAccessibility('Metas salvas.'); goBack(); } })}
           />
         </>
       }
@@ -108,11 +110,14 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
         </Pressable>
       </View>
       {source === 'plan' ? <Txt variant="small">Metas do seu plano. Troque quando ele mudar.</Txt> : null}
-      {teen && tracksEnergy ? <NutritionistAdvice /> : null}
+      {teen && energy && energy.calories < minCalories ? (
+        <InlineError message={`Com seus dados atuais, o mínimo é ${formatNumber(minCalories)} kcal. Recalcule ou reveja o plano com o profissional.`} />
+      ) : null}
+      {tracksEnergy ? <CalorieNotice estimated={source !== 'plan'} /> : null}
       {tracksEnergy
-        ? <GoalsEditor value={goals} onChange={change} minCalories={minCalories} weightKg={body?.weightKg} />
+        ? <GoalsEditor value={goals} onChange={change} minCalories={minCalories} weightKg={teen ? undefined : body?.weightKg} />
         : <HabitGoalsEditor value={goals} onChange={change} />}
-      {teen && tracksEnergy ? (
+      {needsProfessional && tracksEnergy ? (
         <ProfessionalConfirmation checked={confirmed} onChange={(v) => setEdited({ ...current, confirmed: v })} />
       ) : null}
       {source === 'plan' ? null : (
@@ -120,7 +125,7 @@ function Editor({ profile, goal, birthDate, saved, teenFloor }: EditorProps) {
       )}
       {body ? (
         <Button kind="secondary" title="Recalcular com meus dados" onPress={() => setEdited({ goals: suggestGoals(body), tracksEnergy: true, source: 'suggested', confirmed: false })} />
-      ) : null}
+      ) : <Txt variant="small">Para uma estimativa, informe sexo biológico, altura e peso em Dados físicos.</Txt>}
       {teen && tracksEnergy ? (
         <Button kind="text" title="Acompanhar só água e treinos" onPress={() => setEdited({ goals: { ...goals, ...NO_ENERGY }, tracksEnergy: false, source: 'manual', confirmed: false })} />
       ) : null}

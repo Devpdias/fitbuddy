@@ -21,7 +21,7 @@ Toda tabela tem RLS. Cada pessoa só vê as próprias linhas, e o visitante não
 | Função | Efeito | Service |
 | --- | --- | --- |
 | `complete_onboarding` | Grava perfil, aceite, metas, peso e mascote numa transação. Pode ser repetida. Altura ausente mantém a que existe. A data de nascimento só é aceita na primeira conclusão | `onboardingService.complete` |
-| `save_goals` | Grava as metas do dia, com origem `suggested`, `manual` ou `plan`. `p_professional_confirmed` só é gravado para menores de 18 anos | `profileService.saveGoals` |
+| `save_goals` | Grava as metas do dia, com origem `suggested`, `manual` ou `plan`. Antes dos 18, `suggested` exige sexo, altura e peso, as outras origens exigem `p_professional_confirmed`, e as calorias respeitam o mínimo da pessoa | `profileService.saveGoals` |
 | `set_primary_mascot` | Troca o mascote principal, se estiver liberado | `mascotService.setPrimary` |
 | `delete_account` | Apaga a conta e tudo que depende dela. Exige login com senha nos últimos 5 minutos | `authService.deleteAccount` |
 

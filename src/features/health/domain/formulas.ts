@@ -1,7 +1,7 @@
 import type { ActivityLevel, Goal, Sex } from './types';
 
 /**
- * Estimativas para adultos. Não são diagnóstico nem prescrição.
+ * Estimativas. Não são diagnóstico nem prescrição.
  * Origem e limites de cada regra: docs/formulas.md
  */
 export const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
@@ -38,11 +38,30 @@ export const GOAL_LIMITS = {
 } as const;
 
 /**
- * Menor meta de calorias aceita dos 13 aos 17 anos. Por ora é o mínimo geral do app:
- * falta um nutricionista definir o valor para essa idade.
- * O banco decide, em private.teen_calorie_floor(). Mude os dois juntos.
+ * Gasto energético estimado (EER) dos 3 aos 18 anos, das Dietary Reference Intakes for Energy (2023):
+ * constante + idade × anos + altura × cm + peso × kg + custo do crescimento. Fontes: docs/formulas.md
  */
-export const TEEN_CALORIE_FLOOR: number = GOAL_LIMITS.calories.min;
+type EnergyEquation = { base: number; age: number; height: number; weight: number };
+const TEEN_EQUATIONS: Record<Sex, Record<'inactive' | 'lowActive' | 'active' | 'veryActive', EnergyEquation>> = {
+  male: {
+    inactive: { base: -447.51, age: 3.68, height: 13.01, weight: 13.15 },
+    lowActive: { base: 19.12, age: 3.68, height: 8.62, weight: 20.28 },
+    active: { base: -388.19, age: 3.68, height: 12.66, weight: 20.46 },
+    veryActive: { base: -671.75, age: 3.68, height: 15.38, weight: 23.25 },
+  },
+  female: {
+    inactive: { base: 55.59, age: -22.25, height: 8.43, weight: 17.07 },
+    lowActive: { base: -297.54, age: -22.25, height: 12.77, weight: 14.73 },
+    active: { base: -189.55, age: -22.25, height: 11.74, weight: 18.34 },
+    veryActive: { base: -709.59, age: -22.25, height: 18.22, weight: 14.25 },
+  },
+};
+const TEEN_ACTIVITY = {
+  sedentary: 'inactive', light: 'lowActive', moderate: 'lowActive', active: 'active', very_active: 'veryActive',
+} as const;
+const ADULT_AGE = 18;
+/** Dentro das faixas de 4 a 18 anos: proteína de 10 a 30%, gordura de 25 a 35%. O resto é carboidrato. */
+const TEEN_MACRO_SHARE = { protein: 0.2, fat: 0.3 };
 
 /** Menor proteína que a estimativa sugere. Um plano próprio pode ter menos. */
 const MIN_SUGGESTED_PROTEIN = 50;
@@ -71,6 +90,25 @@ export function dailyEnergyExpenditure(bmr: number, activity: ActivityLevel): nu
 export function calorieFloor(bmr: number): number {
   const { min, max, step } = GOAL_LIMITS.calories;
   return clamp(Math.ceil(bmr / step) * step, min, max);
+}
+
+/** Gasto estimado dos 13 aos 17 anos, com o custo do crescimento e sem nenhum corte. */
+export function teenEnergyRequirement(p: Omit<BodyProfile, 'goal'>): number {
+  const { base, age, height, weight } = TEEN_EQUATIONS[p.sex][TEEN_ACTIVITY[p.activity]];
+  const growth = p.age < 14 ? { male: 25, female: 30 }[p.sex] : 20;
+  return base + age * p.age + height * p.heightCm + weight * p.weightKg + growth;
+}
+
+/**
+ * Menor meta calórica aceita para esta pessoa. Dos 13 aos 17, é o gasto estimado de um dia parado;
+ * o banco repete a conta em private.teen_calorie_floor(). Mude os dois juntos.
+ */
+export function personalCalorieFloor(p: Omit<BodyProfile, 'goal'>): number {
+  if (p.age >= ADULT_AGE) return calorieFloor(basalMetabolicRate(p));
+  const { min, max, step } = GOAL_LIMITS.calories;
+  const atRest = teenEnergyRequirement({ ...p, activity: 'sedentary' });
+  // A conta exata tem até 3 casas. Tira o erro do ponto flutuante para dar o mesmo que o banco.
+  return clamp(Math.floor(Math.round(atRest * 1000) / 1000 / step) * step, min, max);
 }
 
 /** Gordura por peso; o carboidrato completa as calorias. */
@@ -110,9 +148,13 @@ export function energyOf({ calories, proteinG, carbsG, fatG }: EnergyDraft): Ene
   return { calories, proteinG, carbsG, fatG };
 }
 
-/** Calorias de menor de 18 anos só contam com a confirmação do profissional. */
-export function energyInUse(saved: Pick<GoalSet, 'energy' | 'professionalConfirmed'>, teen: boolean): EnergyGoals | null {
-  return teen && !saved.professionalConfirmed ? null : saved.energy;
+/** Antes dos 18, calorias só contam se vieram da estimativa ou de um profissional. */
+export function energyInUse(saved: Pick<GoalSet, 'energy' | 'source' | 'professionalConfirmed'>, teen: boolean): EnergyGoals | null {
+  return teen && saved.source !== 'suggested' && !saved.professionalConfirmed ? null : saved.energy;
+}
+
+export function sameEnergy(a: EnergyDraft, b: EnergyDraft): boolean {
+  return a.calories === b.calories && a.proteinG === b.proteinG && a.carbsG === b.carbsG && a.fatG === b.fatG;
 }
 
 export function habitsOf({ waterMl, workoutsPerWeek }: HabitGoals): HabitGoals {
@@ -152,7 +194,18 @@ export function suggestHabitGoals(activity: ActivityLevel): HabitGoals {
   return { waterMl: TEEN_WATER_ML, workoutsPerWeek: SUGGESTED_WORKOUTS[activity] };
 }
 
+/** Repõe o gasto do dia. O objetivo não muda as calorias nessa idade. */
+function suggestTeenGoals(p: BodyProfile): Goals {
+  const { max, step } = GOAL_LIMITS.calories;
+  const calories = clamp(roundTo(teenEnergyRequirement(p), step), personalCalorieFloor(p), max);
+  const proteinG = Math.round((calories * TEEN_MACRO_SHARE.protein) / KCAL.protein);
+  const fatG = Math.round((calories * TEEN_MACRO_SHARE.fat) / KCAL.fat);
+  const carbsG = Math.floor((calories - proteinG * KCAL.protein - fatG * KCAL.fat) / KCAL.carbs);
+  return { calories, proteinG, carbsG, fatG, ...suggestHabitGoals(p.activity) };
+}
+
 export function suggestGoals(p: BodyProfile): Goals {
+  if (p.age < ADULT_AGE) return suggestTeenGoals(p);
   const bmr = basalMetabolicRate(p);
   const underweight = bmi(p.weightKg, p.heightCm) < UNDERWEIGHT_BMI;
   // Abaixo da faixa de referência, a sugestão nunca é comer menos.

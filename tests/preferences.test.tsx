@@ -72,11 +72,16 @@ it('carrega, falha e tenta de novo sem mostrar o padrão como escolha', async ()
 });
 
 describe('cartão de metas', () => {
-  const card = <GoalsCard habits={{ waterMl: 2000, workoutsPerWeek: 3 }} energy={{ calories: 2100, proteinG: 120, carbsG: 250, fatG: 65 }} />;
+  const card = <GoalsCard habits={{ waterMl: 2000, workoutsPerWeek: 3 }} energy={{ calories: 2100, proteinG: 120, carbsG: 250, fatG: 65 }} estimated />;
 
   it('mostra as calorias por padrão', async () => {
     await renderScreen(card);
     expect(await screen.findByText('2.100 kcal')).toBeTruthy();
+  });
+
+  it('avisa que as metas são estimadas', async () => {
+    await renderScreen(card);
+    expect(await screen.findByText('Metas estimadas. O correto é confirmar com um nutricionista.')).toBeTruthy();
   });
 
   it('não mostra calorias se a preferência não puder ser lida', async () => {

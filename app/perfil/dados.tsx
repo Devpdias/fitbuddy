@@ -3,6 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { isTeen } from '@/features/health/domain/birthDate';
+import { energyInUse } from '@/features/health/domain/formulas';
 import type { Sex } from '@/features/health/domain/types';
 import { BuddyPicker } from '@/features/mascots/components/BuddyPicker';
 import { QueryState } from '@/features/profile/components/QueryState';
@@ -41,9 +42,7 @@ const SEX_OPTIONS: { value: Sex | null; title: string }[] = [
 
 function Editor({ profile, saved }: { profile: Profile; saved: SavedGoals }) {
   const save = useUpdateProfile();
-  const teen = isTeen(profile.birthDate);
-  // A estimativa de energia só existe para adultos.
-  const bodyInUse = !teen && saved.source !== 'plan';
+  const bodyInUse = energyInUse(saved, isTeen(profile.birthDate)) !== null && saved.source !== 'plan';
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(profileFormSchema({ bodyInUse, hasWeight: saved.weightKg !== null })),
     defaultValues: {
@@ -82,23 +81,21 @@ function Editor({ profile, saved }: { profile: Profile; saved: SavedGoals }) {
         {bodyInUse ? null : <Txt variant="small">Altura e peso são opcionais.</Txt>}
         <Txt variant="small">Suas metas não mudam sozinhas. Para ajustar, abra Metas pessoais.</Txt>
       </View>
-      {teen ? null : (
-        <Controller
-          control={control}
-          name="sex"
-          render={({ field, fieldState }) => (
-            <View style={styles.group}>
-              <Txt variant="label">Sexo biológico</Txt>
-              <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel="Sexo biológico">
-                {SEX_OPTIONS.filter(({ value }) => value !== null || !bodyInUse).map(({ value, title }) => (
-                  <ChoiceTile key={title} style={value ? styles.half : styles.whole} title={title} selected={field.value === value} onPress={() => field.onChange(value)} />
-                ))}
-              </View>
-              {fieldState.error?.message ? <InlineError message={fieldState.error.message} /> : null}
+      <Controller
+        control={control}
+        name="sex"
+        render={({ field, fieldState }) => (
+          <View style={styles.group}>
+            <Txt variant="label">Sexo biológico</Txt>
+            <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel="Sexo biológico">
+              {SEX_OPTIONS.filter(({ value }) => value !== null || !bodyInUse).map(({ value, title }) => (
+                <ChoiceTile key={title} style={value ? styles.half : styles.whole} title={title} selected={field.value === value} onPress={() => field.onChange(value)} />
+              ))}
             </View>
-          )}
-        />
-      )}
+            {fieldState.error?.message ? <InlineError message={fieldState.error.message} /> : null}
+          </View>
+        )}
+      />
       <FormField control={control} name="genderIdentity" label="Como você se identifica? (opcional)" icon="user" placeholder="Escreva como preferir" maxLength={60} />
       {profile.birthDate ? <ListRow first icon="calendar" title="Data de nascimento" value={toBrDate(profile.birthDate)} /> : null}
       <Txt variant="small">Só você vê esses dados.</Txt>

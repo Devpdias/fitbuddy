@@ -2,8 +2,8 @@ import { create } from 'zustand';
 
 import { isTeen } from '@/features/health/domain/birthDate';
 import {
-  NO_ENERGY, TEEN_CALORIE_FLOOR, energyOf, habitsOf, suggestGoals, suggestHabitGoals,
-  type EnergyDraft, type GoalSet, type GoalsDraft, type HabitGoals,
+  GOAL_LIMITS, NO_ENERGY, energyOf, habitsOf, personalCalorieFloor, sameEnergy, suggestGoals, suggestHabitGoals,
+  type EnergyDraft, type GoalSet, type GoalSource, type GoalsDraft, type HabitGoals,
 } from '@/features/health/domain/formulas';
 import { TEEN_GOALS, type ActivityLevel, type DietaryPreference, type Goal, type GoalMode, type Sex } from '@/features/health/domain/types';
 import { ageOn, toIsoDate } from '@/lib/dates';
@@ -16,7 +16,7 @@ type Draft = {
   /** Aceitou o aviso para menores de 18 anos. */
   teenNotice: boolean;
   sex: Sex | null;
-  /** Adulto escolheu não informar o sexo. Diferente de ainda não ter respondido. */
+  /** A pessoa escolheu não informar o sexo. Diferente de ainda não ter respondido. */
   sexUndisclosed: boolean;
   genderIdentity: string;
   goal: Goal | null;
@@ -43,7 +43,7 @@ type Resumed = {
   weightKg: number | null;
   genderIdentity: string | null;
   dietary: DietaryPreference[];
-  saved: { habits: HabitGoals; energy: EnergyDraft | null } | undefined;
+  saved: { habits: HabitGoals; energy: EnergyDraft | null; source: GoalSource } | undefined;
 };
 
 type Store = Draft & {
@@ -78,14 +78,13 @@ function settle(state: Draft, change: Change): Draft {
     next.shareBody = change.shareBody ?? !teen;
     next.professionalConfirmed = change.professionalConfirmed ?? false;
   }
-  if (change.birthDate && teen) {
-    // Não guarda o que o app não pergunta nem oferece a menores de 18.
-    next.sex = null;
-    next.sexUndisclosed = false;
-    if (next.goal && !TEEN_GOALS.includes(next.goal)) next.goal = null;
-  }
+  if (change.birthDate && teen && next.goal && !TEEN_GOALS.includes(next.goal)) next.goal = null;
   // Sem sexo, altura ou peso não há estimativa.
   if (next.goalMode === 'estimate' && !(next.sex && next.shareBody)) next.goalMode = null;
+  // A confirmação vale para os números que o profissional definiu: não passa da estimativa ao plano nem volta.
+  if (next.goalMode !== state.goalMode && (next.goalMode === 'estimate' || state.goalMode === 'estimate')) {
+    next.professionalConfirmed = false;
+  }
   return next;
 }
 
@@ -94,9 +93,11 @@ export const useOnboardingStore = create<Store>((set) => ({
   set: (change) => set((state) => settle(state, change)),
   setGoals: (goals) =>
     set((state) => {
-      if (state.goalMode === 'estimate') return { customGoals: goals };
+      const current = goalsDraftOf(state);
+      const professionalConfirmed = state.professionalConfirmed && current !== null && sameEnergy(goals, current);
+      if (state.goalMode === 'estimate') return { customGoals: goals, professionalConfirmed };
       const { calories, proteinG, carbsG, fatG } = goals;
-      return { customHabits: habitsOf(goals), ...(state.goalMode === 'plan' ? { plan: { calories, proteinG, carbsG, fatG } } : {}) };
+      return { customHabits: habitsOf(goals), professionalConfirmed, ...(state.goalMode === 'plan' ? { plan: { calories, proteinG, carbsG, fatG } } : {}) };
     }),
   resume: ({ goal, activity, heightCm, weightKg, genderIdentity, dietary, saved }) =>
     set((state) => ({
@@ -108,7 +109,8 @@ export const useOnboardingStore = create<Store>((set) => ({
       ...(heightCm ? { heightCm } : {}),
       ...(weightKg ? { weightKg } : {}),
       ...(saved ? { customHabits: saved.habits } : {}),
-      ...(saved?.energy ? { plan: saved.energy, goalMode: 'plan' as const } : {}),
+      // A estimativa de antes dos 18 não é um plano da pessoa: a de adulto é outra.
+      ...(saved?.energy && saved.source !== 'suggested' ? { plan: saved.energy, goalMode: 'plan' as const } : {}),
     })),
   reset: () => set(empty),
 }));
@@ -122,9 +124,9 @@ export function isComplete(draft: Draft): draft is CompleteDraft {
   );
 }
 
-/** A estimativa precisa de sexo, altura e peso, e só vale para adultos. */
+/** A estimativa precisa de sexo, altura e peso. */
 export function canEstimate(draft: Draft): draft is CompleteDraft & { sex: Sex } {
-  return isComplete(draft) && draft.sex !== null && draft.shareBody;
+  return (isComplete(draft) || isTeenComplete(draft)) && draft.sex !== null && draft.shareBody;
 }
 
 export type TeenDraft = Draft & { birthDate: string; goal: Goal; activity: ActivityLevel };
@@ -142,18 +144,26 @@ export function goalsDraftOf(draft: Draft, today = toIsoDate(new Date())): Goals
   return { ...habits, ...(draft.goalMode === 'plan' ? draft.plan : NO_ENERGY) };
 }
 
+/** Menor meta calórica aceita. O plano de um adulto segue só o limite geral. */
+export function minCaloriesOf(draft: Draft, today = toIsoDate(new Date())): number {
+  if (!canEstimate(draft) || (!isTeen(draft.birthDate) && draft.goalMode !== 'estimate')) return GOAL_LIMITS.calories.min;
+  return personalCalorieFloor({ ...draft, age: ageOn(draft.birthDate, today) });
+}
+
 /** Metas prontas para gravar, ou null se ainda falta algo. */
-export function goalSetOf(draft: Draft, today?: string, teenFloor = TEEN_CALORIE_FLOOR): GoalSet | null {
+export function goalSetOf(draft: Draft, today = toIsoDate(new Date())): GoalSet | null {
   const goals = goalsDraftOf(draft, today);
   if (!goals) return null;
   const energy = energyOf(goals);
   if (!energy && draft.goalMode !== 'none') return null;
-  const teenPlan = energy !== null && isTeen(draft.birthDate);
-  if (teenPlan && (energy.calories < teenFloor || !draft.professionalConfirmed)) return null;
-  const edited = draft.goalMode === 'estimate' ? draft.customGoals : draft.customHabits;
-  return {
-    habits: habitsOf(goals), energy,
-    source: draft.goalMode === 'plan' ? 'plan' : edited ? 'manual' : 'suggested',
-    professionalConfirmed: teenPlan,
-  };
+  const teen = isTeen(draft.birthDate);
+  const edited = draft.goalMode === 'estimate'
+    ? draft.customGoals && !(teen && canEstimate(draft) && sameEnergy(goals, suggestGoals({ ...draft, age: ageOn(draft.birthDate, today) })))
+    : draft.customHabits;
+  const source = draft.goalMode === 'plan' ? 'plan' : edited ? 'manual' : 'suggested';
+  // Antes dos 18, só a estimativa sem mudança dispensa o profissional.
+  const needsProfessional = teen && energy !== null && source !== 'suggested';
+  if (needsProfessional && !draft.professionalConfirmed) return null;
+  if (teen && energy && energy.calories < minCaloriesOf(draft, today)) return null;
+  return { habits: habitsOf(goals), energy, source, professionalConfirmed: needsProfessional };
 }

@@ -1,26 +1,25 @@
 import { Redirect, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { CalorieNotice } from '@/features/health/components/CalorieNotice';
 import { GoalModePicker } from '@/features/health/components/GoalModePicker';
 import { GoalsEditor } from '@/features/health/components/GoalsEditor';
 import { HabitGoalsEditor } from '@/features/health/components/HabitGoalsEditor';
-import { NutritionistAdvice, ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
-import { GOAL_LIMITS, TEEN_CALORIE_FLOOR, basalMetabolicRate, calorieFloor } from '@/features/health/domain/formulas';
+import { ProfessionalConfirmation } from '@/features/health/components/TeenPlan';
+import { sameEnergy, suggestGoals } from '@/features/health/domain/formulas';
 import { DIETARY_PREFERENCES, type DietaryPreference } from '@/features/health/domain/types';
 import { dietaryLabels } from '@/features/health/labels';
 import { Mascot } from '@/features/mascots/components/Mascot';
 import { StepScreen, StepTitle } from '@/features/onboarding/components/StepScreen';
 import {
-  canEstimate, goalSetOf, goalsDraftOf, isComplete, isTeenComplete, useOnboardingStore,
+  canEstimate, goalSetOf, goalsDraftOf, isComplete, isTeenComplete, minCaloriesOf, useOnboardingStore,
 } from '@/features/onboarding/onboardingStore';
 import { ageOn, toIsoDate } from '@/lib/dates';
 import { Bubble } from '@/ui/Bubble';
 import { ChoiceTile } from '@/ui/Choice';
 import { Txt } from '@/ui/Txt';
 
-type Props = { teenFloor?: number };
-
-export default function GoalsStep({ teenFloor = TEEN_CALORIE_FLOOR }: Props) {
+export default function GoalsStep() {
   const draft = useOnboardingStore();
   const adult = isComplete(draft);
   if (!adult && !isTeenComplete(draft)) return <Redirect href="/onboarding" />;
@@ -29,21 +28,19 @@ export default function GoalsStep({ teenFloor = TEEN_CALORIE_FLOOR }: Props) {
   const goals = goalsDraftOf(draft);
   const toggle = (item: DietaryPreference) =>
     set({ dietary: dietary.includes(item) ? dietary.filter((d) => d !== item) : [...dietary, item] });
-  // O piso calculado vale para a estimativa. O plano da pessoa segue só o limite geral.
-  const minCalories = canEstimate(draft) && goalMode === 'estimate'
-    ? calorieFloor(basalMetabolicRate({ ...draft, age: ageOn(draft.birthDate, toIsoDate(new Date())) }))
-    : Math.max(GOAL_LIMITS.calories.min, adult ? 0 : teenFloor);
+  const untouched = goals !== null && goalMode === 'estimate' && canEstimate(draft)
+    && sameEnergy(goals, suggestGoals({ ...draft, age: ageOn(draft.birthDate, toIsoDate(new Date())) }));
 
   return (
-    <StepScreen step={4} action="Combinado!" disabled={!goalSetOf(draft, undefined, teenFloor)} onBack={router.back} onNext={() => router.push('/onboarding/buddy')}>
+    <StepScreen step={4} action="Combinado!" disabled={!goalSetOf(draft)} onBack={router.back} onNext={() => router.push('/onboarding/buddy')}>
       <StepTitle title="Suas metas" hint="Escolha como quer começar. Dá para mudar depois." />
       <GoalModePicker teen={!adult} canEstimate={canEstimate(draft)} value={goalMode} onChange={(mode) => set({ goalMode: mode })} />
       {goals && goalMode === 'none' ? <HabitGoalsEditor value={goals} onChange={draft.setGoals} /> : null}
       {goals && goalMode !== 'none' ? (
         <>
-          {adult ? null : <NutritionistAdvice />}
-          <GoalsEditor key={goalMode} value={goals} onChange={draft.setGoals} minCalories={minCalories} weightKg={adult && draft.shareBody ? draft.weightKg : undefined} />
-          {adult ? null : (
+          <CalorieNotice estimated={goalMode === 'estimate'} />
+          <GoalsEditor key={goalMode} value={goals} onChange={draft.setGoals} minCalories={minCaloriesOf(draft)} weightKg={adult && draft.shareBody ? draft.weightKg : undefined} />
+          {adult || untouched ? null : (
             <ProfessionalConfirmation checked={professionalConfirmed} onChange={(v) => set({ professionalConfirmed: v })} />
           )}
         </>
